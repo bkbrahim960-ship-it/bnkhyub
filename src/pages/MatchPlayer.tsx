@@ -202,7 +202,6 @@ export default function MatchPlayer() {
                     className="w-full h-full border-0"
                     allowFullScreen
                     title="Stream"
-                    sandbox="allow-scripts allow-same-origin"
                   />
                 </div>
               ) : (

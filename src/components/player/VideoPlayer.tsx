@@ -168,7 +168,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
             allowFullScreen
             frameBorder="0"
             scrolling="no"
-            sandbox={effectiveCustomUrl ? "allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox" : "allow-scripts allow-same-origin"}
             onLoad={() => setLoading(false)}
             className="absolute inset-0 w-full h-full border-0"
           />
