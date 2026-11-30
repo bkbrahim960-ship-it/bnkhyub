@@ -174,7 +174,7 @@ export const getVidRiftEmbedUrl = (
     download: "1",
     exit: "1",
     controlBg: "gradient",
-    uiScale: "1",
+    uiScale: "1.25",
     caps: "0",
   });
 

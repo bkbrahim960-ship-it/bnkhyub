@@ -351,10 +351,7 @@ const Movie = () => {
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-
-          {/* Row 2: Organized Server Switcher */}
+          {/* Compact Server Switcher */}
           <ServerSwitcher sourceIndex={sourceIndex} onSelect={setSourceIndex} lang={lang} />
         </div>
         </div>

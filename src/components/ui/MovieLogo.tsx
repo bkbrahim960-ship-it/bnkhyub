@@ -11,7 +11,7 @@ interface Props {
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY || "b4324b67a08420e0a1d85a6c90314211";
 
-export const MovieLogo = ({ id, type, title, className = "h-8 sm:h-16 md:h-24 lg:h-32", textClassName = "text-lg sm:text-2xl md:text-4xl lg:text-6xl" }: Props) => {
+export const MovieLogo = ({ id, type, title, className = "h-8 sm:h-16 md:h-24 lg:h-32", textClassName = "text-base sm:text-2xl md:text-4xl lg:text-6xl" }: Props) => {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -68,18 +68,18 @@ export const MovieLogo = ({ id, type, title, className = "h-8 sm:h-16 md:h-24 lg
   }, [id, type, isVisible]);
 
   return (
-    <div ref={containerRef} className={`flex items-center w-full h-full ${className}`}>
+    <div ref={containerRef} className={`flex items-center w-full ${className}`}>
       {logoUrl ? (
         <img 
           src={logoUrl} 
           alt={title} 
-          className="w-full h-full object-contain object-left drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] filter brightness-110 contrast-125 transition-all duration-700"
+          className="max-w-full max-h-full object-contain object-left drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] filter brightness-110 contrast-125 transition-all duration-700"
           loading="lazy"
           decoding="async"
         />
       ) : (
-        <h1 className={`font-display font-bold leading-[1.1] ${textClassName} ${loading ? "opacity-50" : "opacity-100"} transition-opacity duration-500 w-full truncate`}>
-          <span className="text-white drop-shadow-2xl">{title}</span>
+        <h1 className={`font-display font-bold leading-[1.1] ${textClassName} ${loading ? "opacity-50" : "opacity-100"} transition-opacity duration-500 w-full`}>
+          <span className="text-white drop-shadow-2xl line-clamp-2">{title}</span>
         </h1>
       )}
     </div>
