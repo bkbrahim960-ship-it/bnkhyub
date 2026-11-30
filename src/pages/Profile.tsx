@@ -11,6 +11,12 @@ import { Loader2, LogOut, Bell, Tablet, Lock, Pencil } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { KidsPinModal } from "@/components/ui/KidsPinModal";
 import { useAuthPath } from "@/hooks/useAuthPath";
+import {
+  isNotificationsEnabled,
+  requestNotificationPermission,
+  sendLocalNotification,
+  setNotificationsEnabledPref,
+} from "@/services/notifications";
 
 export const SmileSVG = () => (
   <svg viewBox="0 0 100 100" className="w-full h-full opacity-90 drop-shadow-sm" fill="none">
@@ -32,6 +38,34 @@ const ProfilePage = () => {
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [pinMode, setPinMode] = useState<"set" | "verify">("set");
   const [pendingKidsMode, setPendingKidsMode] = useState<boolean | null>(null);
+  const [notifEnabled, setNotifEnabled] = useState<boolean>(() => isNotificationsEnabled());
+
+  const handleToggleNotifications = async (val: boolean) => {
+    if (val) {
+      const granted = await requestNotificationPermission();
+      setNotifEnabled(granted);
+      if (granted) {
+        await sendLocalNotification({
+          title: lang === "ar" ? "تم تفعيل إشعارات BNKhub!" : "Notifications BNKhub activées !",
+          body:
+            lang === "ar"
+              ? "ستصلك تنبيهات عند صدور حلقات جديدة من مسلسلاتك المفضلة."
+              : "Vous recevrez des alertes pour les nouveaux épisodes de vos séries.",
+          url: "/",
+        });
+      } else {
+        toast.error(
+          lang === "ar"
+            ? "يرجى السماح بالإشعارات من إعدادات المتصفح"
+            : "Veuillez autoriser les notifications dans votre navigateur"
+        );
+      }
+    } else {
+      setNotificationsEnabledPref(false);
+      setNotifEnabled(false);
+      toast.info(lang === "ar" ? "تم إيقاف الإشعارات" : "Notifications désactivées");
+    }
+  };
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -110,7 +144,7 @@ const ProfilePage = () => {
             </div>
             
             {/* Kids Mode */}
-            <div className="mb-8 flex items-center justify-between p-4 rounded-xl bg-surface-primary border border-border">
+            <div className="mb-6 flex items-center justify-between p-4 rounded-xl bg-surface-primary border border-border">
               <div>
                 <p className="text-sm font-semibold">{t("profile_kids_mode") || "Mode Enfants"}</p>
                 <p className="text-xs text-muted-foreground mt-1">{t("profile_kids_mode_desc") || "Filtrer le contenu non adapté aux plus jeunes"}</p>
@@ -118,6 +152,26 @@ const ProfilePage = () => {
               <Switch
                 checked={kidsMode}
                 onCheckedChange={handleKidsModeToggle}
+                className="data-[state=checked]:bg-accent"
+              />
+            </div>
+
+            {/* Notifications (Guest) */}
+            <div className="mb-4 flex items-center justify-between p-4 rounded-xl bg-surface-primary border border-border">
+              <div>
+                <p className="text-sm font-semibold flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-accent" />
+                  {t("profile_notifications") || "Notifications"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {lang === "ar"
+                    ? "تنبيهات الحلقات الجديدة والأفلام المفضلة"
+                    : t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}
+                </p>
+              </div>
+              <Switch
+                checked={notifEnabled}
+                onCheckedChange={handleToggleNotifications}
                 className="data-[state=checked]:bg-accent"
               />
             </div>
@@ -214,16 +268,15 @@ const ProfilePage = () => {
                 <Bell className="w-4 h-4 text-accent" />
                 {t("profile_notifications") || "Notifications"}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">{t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {lang === "ar"
+                  ? "تنبيهات الحلقات الجديدة والأفلام المفضلة"
+                  : t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}
+              </p>
             </div>
             <Switch
-              checked={typeof window !== "undefined" && Notification.permission === "granted"}
-              onCheckedChange={async (val) => {
-                if (val && typeof window !== "undefined") {
-                  const permission = await Notification.requestPermission();
-                  if (permission === "granted") toast.success(lang === "ar" ? "تم تفعيل الإشعارات!" : "Notifications enabled!");
-                }
-              }}
+              checked={notifEnabled}
+              onCheckedChange={handleToggleNotifications}
               className="data-[state=checked]:bg-accent"
             />
           </div>

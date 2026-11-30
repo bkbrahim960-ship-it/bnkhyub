@@ -198,11 +198,12 @@ const Movie = () => {
     <Layout>
       <ErrorBoundary>
       <SEO 
-        title={`Regarder ${movie.title} en 4K`}
-        description={movie.overview || `Regardez ${movie.title} en haute qualité gratuitement sur BNKhub.`}
-        image={poster}
+        title={lang === "ar" ? `مشاهدة فيلم ${movie.title} 4K` : `Regarder ${movie.title} en 4K`}
+        description={movie.overview || (lang === "ar" ? `شاهد فيلم ${movie.title} بجودة عالية مجاناً على BNKhub.` : `Regardez ${movie.title} en haute qualité gratuitement sur BNKhub.`)}
+        image={backdrop || poster}
         type="video.movie"
-        keywords={`${movie.title}, regarder ${movie.title}, film gratuit, BNKhub`}
+        locale={lang === "ar" ? "ar_SA" : lang === "fr" ? "fr_FR" : "en_US"}
+        keywords={`${movie.title}, regarder ${movie.title}, مشاهدة ${movie.title}, film gratuit, BNKhub`}
         schema={movieSchema}
       />
       

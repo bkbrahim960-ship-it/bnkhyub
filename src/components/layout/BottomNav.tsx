@@ -4,8 +4,16 @@ import { Baby } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-import { SmileSVG } from "@/pages/Profile";
 import { useImmersiveMode } from "@/hooks/useImmersiveMode";
+
+/** Inline smiley SVG — avoids static-importing Profile.tsx so it can be lazy-loaded */
+const SmileSVG = () => (
+  <svg viewBox="0 0 100 100" className="w-full h-full opacity-90 drop-shadow-sm" fill="none">
+    <path d="M 30 65 Q 50 80 70 65" stroke="white" strokeWidth="8" strokeLinecap="round" />
+    <circle cx="35" cy="40" r="7" fill="white" />
+    <circle cx="65" cy="40" r="7" fill="white" />
+  </svg>
+);
 
 export const BottomNav = () => {
   const { user } = useAuth();

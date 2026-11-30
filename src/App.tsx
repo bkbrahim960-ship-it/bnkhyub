@@ -111,6 +111,29 @@ const SiteVisitTracker = () => {
 
 import { Onboarding } from "@/components/ui/Onboarding";
 import { SplashScreen } from "@/components/SplashScreen";
+import { OfflineBanner } from "@/components/pwa/OfflineBanner";
+import { initNotifications, checkNewEpisodesAndFavorites } from "@/services/notifications";
+import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+
+const NotificationManager = () => {
+  const { user } = useAuth();
+  const { lang } = useLanguage();
+
+  useEffect(() => {
+    initNotifications();
+  }, []);
+
+  useEffect(() => {
+    const activeId = user?.id || "guest";
+    const timer = setTimeout(() => {
+      checkNewEpisodesAndFavorites(activeId, lang);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [user?.id, lang]);
+
+  return null;
+};
 
 const AppContent = () => (
   <HelmetProvider>
@@ -127,6 +150,8 @@ const AppContent = () => (
                     <Toaster />
                     <Sonner />
                     <SEO />
+                    <OfflineBanner />
+                    <NotificationManager />
                     <BrowserRouter>
                       <SiteVisitTracker />
                       <TVNavigationActivator />
@@ -195,4 +220,4 @@ const App = () => {
 };
 
 export default App;
-// Re-trigger build 2026-05-07
+

@@ -2,7 +2,7 @@ import { useRef, memo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MovieCard } from "./MovieCard";
 import { TMDBMovie, TMDBSeries } from "@/services/tmdb";
-import { ROW_HEADER, ROW_TRACK, CARD_SKELETON } from "./rowLayout";
+import { ROW_HEADER, ROW_TRACK, CARD_SKELETON, CARD_SKELETON_POSTER, CARD_SKELETON_TITLE } from "./rowLayout";
 
 interface Item {
   id: number;
@@ -60,10 +60,10 @@ export const MovieRow = memo(({ title, items, type = "movie", loading }: Props) 
       >
         {loading
           ? Array.from({ length: 10 }).map((_, i) => (
-              <div
-                key={i}
-                className={CARD_SKELETON}
-              />
+              <div key={i} className={CARD_SKELETON}>
+                <div className={CARD_SKELETON_POSTER} />
+                <div className={CARD_SKELETON_TITLE} />
+              </div>
             ))
           : items.map((m: any) => (
               <div key={`${type}-${m.id}`} className="snap-start">

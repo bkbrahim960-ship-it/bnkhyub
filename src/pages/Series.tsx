@@ -191,11 +191,12 @@ const Series = () => {
   return (
     <Layout>
       <SEO 
-        title={`Regarder ${series.name} en Streaming`}
-        description={series.overview || `Regardez toutes les saisons de ${series.name} en haute qualité sur BNKhub.`}
-        image={poster}
+        title={lang === "ar" ? `مشاهدة مسلسل ${series.name} 4K` : `Regarder ${series.name} en Streaming`}
+        description={series.overview || (lang === "ar" ? `شاهد جميع مواسم وحلقات مسلسل ${series.name} بجودة عالية مجاناً على BNKhub.` : `Regardez toutes les saisons de ${series.name} en haute qualité sur BNKhub.`)}
+        image={backdrop || poster}
         type="video.tv_show"
-        keywords={`${series.name}, regarder ${series.name}, serie gratuite, BNKhub`}
+        locale={lang === "ar" ? "ar_SA" : lang === "fr" ? "fr_FR" : "en_US"}
+        keywords={`${series.name}, regarder ${series.name}, مشاهدة ${series.name}, serie gratuite, BNKhub`}
         schema={seriesSchema}
       />
 

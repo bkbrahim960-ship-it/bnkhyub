@@ -25,7 +25,11 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
   const contextMenuRef = useRef<HTMLDivElement>(null);
   const { setAmbientColor } = useAmbient();
   const { lang, t, dir } = useLanguage();
-  const poster = IMG.poster(posterPath, "w342");
+
+  // Responsive poster: smaller on mobile, larger on desktop
+  const posterSm = IMG.poster(posterPath, "w185");
+  const posterMd = IMG.poster(posterPath, "w342");
+  const poster = posterMd;
 
   const playPath = `/${type === "tv" ? "series" : "movie"}/${id}`;
   const finalPath = customUrl ? `${playPath}?video_url=${encodeURIComponent(customUrl)}` : playPath;
@@ -101,6 +105,8 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
           {poster ? (
             <img
               src={poster}
+              srcSet={posterSm && posterMd ? `${posterSm} 185w, ${posterMd} 342w` : undefined}
+              sizes="(max-width: 640px) 100px, (max-width: 1024px) 145px, 175px"
               alt={title}
               loading="lazy"
               decoding="async"
