@@ -240,6 +240,96 @@ const Search = () => {
             </div>
           </div>
 
+          {/* Format Quick Tabs + Filter Toggle */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10">
+            <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-xl">
+              {[
+                { key: "all", label: lang === "ar" ? "الكل" : "Tout", icon: Sparkles },
+                { key: "movie", label: lang === "ar" ? "أفلام" : "Films", icon: Film },
+                { key: "tv", label: lang === "ar" ? "مسلسلات" : "Séries", icon: Tv },
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const active = mediaFilter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setMediaFilter(tab.key as "all" | "movie" | "tv")}
+                    className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                      active
+                        ? "bg-accent text-accent-foreground shadow-[0_0_20px_hsl(var(--accent)/0.35)]"
+                        : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <TabIcon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowFilters(!showFilters)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+                  showFilters || hasActiveFilters
+                    ? "bg-accent/20 text-white border-accent shadow-[0_0_20px_hsl(var(--accent)/0.25)]"
+                    : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5 text-accent" />
+                <span>{t("search_filters")}</span>
+                {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />}
+              </button>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs font-bold text-red-400 hover:bg-red-500/20 transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>{t("search_clear")}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Advanced Filter Panel (Always available when toggled) */}
+          {showFilters && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-3xl mb-10 animate-fade-slide-up shadow-2xl">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-white/50 px-1 flex items-center gap-1.5"><Tv className="w-3.5 h-3.5 text-accent" /> {lang === "ar" ? "النوع" : "Format"}</label>
+                <select value={mediaFilter} onChange={(e) => setMediaFilter(e.target.value as any)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-accent transition-all">
+                  <option value="all">{lang === "ar" ? "الكل" : "Tous types"}</option>
+                  <option value="movie">{lang === "ar" ? "أفلام" : "Films"}</option>
+                  <option value="tv">{lang === "ar" ? "مسلسلات" : "Séries"}</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-white/50 px-1 flex items-center gap-1.5"><Film className="w-3.5 h-3.5 text-accent" /> {lang === "ar" ? "التصنيف" : "Genre"}</label>
+                <select value={selectedGenre} onChange={(e) => setSelectedGenre(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-accent transition-all">
+                  <option value="">{lang === "ar" ? "كل التصنيفات" : "Tous les genres"}</option>
+                  {genres.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-white/50 px-1 flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-accent" /> {lang === "ar" ? "السنة" : "Année"}</label>
+                <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-accent transition-all">
+                  <option value="">{lang === "ar" ? "كل السنوات" : "Toutes les années"}</option>
+                  {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-white/50 px-1 flex items-center gap-1.5"><Star className="w-3.5 h-3.5 text-accent" /> {lang === "ar" ? "التقييم" : "Note"}</label>
+                <select value={selectedRating} onChange={(e) => setSelectedRating(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-accent transition-all">
+                  <option value="">{lang === "ar" ? "كل التقييمات" : "Toutes les notes"}</option>
+                  {[9,8,7,6,5].map(v => <option key={v} value={v}>⭐ {v}+</option>)}
+                </select>
+              </div>
+            </div>
+          )}
+
           {/* Landing State: Genres & Recent */}
           {!q && !hasActiveFilters && (
             <div className="space-y-20 animate-fade-slide-up" style={{ animationDelay: '100ms' }}>
@@ -311,71 +401,21 @@ const Search = () => {
             </div>
           )}
 
-          {/* Active Search & Filter Controls */}
+          {/* Active Search Results */}
           {(q || hasActiveFilters) && (
              <div className="animate-fade-in">
-               <div className="flex flex-wrap items-center justify-between gap-6 mb-10 px-2">
-                 <div className="flex items-center gap-4">
-                    <button 
-                      onClick={() => setShowFilters(!showFilters)}
-                      className={`inline-flex items-center gap-3 px-6 py-3.5 rounded-2xl border text-sm font-bold transition-all ${showFilters || hasActiveFilters ? 'bg-accent text-accent-foreground border-accent shadow-glow' : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'}`}
-                    >
-                      <Filter className="w-4 h-4" />
-                      {t("search_filters")}
-                      {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-white animate-pulse" />}
-                    </button>
-                    {hasActiveFilters && (
-                       <button onClick={clearFilters} className="text-xs font-bold text-white/40 hover:text-red-400 transition-colors flex items-center gap-2">
-                         <X className="w-3 h-3" /> {t("search_clear")}
-                       </button>
-                    )}
-                 </div>
-                 <div className="flex items-center gap-3 text-xs font-black tracking-[0.2em] uppercase text-white/30">
+               <div className="flex items-center justify-between mb-6 px-1">
+                 <div className="flex items-center gap-3 text-xs font-black tracking-[0.15em] uppercase text-white/50">
                     {loading ? (
                        <span className="flex items-center gap-2 text-accent"><Loader2 className="w-4 h-4 animate-spin" /> {lang === "ar" ? "جاري البحث..." : "Synchronisation..."}</span>
                     ) : (
-                       <span className="flex items-center gap-2 tracking-tighter"><Sparkles className="w-4 h-4 text-accent" /> {results.length} {lang === "ar" ? "نتيجة" : "Résultats trouvés"}</span>
+                       <span className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-accent" /> {results.length} {lang === "ar" ? "نتيجة" : "Résultats trouvés"}</span>
                     )}
                  </div>
                </div>
 
-               {/* Advanced Filter Panel (Glassmorphic) */}
-               {showFilters && (
-                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 rounded-[2.5rem] bg-white/[0.03] border border-white/10 backdrop-blur-3xl mb-16 animate-fade-slide-up shadow-2xl">
-                    <div className="space-y-3">
-                       <label className="text-[10px] font-black uppercase tracking-widest text-white/40 px-2 flex items-center gap-2"><Tv className="w-3.5 h-3.5 text-accent" /> Format</label>
-                       <select value={mediaFilter} onChange={(e) => setMediaFilter(e.target.value as any)} className="w-full bg-surface-primary/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-accent appearance-none transition-all">
-                         <option value="all">Tous types</option>
-                         <option value="movie">Films</option>
-                         <option value="tv">Séries</option>
-                       </select>
-                    </div>
-                    <div className="space-y-3">
-                       <label className="text-[10px] font-black uppercase tracking-widest text-white/40 px-2 flex items-center gap-2"><Film className="w-3.5 h-3.5 text-accent" /> Genre</label>
-                       <select value={selectedGenre} onChange={(e) => setSelectedGenre(e.target.value)} className="w-full bg-surface-primary/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-accent appearance-none transition-all">
-                         <option value="">Tous les genres</option>
-                         {genres.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                       </select>
-                    </div>
-                    <div className="space-y-3">
-                       <label className="text-[10px] font-black uppercase tracking-widest text-white/40 px-2 flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-accent" /> Époque</label>
-                       <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="w-full bg-surface-primary/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-accent appearance-none transition-all">
-                         <option value="">Toutes les années</option>
-                         {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-                       </select>
-                    </div>
-                    <div className="space-y-3">
-                       <label className="text-[10px] font-black uppercase tracking-widest text-white/40 px-2 flex items-center gap-2"><Star className="w-3.5 h-3.5 text-accent" /> Qualité</label>
-                       <select value={selectedRating} onChange={(e) => setSelectedRating(e.target.value)} className="w-full bg-surface-primary/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-accent appearance-none transition-all">
-                         <option value="">Toutes les notes</option>
-                         {[9,8,7,6,5].map(v => <option key={v} value={v}>Chef-d'œuvre (⭐ {v}+)</option>)}
-                       </select>
-                    </div>
-                 </div>
-               )}
-
-               {/* Results Grid with Staggered Fade */}
-               <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-8">
+               {/* Results Grid (2 cols on mobile, up to 5 on desktop) */}
+               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-6">
                  {results.map((m, idx) => (
                     <div key={`${m.media_type}-${m.id}`} onClick={() => saveToRecent(m)} className="animate-fade-slide-up" style={{ animationDelay: `${idx * 30}ms` }}>
                        <MovieCard
