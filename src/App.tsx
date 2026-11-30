@@ -9,38 +9,43 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { SettingsProvider } from "@/context/SettingsContext";
 import Home from "./pages/Home";
-import Movie from "./pages/Movie";
-import Series from "./pages/Series";
-import Search from "./pages/Search";
-import Catalog from "./pages/Catalog";
-import Auth from "./pages/Auth";
-import DesktopAuth from "./pages/DesktopAuth";
-import Profile from "./pages/Profile";
-import Admin from "./pages/Admin";
-import MyList from "./pages/MyList";
-
-import Remote from "./pages/Remote";
-import Person from "./pages/Person";
-import ComingSoon from "./pages/ComingSoon";
-import Matches from "./pages/Matches";
-import MatchPlayer from "./pages/MatchPlayer";
-import WatchParty from "./pages/WatchParty";
-import AlgerianSeriesPage from "./pages/AlgerianSeriesPage";
-import Player from "./pages/Player";
-import NotFound from "./pages/NotFound.tsx";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
-import Faq from "./pages/Faq";
-
 import { AmbientProvider, AmbientBackground } from "@/context/AmbientContext";
 import { useTVNavigation } from "@/hooks/useTVNavigation";
 import { HelmetProvider } from "react-helmet-async";
 import { SEO } from "@/components/SEO";
 import { useRemoteControl } from "@/hooks/useRemoteControl";
 import { VirtualCursor } from "@/components/ui/VirtualCursor";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Analytics } from "@vercel/analytics/react";
+
+const Movie = lazy(() => import("./pages/Movie"));
+const Series = lazy(() => import("./pages/Series"));
+const Search = lazy(() => import("./pages/Search"));
+const Catalog = lazy(() => import("./pages/Catalog"));
+const Auth = lazy(() => import("./pages/Auth"));
+const DesktopAuth = lazy(() => import("./pages/DesktopAuth"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Admin = lazy(() => import("./pages/Admin"));
+const MyList = lazy(() => import("./pages/MyList"));
+const Remote = lazy(() => import("./pages/Remote"));
+const Person = lazy(() => import("./pages/Person"));
+const ComingSoon = lazy(() => import("./pages/ComingSoon"));
+const Matches = lazy(() => import("./pages/Matches"));
+const MatchPlayer = lazy(() => import("./pages/MatchPlayer"));
+const WatchParty = lazy(() => import("./pages/WatchParty"));
+const AlgerianSeriesPage = lazy(() => import("./pages/AlgerianSeriesPage"));
+const Player = lazy(() => import("./pages/Player"));
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Faq = lazy(() => import("./pages/Faq"));
+
+const PageLoader = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="w-10 h-10 rounded-full border-2 border-accent/20 border-t-accent animate-spin" />
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -126,33 +131,35 @@ const AppContent = () => (
                       <SiteVisitTracker />
                       <TVNavigationActivator />
                       <VirtualCursor />
-                      <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/movies" element={<Catalog mode="movies" />} />
-                        <Route path="/series" element={<Catalog mode="series" />} />
-                        <Route path="/movie/:id" element={<Movie />} />
-                        <Route path="/series/:id" element={<Series />} />
-                        <Route path="/search" element={<Search />} />
-                        <Route path="/auth" element={<Auth />} />
-                        <Route path="/auth-desktop" element={<DesktopAuth />} />
-                        <Route path="/profile" element={<Profile />} />
-                        <Route path="/my-list" element={<MyList />} />
-                        <Route path="/admin" element={<Admin />} />
-                        <Route path="/landing" element={<Navigate to="/" replace />} />
-                        <Route path="/privacy" element={<Privacy />} />
-                        <Route path="/terms" element={<Terms />} />
-                        <Route path="/faq" element={<Faq />} />
+                      <Suspense fallback={<PageLoader />}>
+                        <Routes>
+                          <Route path="/" element={<Home />} />
+                          <Route path="/movies" element={<Catalog mode="movies" />} />
+                          <Route path="/series" element={<Catalog mode="series" />} />
+                          <Route path="/movie/:id" element={<Movie />} />
+                          <Route path="/series/:id" element={<Series />} />
+                          <Route path="/search" element={<Search />} />
+                          <Route path="/auth" element={<Auth />} />
+                          <Route path="/auth-desktop" element={<DesktopAuth />} />
+                          <Route path="/profile" element={<Profile />} />
+                          <Route path="/my-list" element={<MyList />} />
+                          <Route path="/admin" element={<Admin />} />
+                          <Route path="/landing" element={<Navigate to="/" replace />} />
+                          <Route path="/privacy" element={<Privacy />} />
+                          <Route path="/terms" element={<Terms />} />
+                          <Route path="/faq" element={<Faq />} />
 
-                        <Route path="/remote" element={<Remote />} />
-                        <Route path="/person/:id" element={<Person />} />
-                        <Route path="/coming-soon" element={<ComingSoon />} />
-                        <Route path="/matches" element={<Matches />} />
-                        <Route path="/matches/:id" element={<MatchPlayer />} />
-                        <Route path="/watch-party" element={<WatchParty />} />
-                        <Route path="/algerian/:id" element={<AlgerianSeriesPage />} />
-                        <Route path="/player/:type/:id" element={<Player />} />
-                        <Route path="*" element={<NotFound />} />
-                      </Routes>
+                          <Route path="/remote" element={<Remote />} />
+                          <Route path="/person/:id" element={<Person />} />
+                          <Route path="/coming-soon" element={<ComingSoon />} />
+                          <Route path="/matches" element={<Matches />} />
+                          <Route path="/matches/:id" element={<MatchPlayer />} />
+                          <Route path="/watch-party" element={<WatchParty />} />
+                          <Route path="/algerian/:id" element={<AlgerianSeriesPage />} />
+                          <Route path="/player/:type/:id" element={<Player />} />
+                          <Route path="*" element={<NotFound />} />
+                        </Routes>
+                      </Suspense>
                     </BrowserRouter>
                     <Analytics />
                   </TooltipProvider>
