@@ -37,7 +37,7 @@ import {
 } from "@/services/tmdb";
 import { CUSTOM_CONTENT } from "@/services/customContent";
 import { IMG } from "@/services/tmdb";
-import { Play, Star, Film, Tv, Flame, Sparkles, Compass, Globe2 } from "lucide-react";
+import { Play, Star, Globe2 } from "lucide-react";
 
 interface CustomHLS {
   id: string;
@@ -291,35 +291,6 @@ const Home = () => {
       <MovieHero items={hero} />
 
       <div className="relative z-30 -mt-6 sm:-mt-10 pb-12">
-        {/* Quick Explore Pill Bar */}
-        <div className="container mb-6 sm:mb-8">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar p-2 rounded-2xl bg-black/70 backdrop-blur-2xl border border-white/10 shadow-[0_15px_40px_-10px_hsl(var(--accent)/0.25)]">
-            {[
-              { label: lang === "ar" ? "الكتالوج" : "Catalogue", to: "/catalog", icon: Compass, active: true },
-              { label: lang === "ar" ? "الأفلام" : "Films", to: "/search?q=", icon: Film },
-              { label: lang === "ar" ? "المسلسلات" : "Séries", to: "/catalog?type=tv", icon: Tv },
-              { label: lang === "ar" ? "الأكثر رواجاً" : "Tendances", to: "/catalog?sort=trending", icon: Flame },
-              { label: lang === "ar" ? "مسلسلات جزائرية" : "Séries DZ", to: "/algerian-series", icon: Sparkles },
-            ].map((pill) => {
-              const Icon = pill.icon;
-              return (
-                <Link
-                  key={pill.label}
-                  to={pill.to}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-300 shrink-0 ${
-                    pill.active
-                      ? "bg-gradient-to-r from-accent to-accent-light text-accent-foreground shadow-[0_0_20px_hsl(var(--accent)/0.4)]"
-                      : "bg-white/5 border border-white/10 text-white/75 hover:text-white hover:border-accent/40 hover:bg-accent/15"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  <span>{pill.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Personal Hub Zone */}
         <div className="relative rounded-t-[2rem] sm:rounded-t-[2.5rem] bg-gradient-to-b from-accent/[0.06] via-white/[0.015] to-transparent border-t border-white/10 pt-4 sm:pt-6">
           <div className="min-w-0 space-y-2 sm:space-y-4">
