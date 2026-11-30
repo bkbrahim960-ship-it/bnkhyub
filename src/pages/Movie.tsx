@@ -159,9 +159,10 @@ const Movie = () => {
   const rating = movie.vote_average || (movie as any).rating || 0;
   const overview = movie.overview || (movie as any).description || "";
   
-  const trailer = movie.videos?.results.find(
-    (v) => v.type === "Trailer" && v.site === "YouTube"
-  ) || movie.videos?.results.find((v) => v.site === "YouTube");
+  const trailer =
+    movie.videos?.results.find((v) => v.type === "Trailer" && v.site === "Vimeo") ||
+    movie.videos?.results.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
+    movie.videos?.results.find((v) => v.site === "Vimeo" || v.site === "YouTube");
 
   const goToPlayer = () => {
     const sp = new URLSearchParams(window.location.search);
@@ -219,7 +220,9 @@ const Movie = () => {
       <section className="relative min-h-[45vh] md:min-h-[90vh] lg:min-h-[95vh] flex items-end pb-24 md:pb-16 lg:pb-24 overflow-hidden">
         <VideoBackdrop 
           backdropPath={backdrop} 
-          videoKey={trailer?.key} 
+          videoKey={trailer?.key}
+          videoSite={trailer?.site}
+          videoUrl={(movie as any).video_url}
           title={movie.title} 
         />
       </section>

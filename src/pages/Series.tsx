@@ -140,9 +140,10 @@ const Series = () => {
   const imdb = series.external_ids?.imdb_id ?? "";
   const seasons = series.seasons?.filter((s) => s.season_number > 0) ?? [];
   
-  const trailer = series.videos?.results.find(
-    (v) => v.type === "Trailer" && v.site === "YouTube"
-  ) || series.videos?.results.find((v) => v.site === "YouTube");
+  const trailer =
+    series.videos?.results.find((v) => v.type === "Trailer" && v.site === "Vimeo") ||
+    series.videos?.results.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
+    series.videos?.results.find((v) => v.site === "Vimeo" || v.site === "YouTube");
 
   const goToEpisode = (epNum: number) => {
     const sp = new URLSearchParams(window.location.search);
@@ -219,7 +220,9 @@ const Series = () => {
       <section className="relative min-h-[45vh] md:min-h-[85vh] lg:min-h-[90vh] flex items-end pb-24 md:pb-14 lg:pb-20 overflow-hidden">
         <VideoBackdrop 
           backdropPath={backdrop} 
-          videoKey={trailer?.key} 
+          videoKey={trailer?.key}
+          videoSite={trailer?.site}
+          videoUrl={(series as any).video_url}
           title={series.name} 
         />
       </section>

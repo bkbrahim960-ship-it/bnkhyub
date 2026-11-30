@@ -4,47 +4,114 @@ import { Volume2, VolumeX } from "lucide-react";
 interface Props {
   backdropPath: string;
   videoKey?: string;
+  videoSite?: string;
+  videoUrl?: string;
   title?: string;
 }
 
-export const VideoBackdrop = ({ backdropPath, videoKey, title }: Props) => {
+const isLowBandwidthOrReducedMotion = (): boolean => {
+  if (typeof window === "undefined") return false;
+  try {
+    const conn = (navigator as any).connection || (navigator as any).mozConnection || (navigator as any).webkitConnection;
+    if (conn?.saveData) return true;
+    if (conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") return true;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return true;
+  } catch {
+    // ignore
+  }
+  return false;
+};
+
+export const VideoBackdrop = ({ backdropPath, videoKey, videoSite = "YouTube", videoUrl, title }: Props) => {
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [skipVideo] = useState<boolean>(() => isLowBandwidthOrReducedMotion());
+
   const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const fallbackTimerRef = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const hasDirectVideo = !skipVideo && Boolean(videoUrl);
+  const isVimeo = !skipVideo && !hasDirectVideo && Boolean(videoKey) && videoSite === "Vimeo";
+  const isYouTube = !skipVideo && !hasDirectVideo && Boolean(videoKey) && videoSite !== "Vimeo";
+  const hasAnyVideo = hasDirectVideo || isVimeo || isYouTube;
 
   const sendYTCommand = useCallback((func: string, args: unknown[] = []) => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     try {
-      win.postMessage(
-        JSON.stringify({ event: "command", func, args }),
-        "*"
-      );
+      win.postMessage(JSON.stringify({ event: "command", func, args }), "*");
     } catch {
-      // Ignore cross-origin postMessage errors
+      // ignore
     }
   }, []);
 
-  // Reset state whenever videoKey changes
+  const sendVimeoCommand = useCallback((method: string, value?: unknown) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(JSON.stringify(value !== undefined ? { method, value } : { method }), "*");
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Reset state whenever video source changes
   useEffect(() => {
     setIsVideoReady(false);
     setIsMuted(true);
-    if (fallbackTimerRef.current) {
-      window.clearTimeout(fallbackTimerRef.current);
-      fallbackTimerRef.current = null;
-    }
-  }, [videoKey]);
+  }, [videoKey, videoUrl, videoSite]);
 
-  // Listen to YouTube IFrame API postMessage events — reveal video ONLY when actually PLAYING (state === 1)
+  // Direct HTML5 <video> + optional HLS (.m3u8) setup
   useEffect(() => {
-    if (!videoKey) return;
+    if (!hasDirectVideo || !videoUrl || !videoRef.current) return;
+
+    const videoEl = videoRef.current;
+    let hlsInstance: any = null;
+    let canceled = false;
+
+    if (videoUrl.includes(".m3u8") && !videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+      import("hls.js")
+        .then(({ default: Hls }) => {
+          if (canceled || !videoRef.current) return;
+          if (Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: false });
+            hlsInstance.loadSource(videoUrl);
+            hlsInstance.attachMedia(videoRef.current);
+          }
+        })
+        .catch(() => {
+          // fallback to native src if hls.js fails
+          if (!canceled && videoRef.current) {
+            videoRef.current.src = videoUrl;
+          }
+        });
+    } else {
+      videoEl.src = videoUrl;
+    }
+
+    return () => {
+      canceled = true;
+      if (hlsInstance) {
+        try {
+          hlsInstance.destroy();
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, [hasDirectVideo, videoUrl]);
+
+  // Listen to YouTube & Vimeo postMessage events
+  useEffect(() => {
+    if (!isYouTube && !isVimeo) return;
 
     const handleMessage = (event: MessageEvent) => {
+      const origin = event.origin || "";
       if (
-        !event.origin.includes("youtube.com") &&
-        !event.origin.includes("youtube-nocookie.com")
+        !origin.includes("youtube.com") &&
+        !origin.includes("youtube-nocookie.com") &&
+        !origin.includes("vimeo.com")
       ) {
         return;
       }
@@ -58,43 +125,43 @@ export const VideoBackdrop = ({ backdropPath, videoKey, title }: Props) => {
 
       if (!data) return;
 
-      const playerState =
-        data.event === "onStateChange"
-          ? data.info
-          : data.event === "infoDelivery"
-          ? data.info?.playerState
-          : undefined;
-
-      if (playerState === 1) {
-        if (fallbackTimerRef.current) {
-          window.clearTimeout(fallbackTimerRef.current);
-          fallbackTimerRef.current = null;
+      if (isYouTube) {
+        const playerState =
+          data.event === "onStateChange"
+            ? data.info
+            : data.event === "infoDelivery"
+            ? data.info?.playerState
+            : undefined;
+        if (playerState === 1) setIsVideoReady(true);
+      } else if (isVimeo) {
+        if (data.event === "play" || data.event === "ready") {
+          setIsVideoReady(true);
         }
-        setIsVideoReady(true);
       }
     };
 
     window.addEventListener("message", handleMessage);
-    return () => {
-      window.removeEventListener("message", handleMessage);
-      if (fallbackTimerRef.current) {
-        window.clearTimeout(fallbackTimerRef.current);
-      }
-    };
-  }, [videoKey]);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [isYouTube, isVimeo]);
 
   // Pause video when scrolled out of view, resume when back in view
   useEffect(() => {
-    if (!videoKey || !containerRef.current) return;
+    if (!hasAnyVideo || !containerRef.current) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        if (entry.isIntersecting) {
-          sendYTCommand("playVideo");
-        } else {
-          sendYTCommand("pauseVideo");
+        if (hasDirectVideo && videoRef.current) {
+          if (entry.isIntersecting) {
+            videoRef.current.play().catch(() => {});
+          } else {
+            videoRef.current.pause();
+          }
+        } else if (isYouTube) {
+          sendYTCommand(entry.isIntersecting ? "playVideo" : "pauseVideo");
+        } else if (isVimeo) {
+          sendVimeoCommand(entry.isIntersecting ? "play" : "pause");
         }
       },
       { threshold: 0.15 }
@@ -102,35 +169,43 @@ export const VideoBackdrop = ({ backdropPath, videoKey, title }: Props) => {
 
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [videoKey, sendYTCommand]);
+  }, [hasAnyVideo, hasDirectVideo, isYouTube, isVimeo, sendYTCommand, sendVimeoCommand]);
 
   const handleIframeLoad = () => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     try {
-      // Subscribe to YouTube player state events
-      win.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
-      win.postMessage(
-        JSON.stringify({
-          event: "command",
-          func: "addEventListener",
-          args: ["onStateChange"],
-        }),
-        "*"
-      );
+      if (isYouTube) {
+        win.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+        win.postMessage(
+          JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }),
+          "*"
+        );
+      } else if (isVimeo) {
+        win.postMessage(JSON.stringify({ method: "addEventListener", value: "play" }), "*");
+        setIsVideoReady(true);
+      }
     } catch {
-      // Ignore
+      // ignore
     }
   };
 
   const toggleMute = () => {
-    if (isMuted) {
-      sendYTCommand("unMute");
-      sendYTCommand("setVolume", [80]);
-      setIsMuted(false);
-    } else {
-      sendYTCommand("mute");
-      setIsMuted(true);
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+
+    if (hasDirectVideo && videoRef.current) {
+      videoRef.current.muted = nextMuted;
+      if (!nextMuted) videoRef.current.volume = 0.8;
+    } else if (isYouTube) {
+      if (nextMuted) {
+        sendYTCommand("mute");
+      } else {
+        sendYTCommand("unMute");
+        sendYTCommand("setVolume", [80]);
+      }
+    } else if (isVimeo) {
+      sendVimeoCommand("setVolume", nextMuted ? 0 : 0.8);
     }
   };
 
@@ -139,17 +214,54 @@ export const VideoBackdrop = ({ backdropPath, videoKey, title }: Props) => {
 
   return (
     <div ref={containerRef} className="absolute inset-0 z-0 overflow-hidden bg-black">
-      {/* Static Image Backdrop with smooth Ken Burns zoom while loading or when no trailer */}
+      {/* Static Image Backdrop with smooth Ken Burns zoom while loading or on slow connections */}
       <img
         src={backdropPath}
         alt={title || ""}
-        className={`w-full h-full object-cover object-top animate-ken-burns transition-opacity duration-1000 ease-in-out ${
+        className={`w-full h-full object-cover object-top ${
+          skipVideo ? "" : "animate-ken-burns"
+        } transition-opacity duration-1000 ease-in-out ${
           isVideoReady ? "opacity-0" : "opacity-100"
         }`}
       />
 
-      {/* Video Backdrop via youtube-nocookie — scaled with aspect-video to cleanly crop YT UI outside bounds */}
-      {videoKey && (
+      {/* 1. Direct HTML5 Video (MP4 / WebM / HLS) — fastest & cleanest */}
+      {hasDirectVideo && (
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster={backdropPath}
+          onPlaying={() => setIsVideoReady(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-1000 ease-in-out z-[1] pointer-events-none ${
+            isVideoReady ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
+
+      {/* 2. Vimeo Background Player */}
+      {isVimeo && videoKey && (
+        <div
+          className={`absolute inset-0 w-full h-full overflow-hidden transition-opacity duration-1000 ease-in-out ${
+            isVideoReady ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <iframe
+            ref={iframeRef}
+            onLoad={handleIframeLoad}
+            src={`https://player.vimeo.com/video/${videoKey}?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1`}
+            title={title ? `${title} Trailer` : "Trailer"}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-w-full min-h-full scale-[1.12] pointer-events-none z-[1]"
+            allow="autoplay; fullscreen"
+            style={{ border: 0 }}
+          />
+        </div>
+      )}
+
+      {/* 3. YouTube Privacy-Enhanced Fallback */}
+      {isYouTube && videoKey && (
         <div
           className={`absolute inset-0 w-full h-full overflow-hidden transition-opacity duration-1000 ease-in-out ${
             isVideoReady ? "opacity-100" : "opacity-0"
@@ -167,12 +279,12 @@ export const VideoBackdrop = ({ backdropPath, videoKey, title }: Props) => {
         </div>
       )}
 
-      {/* Cinematic Top & Bottom Gradients (replaces solid black bars) */}
+      {/* Cinematic Top & Bottom Gradients */}
       <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/75 via-black/30 to-transparent z-[2] pointer-events-none" />
       <div className="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-background via-background/55 to-transparent z-[2] pointer-events-none" />
 
-      {/* Mute / Unmute Floating Button (positioned above overlapping info card) */}
-      {videoKey && isVideoReady && (
+      {/* Mute / Unmute Floating Button */}
+      {hasAnyVideo && isVideoReady && (
         <button
           type="button"
           onClick={toggleMute}
