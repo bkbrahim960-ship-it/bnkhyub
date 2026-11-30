@@ -13,7 +13,10 @@ import { getUserFavorites } from "./favorites";
 const PREF_KEY = "bnkhub_notifications_enabled";
 const NOTIFIED_KEY = "bnkhub_notified_episodes";
 const LAST_CHECK_KEY = "bnkhub_last_notif_check";
+const LAST_VISIT_KEY = "bnkhub_last_visit_at";
+const LAST_INACTIVITY_NOTIF_KEY = "bnkhub_last_inactivity_notif_at";
 const CHECK_INTERVAL_MS = 1000 * 60 * 60 * 6; // 6 hours
+const INACTIVITY_THRESHOLD_MS = 1000 * 60 * 60 * 20; // 20 hours ("haven't visited today")
 
 export interface LocalNotificationPayload {
   title: string;
@@ -260,5 +263,96 @@ export const checkNewEpisodesAndFavorites = async (
     }
   } catch (err) {
     console.warn("[Notifications] Episode check failed:", err);
+  }
+};
+
+/**
+ * Sends a localized "You haven't visited us today / We miss you" reminder notification.
+ */
+export const sendInactivityReminder = async (lang: string = "ar"): Promise<boolean> => {
+  const title =
+    lang === "ar"
+      ? "اشتقنا لك في BNKhub! 🎬"
+      : lang === "fr"
+      ? "Vous nous manquez sur BNKhub ! 🎬"
+      : "We miss you on BNKhub! 🎬";
+
+  const body =
+    lang === "ar"
+      ? "لم تدخل اليوم — أفلام ومسلسلات جديدة وحلقات محدثة بانتظارك!"
+      : lang === "fr"
+      ? "Vous n'êtes pas passé aujourd'hui — de nouveaux films et séries vous attendent !"
+      : "You haven't visited today — new movies & episodes are waiting for you!";
+
+  return sendLocalNotification({
+    title,
+    body,
+    url: "/",
+    tag: "bnkhub-daily-reminder",
+  });
+};
+
+/**
+ * Syncs last visit timestamp & language with the Service Worker and registers
+ * Periodic Background Sync (when supported by browser/PWA) to notify even if closed.
+ */
+export const syncVisitWithServiceWorker = async (lang: string = "ar"): Promise<void> => {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const payload = {
+      type: "UPDATE_LAST_VISIT",
+      timestamp: Date.now(),
+      lang,
+      enabled: isNotificationsEnabled(),
+    };
+
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage(payload);
+    } else if (reg.active) {
+      reg.active.postMessage(payload);
+    }
+
+    // Register Periodic Background Sync (Chrome/Android PWA) if available
+    if ("periodicSync" in reg && isNotificationsEnabled()) {
+      try {
+        await (reg as any).periodicSync.register("bnkhub-inactivity-check", {
+          minInterval: 12 * 60 * 60 * 1000, // 12 hours
+        });
+      } catch {
+        // Permission or browser policy may disallow periodicSync; silent fallback
+      }
+    }
+  } catch {
+    // Ignore SW sync errors
+  }
+};
+
+/**
+ * Records the current visit and checks whether the user had been away >= 20 hours.
+ * If so (and notifications are enabled), shows a "haven't visited today" reminder.
+ */
+export const recordVisitAndCheckInactivity = async (lang: string = "ar"): Promise<void> => {
+  if (typeof window === "undefined") return;
+
+  const now = Date.now();
+  const prevVisit = Number(localStorage.getItem(LAST_VISIT_KEY) || "0");
+  const lastInactivityNotif = Number(localStorage.getItem(LAST_INACTIVITY_NOTIF_KEY) || "0");
+
+  // Update current visit timestamp immediately
+  localStorage.setItem(LAST_VISIT_KEY, String(now));
+  syncVisitWithServiceWorker(lang);
+
+  if (!isNotificationsEnabled()) return;
+
+  // If user visited previously and has been away >= 20 hours (and we haven't notified recently)
+  if (
+    prevVisit > 0 &&
+    now - prevVisit >= INACTIVITY_THRESHOLD_MS &&
+    now - lastInactivityNotif >= INACTIVITY_THRESHOLD_MS
+  ) {
+    localStorage.setItem(LAST_INACTIVITY_NOTIF_KEY, String(now));
+    await sendInactivityReminder(lang);
   }
 };

@@ -15,7 +15,9 @@ import {
   isNotificationsEnabled,
   requestNotificationPermission,
   sendLocalNotification,
+  sendInactivityReminder,
   setNotificationsEnabledPref,
+  syncVisitWithServiceWorker,
 } from "@/services/notifications";
 
 export const SmileSVG = () => (
@@ -45,6 +47,7 @@ const ProfilePage = () => {
       const granted = await requestNotificationPermission();
       setNotifEnabled(granted);
       if (granted) {
+        syncVisitWithServiceWorker(lang);
         await sendLocalNotification({
           title: lang === "ar" ? "تم تفعيل إشعارات BNKhub!" : "Notifications BNKhub activées !",
           body:
@@ -62,6 +65,7 @@ const ProfilePage = () => {
       }
     } else {
       setNotificationsEnabledPref(false);
+      syncVisitWithServiceWorker(lang);
       setNotifEnabled(false);
       toast.info(lang === "ar" ? "تم إيقاف الإشعارات" : "Notifications désactivées");
     }
@@ -157,23 +161,34 @@ const ProfilePage = () => {
             </div>
 
             {/* Notifications (Guest) */}
-            <div className="mb-4 flex items-center justify-between p-4 rounded-xl bg-surface-primary border border-border">
-              <div>
-                <p className="text-sm font-semibold flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-accent" />
-                  {t("profile_notifications") || "Notifications"}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {lang === "ar"
-                    ? "تنبيهات الحلقات الجديدة والأفلام المفضلة"
-                    : t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}
-                </p>
+            <div className="mb-4 flex flex-col gap-3 p-4 rounded-xl bg-surface-primary border border-border">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-accent" />
+                    {t("profile_notifications") || "Notifications"}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {lang === "ar"
+                      ? "تنبيهات الحلقات الجديدة وتذكير الزيارة اليومية"
+                      : t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}
+                  </p>
+                </div>
+                <Switch
+                  checked={notifEnabled}
+                  onCheckedChange={handleToggleNotifications}
+                  className="data-[state=checked]:bg-accent"
+                />
               </div>
-              <Switch
-                checked={notifEnabled}
-                onCheckedChange={handleToggleNotifications}
-                className="data-[state=checked]:bg-accent"
-              />
+              {notifEnabled && (
+                <button
+                  type="button"
+                  onClick={() => sendInactivityReminder(lang)}
+                  className="text-xs text-accent hover:text-accent/80 self-end underline underline-offset-4"
+                >
+                  {lang === "ar" ? "تجربة إشعار التذكير اليومي" : "Tester le rappel quotidien"}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -262,23 +277,34 @@ const ProfilePage = () => {
           </div>
 
           {/* Notifications */}
-          <div className="mb-6 flex items-center justify-between p-4 rounded-xl bg-surface-primary border border-border">
-            <div>
-              <p className="text-sm font-semibold flex items-center gap-2">
-                <Bell className="w-4 h-4 text-accent" />
-                {t("profile_notifications") || "Notifications"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {lang === "ar"
-                  ? "تنبيهات الحلقات الجديدة والأفلام المفضلة"
-                  : t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}
-              </p>
+          <div className="mb-6 flex flex-col gap-3 p-4 rounded-xl bg-surface-primary border border-border">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-accent" />
+                  {t("profile_notifications") || "Notifications"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {lang === "ar"
+                    ? "تنبيهات الحلقات الجديدة وتذكير الزيارة اليومية"
+                    : t("profile_notifications_desc") || "Recevoir des alertes pour les nouveautés"}
+                </p>
+              </div>
+              <Switch
+                checked={notifEnabled}
+                onCheckedChange={handleToggleNotifications}
+                className="data-[state=checked]:bg-accent"
+              />
             </div>
-            <Switch
-              checked={notifEnabled}
-              onCheckedChange={handleToggleNotifications}
-              className="data-[state=checked]:bg-accent"
-            />
+            {notifEnabled && (
+              <button
+                type="button"
+                onClick={() => sendInactivityReminder(lang)}
+                className="text-xs text-accent hover:text-accent/80 self-end underline underline-offset-4"
+              >
+                {lang === "ar" ? "تجربة إشعار التذكير اليومي" : "Tester le rappel quotidien"}
+              </button>
+            )}
           </div>
 
           {/* Remote Control Pairing */}

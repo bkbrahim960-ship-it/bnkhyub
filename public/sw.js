@@ -3,6 +3,8 @@ const CACHE_VERSION = 'v3';
 const STATIC_CACHE = `bnkhub-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `bnkhub-images-${CACHE_VERSION}`;
 const API_CACHE = `bnkhub-api-${CACHE_VERSION}`;
+const META_CACHE = 'bnkhub-meta-v1';
+const INACTIVITY_THRESHOLD_MS = 1000 * 60 * 60 * 20; // 20 hours
 
 const APP_SHELL_URLS = [
   '/',
@@ -40,7 +42,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const validCaches = new Set([STATIC_CACHE, IMAGE_CACHE, API_CACHE]);
+  const validCaches = new Set([STATIC_CACHE, IMAGE_CACHE, API_CACHE, META_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -181,5 +183,86 @@ self.addEventListener('notificationclick', (event) => {
       }
       return clients.openWindow(targetUrl);
     })
+  );
+});
+
+// Store last visit state from client pages
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'UPDATE_LAST_VISIT') {
+    event.waitUntil(
+      caches.open(META_CACHE).then((cache) =>
+        cache.put(
+          '/meta/last-visit',
+          new Response(
+            JSON.stringify({
+              timestamp: event.data.timestamp || Date.now(),
+              lang: event.data.lang || 'ar',
+              enabled: Boolean(event.data.enabled),
+            }),
+            { headers: { 'Content-Type': 'application/json' } }
+          )
+        )
+      )
+    );
+  }
+});
+
+// Background Periodic Sync: notify user if they haven't visited today (>= 20h)
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag !== 'bnkhub-inactivity-check') return;
+
+  event.waitUntil(
+    (async () => {
+      try {
+        const cache = await caches.open(META_CACHE);
+        const res = await cache.match('/meta/last-visit');
+        if (!res) return;
+
+        const data = await res.json();
+        if (!data.enabled) return;
+
+        const now = Date.now();
+        const lastVisit = Number(data.timestamp || 0);
+        const lastNotif = Number(data.lastNotif || 0);
+
+        if (
+          lastVisit > 0 &&
+          now - lastVisit >= INACTIVITY_THRESHOLD_MS &&
+          now - lastNotif >= INACTIVITY_THRESHOLD_MS
+        ) {
+          const lang = data.lang || 'ar';
+          const title =
+            lang === 'ar'
+              ? 'اشتقنا لك في BNKhub! 🎬'
+              : lang === 'fr'
+              ? 'Vous nous manquez sur BNKhub ! 🎬'
+              : 'We miss you on BNKhub! 🎬';
+          const body =
+            lang === 'ar'
+              ? 'لم تدخل اليوم — أفلام ومسلسلات جديدة وحلقات محدثة بانتظارك!'
+              : lang === 'fr'
+              ? "Vous n'êtes pas passé aujourd'hui — de nouveaux films et séries vous attendent !"
+              : "You haven't visited today — new movies & episodes are waiting for you!";
+
+          await self.registration.showNotification(title, {
+            body,
+            icon: '/icon.png',
+            badge: '/icon.png',
+            tag: 'bnkhub-daily-reminder',
+            data: { url: '/' },
+          });
+
+          await cache.put(
+            '/meta/last-visit',
+            new Response(
+              JSON.stringify({ ...data, lastNotif: now }),
+              { headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+      } catch {
+        // Ignore background sync errors
+      }
+    })()
   );
 });
