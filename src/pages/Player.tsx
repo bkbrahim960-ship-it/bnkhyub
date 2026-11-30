@@ -198,10 +198,12 @@ export default function Player() {
               season={season}
               episode={episode}
               title={meta?.title}
+              poster={meta?.backdrop ? IMG.backdrop(meta.backdrop, "w780") : undefined}
               customUrl={customUrl}
               initialSourceIndex={initialSourceIndex}
               autoStart={true}
               fullscreen={true}
+              onExit={() => navigate(isMovie ? `/movie/${id}` : `/series/${id}`)}
               onPlayStart={(_i, label) => saveHistory(label)}
               onSourceChange={(_i, label) => saveHistory(label)}
               onProgress={(seconds, duration) => {

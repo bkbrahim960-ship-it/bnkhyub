@@ -66,7 +66,7 @@ interface PlayerTheme {
 }
 
 /** Builds the live theme palette used to skin the embedded VidAPI player */
-const getPlayerTheme = (): PlayerTheme => {
+export const getPlayerTheme = (): PlayerTheme => {
   if (typeof window === "undefined") {
     return {
       primary: "#C124A0",
@@ -139,18 +139,86 @@ const buildVidApiThemeParams = (): string => {
 };
 
 /**
- * vidsrc-embed.ru (S2) helper
+ * Resolve the site logo URL (VidRift requires an https URL for brandLogo)
  */
-export const getVidsrcEmbedUrl = (type: 'movie' | 'tv', imdb_id: string, tmdb_id: number | string, season?: number, episode?: number) => {
-  const base = "https://vidsrc-embed.ru/embed";
-  const idParam = imdb_id ? `imdb=${imdb_id}` : `tmdb=${tmdb_id}`;
-  const lang = "ar";
-  const themeParams = buildVidApiThemeParams(); // apply same theme to vidsrc
-  
-  if (type === 'movie') {
-    return `${base}/movie?${idParam}&ds_lang=${lang}&${themeParams}`;
+const getSiteLogoUrl = (): string => {
+  if (typeof window !== "undefined" && window.location.origin.startsWith("https://")) {
+    return `${window.location.origin}/logo.png`;
   }
-  return `${base}/tv?${idParam}&season=${season}&episode=${episode}&ds_lang=${lang}&${themeParams}`;
+  return "https://bnkhub.com/logo.png";
+};
+
+/**
+ * VidRift (S2) embed URL builder — full features, live site accent color & BNKhub logo
+ */
+export const getVidRiftEmbedUrl = (
+  type: "movie" | "tv",
+  tmdb_id: number | string,
+  season?: number,
+  episode?: number,
+  options?: { title?: string; poster?: string }
+): string => {
+  const theme = getPlayerTheme();
+  const base =
+    type === "movie"
+      ? `https://embed.vidrift.net/embed/movie/${tmdb_id}`
+      : `https://embed.vidrift.net/embed/tv/${tmdb_id}/${season}/${episode}`;
+
+  const params = new URLSearchParams({
+    brand: "BNKhub",
+    brandColor: theme.primary.replace("#", ""),
+    brandLogo: getSiteLogoUrl(),
+    watermark: "1",
+    sub: "ar",
+    showTitle: "1",
+    download: "1",
+    exit: "1",
+    controlBg: "gradient",
+    uiScale: "1",
+    caps: "0",
+  });
+
+  if (options?.title) {
+    params.set("title", options.title);
+  }
+  if (options?.poster && options.poster.startsWith("https://")) {
+    params.set("poster", options.poster);
+  }
+
+  return `${base}?${params.toString()}`;
+};
+
+/**
+ * Vidly Pro (S3) embed URL builder — aurora theme synced with site accent color
+ */
+export const getVidlyEmbedUrl = (
+  type: "movie" | "tv",
+  tmdb_id: number | string,
+  season?: number,
+  episode?: number,
+  options?: { resumeAt?: number }
+): string => {
+  const theme = getPlayerTheme();
+  const base =
+    type === "movie"
+      ? `https://vidly.pro/movie/${tmdb_id}`
+      : `https://vidly.pro/tv/${tmdb_id}/${season}/${episode}`;
+
+  const params = new URLSearchParams({
+    theme: "aurora",
+    color: theme.primary.replace("#", ""),
+    autoplay: "1",
+    audioPicker: "1",
+  });
+
+  if (type === "tv") {
+    params.set("nextEpisode", "1");
+  }
+  if (options?.resumeAt && options.resumeAt > 0) {
+    params.set("t", String(Math.floor(options.resumeAt)));
+  }
+
+  return `${base}?${params.toString()}`;
 };
 
 /**
@@ -161,14 +229,13 @@ export const getMovieSources = (imdb_id: string, tmdb_id: number | string, resum
     const custom = CUSTOM_CONTENT.find(c => c.id === tmdb_id);
     if (custom && custom.videoUrl) return [custom.videoUrl];
   }
-  const themeParams = buildVidApiThemeParams();
-  const id = imdb_id || tmdb_id;
-  const resumeParam = resumeAt ? `&resumeAt=${resumeAt}` : '';
+  const theme = getPlayerTheme();
+  const hexNoHash = theme.primary.replace("#", "");
 
   return [
-    `https://vaplayer.ru/embed/movie/${imdb_id || tmdb_id}?${themeParams}${resumeParam}`, // S1: Primary (themed)
-    `https://vidzen.fun/movie/${id}?${themeParams}`, // S2: VidZen
-    getVidsrcEmbedUrl('movie', imdb_id, tmdb_id), // S3: vidsrc-embed
+    `https://cinemaos.tech/player/${tmdb_id}?language=ar&theme=${hexNoHash}&subtitle=ar&sub=ar&noads=1`,
+    getVidRiftEmbedUrl('movie', tmdb_id),
+    getVidlyEmbedUrl('movie', tmdb_id, undefined, undefined, { resumeAt }),
   ];
 };
 
@@ -179,19 +246,18 @@ export const getTVSources = (
   episode: number,
   resumeAt?: number,
 ): string[] => {
-  const themeParams = buildVidApiThemeParams();
-  const id = imdb_id || tmdb_id;
-  const resumeParam = resumeAt ? `&resumeAt=${resumeAt}` : '';
+  const theme = getPlayerTheme();
+  const hexNoHash = theme.primary.replace("#", "");
 
   return [
-    `https://vaplayer.ru/embed/tv/${imdb_id || tmdb_id}/${season}/${episode}?${themeParams}${resumeParam}`, // S1: Primary (themed)
-    `https://vidzen.fun/tv/${id}?${themeParams}`, // S2: VidZen
-    getVidsrcEmbedUrl('tv', imdb_id, tmdb_id, season, episode), // S3: vidsrc-embed
+    `https://cinemaos.tech/player/${tmdb_id}/${season}/${episode}?language=ar&theme=${hexNoHash}&subtitle=ar&sub=ar&noads=1`,
+    getVidRiftEmbedUrl('tv', tmdb_id, season, episode),
+    getVidlyEmbedUrl('tv', tmdb_id, season, episode, { resumeAt }),
   ];
 };
 
 export const SOURCE_LABELS = [
-  "S1 · BNKhub serveur",
-  "S2 · VidZen (Global)",
-  "S3 · vidsrc-embed (Arabic)",
+  "S1 · CinemaOS",
+  "S2 · VidRift (4K)",
+  "S3 · Vidly Pro",
 ];

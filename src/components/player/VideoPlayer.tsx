@@ -4,6 +4,7 @@ import { Play, Loader2, Download, Monitor, X } from "lucide-react";
 import { ResumeModal } from "./ResumeModal";
 import { useAuth } from "@/context/AuthContext";
 import { getRecentHistory } from "@/services/watchHistory";
+import { getPlayerTheme, getVidRiftEmbedUrl, getVidlyEmbedUrl } from "@/services/player";
 
 interface DownloadLink {
   url: string;
@@ -20,12 +21,14 @@ interface Props {
   season?: number;
   episode?: number;
   title?: string;
+  poster?: string;
   initialSourceIndex?: number;
   onSourceChange?: (index: number, label: string) => void;
   onPlayStart?: (index: number, label: string) => void;
   customUrl?: string;
   onProgress?: (seconds: number, duration?: number) => void;
   onCompleted?: () => void;
+  onExit?: () => void;
   autoStart?: boolean;
   fullscreen?: boolean;
 }
@@ -36,8 +39,8 @@ export interface VideoPlayerRef {
 }
 
 export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
-  imdb_id, tmdb_id, type, season, episode, title, initialSourceIndex = 0,
-  onSourceChange, onPlayStart, customUrl, onProgress, autoStart = false, fullscreen = false,
+  imdb_id, tmdb_id, type, season, episode, title, poster, initialSourceIndex = 0,
+  onSourceChange, onPlayStart, customUrl, onProgress, onCompleted, onExit, autoStart = false, fullscreen = false,
 }, ref) => {
   const [sourceIndex, setSourceIndex] = useState(initialSourceIndex);
   const [loading, setLoading] = useState(true);
@@ -53,17 +56,14 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { user } = useAuth();
 
+  const themeHex = getPlayerTheme().primary.replace("#", "").toLowerCase();
+
   const cinemaOsUrl = type === "movie"
-    ? `https://cinemaos.tech/player/${tmdb_id}?language=ar&theme=c124a0&subtitle=ar&sub=ar&noads=1`
-    : `https://cinemaos.tech/player/${tmdb_id}/${season}/${episode}?language=ar&theme=c124a0&subtitle=ar&sub=ar&noads=1`;
+    ? `https://cinemaos.tech/player/${tmdb_id}?language=ar&theme=${themeHex}&subtitle=ar&sub=ar&noads=1`
+    : `https://cinemaos.tech/player/${tmdb_id}/${season}/${episode}?language=ar&theme=${themeHex}&subtitle=ar&sub=ar&noads=1`;
 
-  const vaplayerUrl = type === "movie"
-    ? `https://vaplayer.ru/embed/movie/${imdb_id || tmdb_id}?color=%23C124A0&primaryColor=%23C124A0&theme=dark&lang=ar&sub=ar&subtitle=ar&autoplay=1`
-    : `https://vaplayer.ru/embed/tv/${imdb_id || tmdb_id}/${season}/${episode}?color=%23C124A0&primaryColor=%23C124A0&theme=dark&lang=ar&sub=ar&subtitle=ar&autoplay=1`;
-
-  const filmuUrl = type === "movie"
-    ? `https://embed.filmu.in/movie/${tmdb_id}`
-    : `https://embed.filmu.in/tv/${tmdb_id}/${season}/${episode}`;
+  const vidRiftUrl = getVidRiftEmbedUrl(type, tmdb_id, season, episode, { title, poster });
+  const vidlyUrl = getVidlyEmbedUrl(type, tmdb_id, season, episode);
 
   const downloadUrl = type === "movie"
     ? `https://missourimonster-vyla.hf.space/api/downloads/movie/${tmdb_id}`
@@ -75,7 +75,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     return url;
   };
   const effectiveCustomUrl = customUrl ? normalizeUrl(customUrl) : undefined;
-  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [cinemaOsUrl, filmuUrl, vaplayerUrl];
+  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [cinemaOsUrl, vidRiftUrl, vidlyUrl];
 
   useImperativeHandle(ref, () => ({
     setSubtitle: () => {},
@@ -117,6 +117,29 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     const t = setTimeout(() => setLoading(false), 4000);
     return () => clearTimeout(t);
   }, [playerActive]);
+
+  useEffect(() => {
+    const handleMessage = (e: MessageEvent) => {
+      if (e.origin === "https://embed.vidrift.net" && e.data?.type) {
+        if (e.data.type === "vidrift:progress" && typeof e.data.currentTime === "number") {
+          onProgress?.(e.data.currentTime, e.data.duration);
+        } else if (e.data.type === "vidrift:ended") {
+          onCompleted?.();
+        } else if (e.data.type === "vidrift:exit") {
+          onExit?.();
+        }
+      } else if (e.origin === "https://vidly.pro" && e.data?.type === "VIDLY_PLAYER_EVENT") {
+        const payload = e.data.data;
+        if (payload?.event === "timeupdate" && typeof payload.currentTime === "number") {
+          onProgress?.(payload.currentTime, payload.duration);
+        } else if (payload?.event === "ended") {
+          onCompleted?.();
+        }
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [onProgress, onCompleted, onExit]);
 
   const activatePlayer = () => {
     setPlayerActive(true);
