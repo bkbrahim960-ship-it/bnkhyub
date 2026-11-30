@@ -332,32 +332,32 @@ const Search = () => {
 
           {/* Landing State: Genres & Recent */}
           {!q && !hasActiveFilters && (
-            <div className="space-y-20 animate-fade-slide-up" style={{ animationDelay: '100ms' }}>
+            <div className="space-y-10 sm:space-y-12 animate-fade-slide-up" style={{ animationDelay: '100ms' }}>
               
-              {/* Popular Genres (BrandRow style) */}
+              {/* Popular Genres (Compact) */}
               <div>
-                <div className="flex items-center gap-3 mb-8 px-2">
-                  <Sparkles className="w-5 h-5 text-accent" />
-                  <h2 className="text-sm font-black uppercase tracking-[0.3em] text-white/40">
+                <div className="flex items-center gap-2.5 mb-4 px-1">
+                  <Sparkles className="w-4 h-4 text-accent" />
+                  <h2 className="text-xs sm:text-sm font-black uppercase tracking-[0.25em] text-white/50">
                     {lang === "ar" ? "تصنيفات شائعة" : "Genres Populaires"}
                   </h2>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3.5">
                   {POPULAR_GENRES.map((genre, idx) => {
                     const GenreIcon = genre.Icon;
                     return (
                       <button
                         key={genre.id}
                         onClick={() => setSelectedGenre(String(genre.id))}
-                        className="group relative flex flex-col items-center justify-center aspect-[16/10] p-6 rounded-2xl bg-surface-card/40 backdrop-blur-xl border border-border/50 hover:border-accent/60 transition-all duration-500 hover:scale-[1.05] hover:shadow-glow active:scale-95 overflow-hidden animate-fade-slide-up"
-                        style={{ animationDelay: `${idx * 50}ms` }}
+                        className="group relative flex flex-col items-center justify-center py-3 px-2 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl bg-surface-card/40 backdrop-blur-xl border border-border/50 hover:border-accent/60 transition-all duration-300 hover:scale-[1.03] hover:shadow-glow active:scale-95 overflow-hidden animate-fade-slide-up"
+                        style={{ animationDelay: `${idx * 40}ms` }}
                       >
-                        <div className={`absolute inset-0 bg-gradient-to-br ${genre.color} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-                        <GenreIcon className="w-8 h-8 mb-3 text-white group-hover:text-accent group-hover:scale-125 transition-all duration-500" />
-                        <span className="relative z-10 text-[10px] font-black uppercase tracking-widest text-white/60 group-hover:text-white transition-colors">
+                        <div className={`absolute inset-0 bg-gradient-to-br ${genre.color} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                        <GenreIcon className="w-5 h-5 sm:w-6 sm:h-6 mb-1.5 text-white group-hover:text-accent group-hover:scale-110 transition-all duration-300" />
+                        <span className="relative z-10 text-[10px] font-black uppercase tracking-wider text-white/70 group-hover:text-white transition-colors truncate max-w-full">
                           {lang === "ar" ? genre.name_ar : genre.name_fr}
                         </span>
-                        <div className="absolute bottom-0 inset-x-0 h-[2px] bg-accent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
+                        <div className="absolute bottom-0 inset-x-0 h-[2px] bg-accent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                       </button>
                     );
                   })}

@@ -96,10 +96,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
   }, [playerActive, sourceIndex, onPlayStart]);
 
   useEffect(() => {
-    if (!user || hasResumed) return;
+    if (hasResumed) return;
     (async () => {
       try {
-        const history = await getRecentHistory(user.id);
+        const history = await getRecentHistory(user?.id || "guest");
         const entry = history.find(h =>
           h.tmdb_id === (typeof tmdb_id === 'string' ? parseInt(tmdb_id) : tmdb_id) &&
           h.media_type === type &&

@@ -22,15 +22,11 @@ export const ContinueWatchingRow = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<WatchHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const activeUserId = user?.id || "guest";
 
   const load = () => {
-    if (!user) {
-      setItems([]);
-      setLoading(false);
-      return;
-    }
     setLoading(true);
-    getRecentHistory(user.id, 20)
+    getRecentHistory(activeUserId, 20)
       .then((data) => {
         // Deduplicate: keep only the most recent entry per tmdb_id
         const seen = new Set<number>();
@@ -47,9 +43,7 @@ export const ContinueWatchingRow = () => {
 
   useEffect(() => {
     load();
-  }, [user]);
-
-  if (!user) return null;
+  }, [activeUserId]);
 
   const scroll = (dir: 1 | -1) => {
     const el = scrollRef.current;
@@ -59,7 +53,7 @@ export const ContinueWatchingRow = () => {
 
   const remove = async (id: string) => {
     try {
-      await deleteHistoryEntry(user.id, id);
+      await deleteHistoryEntry(activeUserId, id);
       setItems((prev) => prev.filter((e) => e.id !== id));
     } catch {
       toast.error("Impossible de supprimer");

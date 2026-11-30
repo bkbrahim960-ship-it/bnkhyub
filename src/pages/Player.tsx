@@ -126,14 +126,16 @@ export default function Player() {
   }
 
   const saveHistory = (sourceLabel: string, progress?: number, duration?: number) => {
-    if (!user || !meta) return;
+    if (!meta) return;
     const sid = sourceLabel.split(" ")[0];
-    upsertWatchEntry(user.id, {
+    upsertWatchEntry(user?.id || "guest", {
       tmdb_id: Number(id),
       media_type: isMovie ? "movie" : "tv",
       title: meta.title,
       poster_path: meta.poster,
       backdrop_path: meta.backdrop,
+      season_number: season ?? null,
+      episode_number: episode ?? null,
       source_id: sid,
       progress_seconds: progress,
       duration_seconds: duration,

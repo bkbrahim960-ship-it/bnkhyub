@@ -292,7 +292,7 @@ const Home = () => {
 
       <div className="relative z-30 -mt-6 sm:-mt-10 pb-12">
         {/* Personal Hub Zone */}
-        <div className="relative rounded-t-[2rem] sm:rounded-t-[2.5rem] bg-gradient-to-b from-accent/[0.06] via-white/[0.015] to-transparent border-t border-white/10 pt-4 sm:pt-6">
+        <div className="relative rounded-t-[2rem] sm:rounded-t-[2.5rem] bg-gradient-to-b from-accent/[0.06] via-white/[0.015] to-transparent pt-4 sm:pt-6">
           <div className="min-w-0 space-y-2 sm:space-y-4">
         <ContinueWatchingRow />
         
@@ -330,7 +330,7 @@ const Home = () => {
             <MovieRow title={lang === "ar" ? "⭐ أفضل المسلسلات على الإطلاق" : "⭐ Séries les mieux notées"} items={topRatedTV} type="tv" loading={loading} />
             
             {/* International Spotlight Band */}
-            <div className="relative bg-gradient-to-br from-white/[0.03] via-surface-elevated/30 to-accent/[0.04] py-8 my-6 border-y border-white/10 backdrop-blur-md">
+            <div className="relative bg-gradient-to-br from-white/[0.03] via-surface-elevated/30 to-accent/[0.04] py-8 my-6 backdrop-blur-md">
               <div className="container mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent-light">
                 <Globe2 className="w-4 h-4" />
                 <span>{lang === "ar" ? "سينما ودراما عالمية" : "Cinéma & Séries du Monde"}</span>
@@ -342,7 +342,7 @@ const Home = () => {
             <MovieRow title={t("section_top_rated")} items={topRated} loading={loading} />
 
             {/* Arabic Spotlight Band */}
-            <div className="relative bg-gradient-to-br from-accent/[0.04] via-transparent to-white/[0.02] py-6 my-4 border-y border-white/5">
+            <div className="relative bg-gradient-to-br from-accent/[0.04] via-transparent to-white/[0.02] py-6 my-4">
               <DiscoverRow title={lang === "ar" ? "🇸🇦 أقوى الأفلام العربية" : "🇸🇦 Films Arabes"} originalLanguage="ar" type="movie" icon="🌟" />
               <DiscoverRow title={lang === "ar" ? "🇸🇦 المسلسلات العربية" : "🇸🇦 Séries Arabes"} originalLanguage="ar" type="tv" icon="📺" />
             </div>
