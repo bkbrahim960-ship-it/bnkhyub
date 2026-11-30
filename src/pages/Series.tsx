@@ -21,7 +21,8 @@ import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { getSeriesHistory, WatchHistoryEntry } from "@/services/watchHistory";
 import { SOURCE_LABELS } from "@/services/player";
-import { Play, Star, Calendar, ArrowLeft, Youtube, ChevronRight, Clock, Info, Check, Download, Monitor, X, Loader2 } from "lucide-react";
+import { Play, Star, Calendar, ArrowLeft, Youtube, ChevronRight, Clock, Info, Check, Download, Monitor, X, Loader2, Tv } from "lucide-react";
+import { ServerSwitcher } from "@/components/movie/ServerSwitcher";
 import { useAmbient } from "@/context/AmbientContext";
 import { RemotePairingButton } from "@/components/movie/RemotePairingButton";
 import { MovieLogo } from "@/components/ui/MovieLogo";
@@ -222,42 +223,55 @@ const Series = () => {
         />
       </section>
 
-      {/* NEW ORGANIZED INFO BLOCK */}
-      <section className="container -mt-32 relative z-20 pb-12">
+      {/* ORGANIZED CINEMATIC INFO & CONTROL DECK */}
+      <section className="container -mt-24 sm:-mt-32 md:-mt-36 relative z-20 pb-10 sm:pb-12 px-3 sm:px-6">
+        <div className="relative rounded-2xl sm:rounded-[2rem] bg-gradient-to-b from-black/75 via-surface/85 to-black/90 backdrop-blur-2xl border border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_30px_90px_-20px_hsl(var(--accent)/0.3)] overflow-hidden">
+          {/* Top Accent Glow Line */}
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-80" />
+
         {/* Poster + Logo row */}
-        <div className="flex items-end gap-4 md:gap-8 mb-6">
-          {/* Poster - always left aligned */}
-          <div className="animate-fade-in shrink-0">
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-accent/20 w-28 sm:w-36 md:w-48 lg:w-64">
-               <img src={poster} alt={series.name} className="w-full" />
+        <div className="flex items-end gap-3.5 sm:gap-6 md:gap-8 mb-5 sm:mb-6">
+          {/* Poster with ambient accent glow */}
+          <div className="animate-fade-in shrink-0 group relative">
+            <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-accent/40 via-accent-light/20 to-transparent blur-xl opacity-60 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 shadow-2xl shadow-accent/25 w-24 sm:w-36 md:w-48 lg:w-64">
+              <img src={poster} alt={series.name} className="w-full transition-transform duration-500 group-hover:scale-105" />
             </div>
           </div>
 
-          {/* Logo beside poster */}
-          <div className="animate-fade-slide-up flex-1 min-w-0 pb-2">
+          {/* Logo & Metadata beside poster */}
+          <div className="animate-fade-slide-up flex-1 min-w-0 pb-1 sm:pb-2">
             {/* Genres */}
-            <div className="flex flex-wrap gap-1.5 sm:gap-2 lg:gap-3 mb-2 sm:mb-4 lg:mb-6">
+            <div className="flex flex-wrap gap-1 sm:gap-2 lg:gap-3 mb-2 sm:mb-4 lg:mb-5">
               {series.genres?.slice(0, 3).map(g => (
-                <span key={g.id} className="px-2 sm:px-3 lg:px-4 py-0.5 sm:py-1 lg:py-1.5 rounded-full bg-accent/10 border border-accent/20 text-[7px] sm:text-[9px] lg:text-xs font-bold uppercase tracking-widest text-accent">
+                <span key={g.id} className="px-2 sm:px-3.5 lg:px-4 py-0.5 sm:py-1 lg:py-1.5 rounded-full bg-accent/15 border border-accent/30 text-[8px] sm:text-[10px] lg:text-xs font-bold uppercase tracking-widest text-accent-light backdrop-blur-md shadow-[0_0_15px_hsl(var(--accent)/0.15)]">
                   {g.name}
                 </span>
               ))}
             </div>
 
-            {/* Series Title Logo - small on mobile */}
-            <div className="mb-2 sm:mb-4 lg:mb-8">
+            {/* Series Title Logo */}
+            <div className="mb-2 sm:mb-4 lg:mb-6">
               <MovieLogo 
                 id={series.id} 
                 type="tv" 
                 title={series.name} 
-                className="h-8 sm:h-12 md:h-20 lg:h-32 max-w-full" 
+                className="h-7 sm:h-12 md:h-20 lg:h-28 max-w-full drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)]" 
               />
             </div>
 
-            {/* Meta Info */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-6 text-white/70 text-xs sm:text-sm lg:text-base mb-3 lg:mb-6">
-              <span>{year}</span>
-              <span className="px-2 sm:px-3 lg:px-4 py-0.5 sm:py-1 lg:py-1.5 rounded bg-accent/10 text-accent text-[7px] sm:text-[9px] lg:text-xs font-bold">{series.number_of_seasons} {lang === 'ar' ? 'مواسم' : 'SAISONS'}</span>
+            {/* Meta Info Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 text-white/80 text-[11px] sm:text-sm mb-2.5 sm:mb-3 lg:mb-5">
+              {year && (
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-white/5 border border-white/10 backdrop-blur-sm">
+                  <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-accent" />
+                  {year}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-accent/15 border border-accent/30 text-accent-light text-[10px] sm:text-xs font-bold backdrop-blur-sm">
+                <Tv className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                {series.number_of_seasons} {lang === 'ar' ? 'مواسم' : 'SAISONS'}
+              </span>
             </div>
             
             {/* Ratings Display */}
@@ -272,86 +286,84 @@ const Series = () => {
         </div>
 
         {/* Overview */}
-        <p className="text-white/60 text-xs sm:text-sm md:text-base lg:text-lg max-w-3xl leading-relaxed mb-6 lg:mb-8 line-clamp-3">
+        <p className="text-white/70 text-xs sm:text-sm md:text-base lg:text-lg max-w-3xl leading-relaxed mb-5 sm:mb-6 lg:mb-8 line-clamp-3">
           {series.overview}
         </p>
 
-        {/* Source Selector */}
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-          {["S1", "S2", "S3"].map((label, i) => (
+        {/* Glassmorphic Action & Server Control Deck */}
+        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-accent/[0.05] backdrop-blur-xl border border-white/10 p-3.5 sm:p-6 shadow-[0_20px_60px_-15px_hsl(var(--accent)/0.22)] max-w-4xl space-y-4 sm:space-y-5">
+          {/* Row 1: Primary Watch CTA + Secondary Actions */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
             <button
-              key={label}
-              onClick={() => setSourceIndex(i)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                sourceIndex === i
-                  ? "bg-accent text-accent-foreground"
-                  : "bg-surface-elevated/50 border border-border text-muted-foreground hover:border-accent/50 hover:text-foreground"
-              }`}
+              type="button"
+              data-tv-nav="primary"
+              tabIndex={0}
+              onClick={() =>
+                isDesktopOrTV ? goToEpisode(episode) : handleEpisodeClick(episode)
+              }
+              className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-accent via-accent-light to-accent bg-[length:200%_100%] hover:bg-right text-accent-foreground px-6 sm:px-9 lg:px-11 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold shadow-[0_0_35px_hsl(var(--accent)/0.45)] hover:shadow-[0_0_50px_hsl(var(--accent)/0.75)] hover:scale-[1.03] active:scale-95 transition-all duration-300 text-sm sm:text-base lg:text-lg w-full sm:w-auto focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
             >
-              {label}
+              <Play className="w-5 h-5 fill-current transition-transform duration-300 group-hover:scale-110" />
+              <span>{t("hero_watch")}</span>
             </button>
-          ))}
-          {series && (
-            <button
-              onClick={async () => {
-                setDownloadModal(true);
-                setDownloading(true);
-                setDownloads([]);
-                setDownloadError("");
-                try {
-                  const res = await fetch(`https://missourimonster-vyla.hf.space/api/downloads/tv/${series.id}/${season}/${episode}`);
-                  if (!res.ok) { setDownloadError("فشل الاتصال بالخادم"); setDownloading(false); return; }
-                  const data = JSON.parse(await res.text());
-                  setDownloads(data.downloads || []);
-                  if (!data.downloads || data.downloads.length === 0) setDownloadError("");
-                } catch { setDownloadError("تعذر جلب روابط التحميل"); }
-                setDownloading(false);
-              }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-surface-elevated/50 border border-border text-muted-foreground hover:border-accent/50 hover:text-accent transition-all"
-              title="تحميل"
-            >
-              <Download className="w-3.5 h-3.5" />
-              تحميل
-            </button>
-          )}
+
+            {trailer && (
+              <button
+                onClick={() => setShowTrailer(true)}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white/5 hover:bg-accent/15 border border-white/10 hover:border-accent/40 text-white hover:text-accent-light font-semibold text-xs sm:text-sm transition-all duration-300 hover:scale-[1.02] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                title={t("hero_trailer")}
+              >
+                <Youtube className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
+                <span>{t("hero_trailer")}</span>
+              </button>
+            )}
+
+            {series && (
+              <button
+                onClick={async () => {
+                  setDownloadModal(true);
+                  setDownloading(true);
+                  setDownloads([]);
+                  setDownloadError("");
+                  try {
+                    const res = await fetch(`https://missourimonster-vyla.hf.space/api/downloads/tv/${series.id}/${season}/${episode}`);
+                    if (!res.ok) { setDownloadError("فشل الاتصال بالخادم"); setDownloading(false); return; }
+                    const data = JSON.parse(await res.text());
+                    setDownloads(data.downloads || []);
+                    if (!data.downloads || data.downloads.length === 0) setDownloadError("");
+                  } catch { setDownloadError("تعذر جلب روابط التحميل"); }
+                  setDownloading(false);
+                }}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white/5 hover:bg-accent/15 border border-white/10 hover:border-accent/40 text-white/90 hover:text-accent-light font-semibold text-xs sm:text-sm transition-all duration-300 hover:scale-[1.02] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                title={lang === "ar" ? "تحميل" : "Télécharger"}
+              >
+                <Download className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
+                <span>{lang === "ar" ? "تحميل" : "Télécharger"}</span>
+              </button>
+            )}
+
+            {/* Utility Icon Dock */}
+            <div className="w-full sm:w-auto flex items-center justify-around sm:justify-start gap-1.5 bg-black/40 border border-white/10 rounded-xl sm:rounded-2xl p-1.5 sm:ms-auto">
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-accent/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <FavoriteButton tmdbId={series.id} mediaType="tv" title={series.name} posterPath={series.poster_path} />
+              </div>
+              <div className="w-px h-5 bg-white/10" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-accent/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <RemotePairingButton />
+              </div>
+              <div className="w-px h-5 bg-white/10" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-accent/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <ShareButtons title={series.name} />
+              </div>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+
+          {/* Row 2: Organized Server Switcher */}
+          <ServerSwitcher sourceIndex={sourceIndex} onSelect={setSourceIndex} lang={lang} />
         </div>
-
-        {/* Primary Action Button (Watch) */}
-        <button
-          type="button"
-          data-tv-nav="primary"
-          tabIndex={0}
-          onClick={() =>
-            isDesktopOrTV ? goToEpisode(episode) : handleEpisodeClick(episode)
-          }
-          className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-6 sm:px-8 lg:px-12 py-3 sm:py-4 lg:py-5 rounded-2xl font-bold shadow-glow hover:scale-105 active:scale-95 transition-all text-xs sm:text-sm md:text-base lg:text-lg mb-6 w-full sm:w-auto focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
-        >
-          <Play className="w-4 sm:w-5 lg:w-6 h-4 sm:h-5 lg:h-6 fill-current" /> {t("hero_watch")}
-        </button>
-
-        {/* Secondary Icon Buttons (Modern & Clean) */}
-        <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
-          {trailer && (
-            <button
-              onClick={() => setShowTrailer(true)}
-              className="flex items-center justify-center w-10 sm:w-12 lg:w-14 h-10 sm:h-12 lg:h-14 rounded-full bg-white/5 hover:bg-accent/20 text-white hover:text-accent hover:scale-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              title={t("hero_trailer")}
-            >
-              <Youtube className="w-5 sm:w-6 lg:w-7 h-5 sm:h-6 lg:h-7" />
-            </button>
-          )}
-
-          <div className="flex items-center justify-center w-10 sm:w-12 lg:w-14 h-10 sm:h-12 lg:h-14 rounded-full bg-white/5 hover:bg-accent/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <FavoriteButton tmdbId={series.id} mediaType="tv" title={series.name} posterPath={series.poster_path} />
-          </div>
-
-          <div className="flex items-center justify-center w-10 sm:w-12 lg:w-14 h-10 sm:h-12 lg:h-14 rounded-full bg-white/5 hover:bg-accent/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <RemotePairingButton />
-          </div>
-
-          <div className="flex items-center justify-center w-10 sm:w-12 lg:w-14 h-10 sm:h-12 lg:h-14 rounded-full bg-white/5 hover:bg-accent/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <ShareButtons title={series.name} />
-          </div>
         </div>
       </section>
 

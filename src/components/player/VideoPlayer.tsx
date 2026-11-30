@@ -75,7 +75,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     return url;
   };
   const effectiveCustomUrl = customUrl ? normalizeUrl(customUrl) : undefined;
-  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [cinemaOsUrl, vidRiftUrl, vidlyUrl];
+  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [vidRiftUrl, cinemaOsUrl, vidlyUrl];
+  const useSandbox = !effectiveCustomUrl && sourceIndex === 1;
 
   useImperativeHandle(ref, () => ({
     setSubtitle: () => {},
@@ -184,10 +185,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
       {playerActive && (
         <div className={activePlayerClass}>
           <iframe
+            key={`${sourceIndex}-${sources[sourceIndex]}`}
             ref={iframeRef}
             src={sources[sourceIndex]}
             title="BNKHUB"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+            {...(useSandbox ? { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation" } : {})}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
             frameBorder="0"
