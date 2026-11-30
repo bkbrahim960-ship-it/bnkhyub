@@ -209,6 +209,9 @@ export const getVidlyEmbedUrl = (
     color: theme.primary.replace("#", ""),
     autoplay: "1",
     audioPicker: "1",
+    sub: "ar",
+    subtitle: "ar",
+    lang: "ar",
   });
 
   if (type === "tv") {

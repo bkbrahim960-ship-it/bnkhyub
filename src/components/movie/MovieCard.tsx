@@ -124,14 +124,19 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
             />
           </div>
 
-          {/* Rating Badge (Top Left - No Background) */}
+          {/* Rating Badge (Top Left - Inline TMDB SVG) */}
           {typeof rating === "number" && rating > 0 && (
-            <div className="absolute top-1 left-1 z-10 flex items-center gap-1">
-              <img
-                src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg"
-                alt="TMDB"
-                className="w-6 h-6"
-              />
+            <div className="absolute top-1 left-1 z-10 flex items-center gap-1 bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded-md border border-white/10">
+              <svg viewBox="0 0 48 20" className="w-7 h-3 shrink-0" aria-label="TMDB">
+                <defs>
+                  <linearGradient id="tmdb-card-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#90CEA1" />
+                    <stop offset="100%" stopColor="#01B4E4" />
+                  </linearGradient>
+                </defs>
+                <rect width="48" height="20" rx="4" fill="#0d253f" />
+                <text x="24" y="13.5" textAnchor="middle" fill="url(#tmdb-card-grad)" fontSize="10.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.5">TMDB</text>
+              </svg>
               <span className="text-[10px] sm:text-[11px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                 {rating.toFixed(1)}
               </span>

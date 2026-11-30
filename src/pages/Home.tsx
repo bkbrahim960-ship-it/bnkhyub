@@ -290,7 +290,8 @@ const Home = () => {
       />
       <MovieHero items={hero} />
 
-      <div className="relative z-30">
+      <div className="relative z-30 -mt-4 sm:-mt-8 space-y-2 sm:space-y-4 pb-8">
+        <div className="pointer-events-none absolute -top-24 inset-x-0 h-48 bg-gradient-to-b from-accent/[0.06] via-transparent to-transparent blur-2xl" />
         <div className="min-w-0">
         <ContinueWatchingRow />
         

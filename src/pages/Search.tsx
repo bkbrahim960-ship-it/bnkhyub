@@ -203,19 +203,19 @@ const Search = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/90 to-background" />
       </div>
 
-      <div className="relative z-10 container pt-32 pb-20 min-h-screen">
+      <div className="relative z-10 container pt-24 sm:pt-32 pb-16 sm:pb-20 min-h-screen">
         <div className="max-w-5xl mx-auto">
           {/* Header Title */}
-          <div className="flex items-center gap-4 mb-10 animate-fade-in">
-             <div className="h-10 w-1.5 bg-accent rounded-full shadow-glow" />
-             <h1 className="font-display text-4xl md:text-5xl font-bold text-white tracking-tight">
+          <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-10 animate-fade-in">
+             <div className="h-8 sm:h-10 w-1.5 bg-gradient-to-b from-accent to-accent-light rounded-full shadow-glow" />
+             <h1 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
                {lang === "ar" ? "ابحث عن المحتوى" : "Explorer le Catalogue"}
              </h1>
           </div>
 
           {/* Premium Search Box */}
-          <div className="relative mb-16 animate-fade-slide-up">
-            <div className={`absolute -inset-1 bg-gradient-accent blur-xl transition-opacity duration-700 rounded-[2.5rem] ${loading ? 'opacity-30' : 'opacity-0'}`} />
+          <div className="relative mb-10 sm:mb-16 animate-fade-slide-up">
+            <div className={`absolute -inset-1 bg-gradient-accent blur-xl transition-opacity duration-700 rounded-2xl sm:rounded-[2.5rem] ${loading ? 'opacity-35' : 'opacity-10 group-focus-within:opacity-30'}`} />
             <div className="relative group">
               <input
                 ref={inputRef}
@@ -226,15 +226,15 @@ const Search = () => {
                    setSearchParams(e.target.value ? { q: e.target.value } : {});
                 }}
                 placeholder={lang === "ar" ? "ابحث عن أفلام، مسلسلات، ممثلين..." : "Rechercher un film, une série, un acteur..."}
-                className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-16 py-7 text-xl md:text-2xl font-medium text-white placeholder:text-white/20 focus:outline-none focus:border-accent/50 focus:bg-white/[0.08] focus:shadow-glow-accent/10 transition-all shadow-2xl backdrop-blur-2xl"
+                className="w-full bg-white/[0.06] border border-white/15 rounded-2xl sm:rounded-[2rem] ps-12 sm:ps-16 pe-12 sm:pe-16 py-4 sm:py-6 text-base sm:text-xl md:text-2xl font-medium text-white placeholder:text-white/30 focus:outline-none focus:border-accent/60 focus:bg-white/[0.09] focus:shadow-[0_0_40px_hsl(var(--accent)/0.2)] transition-all shadow-2xl backdrop-blur-2xl"
               />
-              <SearchIcon className="absolute left-7 top-1/2 -translate-y-1/2 w-7 h-7 text-white/30 group-focus-within:text-accent transition-colors" />
+              <SearchIcon className="absolute start-4 sm:start-7 top-1/2 -translate-y-1/2 w-5 h-5 sm:w-7 sm:h-7 text-white/35 group-focus-within:text-accent transition-colors" />
               {q && (
                 <button 
                   onClick={() => { setQ(""); setSearchParams({}); }}
-                  className="absolute right-7 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
+                  className="absolute end-4 sm:end-7 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-accent/30 transition-colors"
                 >
-                  <X className="w-5 h-5 text-white" />
+                  <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </button>
               )}
             </div>

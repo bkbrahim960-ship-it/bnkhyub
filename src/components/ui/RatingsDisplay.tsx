@@ -15,11 +15,16 @@ interface Props {
 }
 
 const TMDbLogo = () => (
-  <img 
-    src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" 
-    alt="TMDB" 
-    className="w-10 h-10"
-  />
+  <svg viewBox="0 0 56 24" className="w-11 h-5 shrink-0" aria-label="TMDB">
+    <defs>
+      <linearGradient id="tmdb-rating-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stopColor="#90CEA1" />
+        <stop offset="100%" stopColor="#01B4E4" />
+      </linearGradient>
+    </defs>
+    <rect width="56" height="24" rx="5" fill="#0d253f" />
+    <text x="28" y="16" textAnchor="middle" fill="url(#tmdb-rating-grad)" fontSize="12" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8">TMDB</text>
+  </svg>
 );
 
 const IMDbLogo = () => (
