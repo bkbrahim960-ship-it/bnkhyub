@@ -19,7 +19,7 @@ import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { CUSTOM_CONTENT } from "@/services/customContent";
 import { SOURCE_LABELS } from "@/services/player";
-import { Play, Star, Clock, Calendar, Globe2, ArrowLeft, Youtube, Info, Download, Monitor, X, Loader2, Server, Sparkles } from "lucide-react";
+import { Play, Star, Clock, Calendar, Globe2, ArrowLeft, Youtube, Info, Download, Monitor, X, Loader2, Server, Sparkles, ArrowLeftRight, CheckCircle2 } from "lucide-react";
 import { useAmbient } from "@/context/AmbientContext";
 import { RemotePairingButton } from "@/components/movie/RemotePairingButton";
 import { MovieLogo } from "@/components/ui/MovieLogo";
@@ -223,7 +223,11 @@ const Movie = () => {
       </section>
 
       {/* ORGANIZED CINEMATIC INFO & CONTROL DECK */}
-      <section className="container -mt-32 relative z-20 pb-12">
+      <section className="container -mt-36 relative z-20 pb-12">
+        <div className="relative rounded-[2rem] bg-gradient-to-b from-black/75 via-surface/85 to-black/90 backdrop-blur-2xl border border-white/10 p-5 sm:p-8 lg:p-10 shadow-[0_30px_90px_-20px_hsl(var(--accent)/0.3)] overflow-hidden">
+          {/* Top Accent Glow Line */}
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-80" />
+
         {/* Poster + Logo row */}
         <div className="flex items-end gap-4 md:gap-8 mb-6">
           {/* Poster with ambient accent glow */}
@@ -349,11 +353,18 @@ const Movie = () => {
           {/* Divider */}
           <div className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
-          {/* Row 2: Organized Server Selector */}
+          {/* Row 2: Organized Server Switcher */}
           <div>
-            <div className="flex items-center gap-2 mb-3 text-xs font-semibold uppercase tracking-wider text-white/60">
-              <Server className="w-3.5 h-3.5 text-accent" />
-              <span>{lang === "ar" ? "سيرفرات التشغيل" : "Serveurs de lecture"}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/90">
+                <span className="p-1.5 rounded-lg bg-accent/20 text-accent">
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                </span>
+                <span>{lang === "ar" ? "تغيير سيرفر التشغيل" : "Changer de serveur de lecture"}</span>
+              </div>
+              <span className="text-[11px] text-white/55 bg-white/5 border border-white/10 px-2.5 py-0.5 rounded-full">
+                {lang === "ar" ? "إذا لم يعمل سيرفر، اختر آخر" : "Si un serveur ne fonctionne pas, essayez un autre"}
+              </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
@@ -374,15 +385,18 @@ const Movie = () => {
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span
-                        className={`w-2.5 h-2.5 rounded-full transition-all ${
-                          active
-                            ? "bg-accent shadow-[0_0_10px_hsl(var(--accent))] animate-pulse"
-                            : "bg-white/25 group-hover:bg-accent/60"
-                        }`}
-                      />
+                      {active ? (
+                        <CheckCircle2 className="w-4 h-4 text-accent shrink-0 animate-pulse" />
+                      ) : (
+                        <Server className="w-4 h-4 text-white/40 group-hover:text-accent/80 shrink-0 transition-colors" />
+                      )}
                       <div>
                         <div className="text-xs font-extrabold tracking-wide">{srv.id} · {srv.name}</div>
+                        <div className="text-[10px] text-white/50">
+                          {active
+                            ? (lang === "ar" ? "نشط الآن" : "Serveur actif")
+                            : (lang === "ar" ? "اضغط للتبديل" : "Cliquer pour changer")}
+                        </div>
                       </div>
                     </div>
                     <span
@@ -399,6 +413,7 @@ const Movie = () => {
               })}
             </div>
           </div>
+        </div>
         </div>
       </section>
 

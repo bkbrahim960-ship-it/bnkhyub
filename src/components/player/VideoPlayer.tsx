@@ -187,6 +187,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
             ref={iframeRef}
             src={sources[sourceIndex]}
             title="BNKHUB"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
             frameBorder="0"
