@@ -1,5 +1,5 @@
 // BNKhub Service Worker — Offline Mode, Asset/Image/API Caching & Push Notifications
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `bnkhub-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `bnkhub-images-${CACHE_VERSION}`;
 const API_CACHE = `bnkhub-api-${CACHE_VERSION}`;
@@ -12,6 +12,7 @@ const APP_SHELL_URLS = [
   '/manifest.json',
   '/icon.png',
   '/logo.png',
+  '/promo-ad.jpg',
 ];
 
 const MAX_IMAGE_ENTRIES = 200;

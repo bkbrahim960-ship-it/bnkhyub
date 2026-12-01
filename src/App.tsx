@@ -15,9 +15,45 @@ import { HelmetProvider } from "react-helmet-async";
 import { SEO } from "@/components/SEO";
 import { useRemoteControl } from "@/hooks/useRemoteControl";
 import { VirtualCursor } from "@/components/ui/VirtualCursor";
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense, Component, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Analytics } from "@vercel/analytics/react";
+
+/** Recovers automatically from stale-chunk errors after a fresh deploy */
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: Error) {
+    const msg = error?.message || "";
+    if (
+      (msg.includes("Failed to fetch dynamically imported module") ||
+        msg.includes("Importing a module script failed") ||
+        msg.includes("ChunkLoadError")) &&
+      !sessionStorage.getItem("bnkhub_chunk_reloaded")
+    ) {
+      sessionStorage.setItem("bnkhub_chunk_reloaded", "1");
+      window.location.reload();
+    }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="text-white/80 text-sm">حدث خطأ أثناء تحميل الصفحة.</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-5 py-2.5 rounded-full bg-accent text-accent-foreground font-bold text-sm"
+          >
+            إعادة التحميل
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const Movie = lazy(() => import("./pages/Movie"));
 const Series = lazy(() => import("./pages/Series"));
@@ -153,6 +189,7 @@ const AppContent = () => (
                       <SiteVisitTracker />
                       <TVNavigationActivator />
                       <VirtualCursor />
+                      <RouteErrorBoundary>
                       <Suspense fallback={<PageLoader />}>
                         <Routes>
                           <Route path="/" element={<Home />} />
@@ -182,6 +219,7 @@ const AppContent = () => (
                           <Route path="*" element={<NotFound />} />
                         </Routes>
                       </Suspense>
+                      </RouteErrorBoundary>
                     </BrowserRouter>
                     <Analytics />
                   </TooltipProvider>

@@ -123,6 +123,15 @@ export default function Player() {
   const hasPrev = !isMovie && season !== undefined && episode !== undefined && (season > 1 || episode > 1);
   const hasNext = !isMovie && season !== undefined && episode !== undefined && (episode < totalEps);
 
+  if (showPreRollAd) {
+    return (
+      <>
+        <SEO title={meta?.title || "Player"} />
+        <PreRollAdOverlay onSkip={() => setShowPreRollAd(false)} />
+      </>
+    );
+  }
+
   if (loading) {
     return (
       <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
@@ -198,31 +207,27 @@ export default function Player() {
         </div>
 
         <div className="flex-1 relative overflow-hidden">
-          {showPreRollAd ? (
-            <PreRollAdOverlay onSkip={() => setShowPreRollAd(false)} />
-          ) : (
-            <VideoPlayer
-              ref={videoPlayerRef}
-              imdb_id={meta?.imdb_id || ""}
-              tmdb_id={customUrl ? id : Number(id)}
-              type={isMovie ? "movie" : "tv"}
-              season={season}
-              episode={episode}
-              title={meta?.title}
-              poster={meta?.backdrop ? IMG.backdrop(meta.backdrop, "w780") : undefined}
-              customUrl={customUrl}
-              initialSourceIndex={initialSourceIndex}
-              autoStart={true}
-              fullscreen={true}
-              onExit={() => navigate(isMovie ? `/movie/${id}` : `/series/${id}`)}
-              onPlayStart={(_i, label) => saveHistory(label)}
-              onSourceChange={(_i, label) => saveHistory(label)}
-              onProgress={(seconds, duration) => {
-                const label = SOURCE_LABELS[initialSourceIndex] || "S1";
-                saveHistory(label, seconds, duration);
-              }}
-            />
-          )}
+          <VideoPlayer
+            ref={videoPlayerRef}
+            imdb_id={meta?.imdb_id || ""}
+            tmdb_id={customUrl ? id : Number(id)}
+            type={isMovie ? "movie" : "tv"}
+            season={season}
+            episode={episode}
+            title={meta?.title}
+            poster={meta?.backdrop ? IMG.backdrop(meta.backdrop, "w780") : undefined}
+            customUrl={customUrl}
+            initialSourceIndex={initialSourceIndex}
+            autoStart={true}
+            fullscreen={true}
+            onExit={() => navigate(isMovie ? `/movie/${id}` : `/series/${id}`)}
+            onPlayStart={(_i, label) => saveHistory(label)}
+            onSourceChange={(_i, label) => saveHistory(label)}
+            onProgress={(seconds, duration) => {
+              const label = SOURCE_LABELS[initialSourceIndex] || "S1";
+              saveHistory(label, seconds, duration);
+            }}
+          />
         </div>
 
       </div>
