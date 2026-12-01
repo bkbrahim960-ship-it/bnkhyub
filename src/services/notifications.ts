@@ -12,6 +12,11 @@ import { toast } from "sonner";
 import { getSeriesDetails, getTrendingMovies } from "./tmdb";
 import { getRecentHistory } from "./watchHistory";
 import { getUserFavorites } from "./favorites";
+import { supabase } from "@/integrations/supabase/client";
+
+const VAPID_PUBLIC_KEY =
+  import.meta.env.VITE_VAPID_PUBLIC_KEY ||
+  "BOwUtoFe_mLEKd7-AZVcRJxrI0kogkpkagqq3Sdtjqvj6pzq85UlHIFPyZI8-cvoKrgxDE5kbjiRUnksw5Xipuk";
 
 const PREF_KEY = "bnkhub_notifications_enabled";
 const NOTIFIED_KEY = "bnkhub_notified_episodes";
@@ -157,7 +162,9 @@ export const initNotifications = async (): Promise<void> => {
         Notification.requestPermission()
           .then((res) => {
             if (res === "granted") {
-              syncVisitWithServiceWorker(localStorage.getItem("bnkhub_lang") || "ar");
+              const lang = localStorage.getItem("bnkhub_lang") || "ar";
+              syncVisitWithServiceWorker(lang);
+              subscribeToWebPush("guest", lang);
             }
           })
           .catch(() => {});
@@ -407,6 +414,62 @@ export const checkTrendingRecommendationNotification = async (
   }
 };
 
+const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+};
+
+/**
+ * Subscribes the browser to Web Push (VAPID) and saves/updates the subscription
+ * in Supabase `push_subscriptions` so notifications can arrive even when the site is closed.
+ */
+export const subscribeToWebPush = async (
+  userId: string = "guest",
+  lang: string = "ar"
+): Promise<boolean> => {
+  if (typeof window === "undefined") return false;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  if (!VAPID_PUBLIC_KEY) return false;
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource,
+      });
+    }
+
+    const json = sub.toJSON();
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false;
+
+    await (supabase as any).from("push_subscriptions").upsert(
+      {
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        user_id: userId,
+        lang,
+        last_visit_at: new Date().toISOString(),
+      },
+      { onConflict: "endpoint" }
+    );
+
+    return true;
+  } catch (err) {
+    console.warn("[WebPush] Subscribe skipped:", err);
+    return false;
+  }
+};
+
 /**
  * Syncs last visit timestamp & language with the Service Worker and registers
  * Periodic Background Sync (when supported by browser/PWA) to notify even if closed.
@@ -464,6 +527,9 @@ export const recordVisitAndRunSmartNotifications = async (
   syncVisitWithServiceWorker(lang);
 
   if (!isNotificationsEnabled()) return;
+
+  // Keep Web Push subscription synced in Supabase for background/closed-tab delivery
+  subscribeToWebPush(userId, lang);
 
   let notifiedThisVisit = false;
 
