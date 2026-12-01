@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { VideoPlayer, VideoPlayerRef } from "@/components/player/VideoPlayer";
+import { PreRollAdOverlay } from "@/components/player/PreRollAdOverlay";
 import { IMG, getMovieDetails, getSeriesDetails, getSeasonDetails, TMDBMovie, TMDBSeries, TMDBSeason } from "@/services/tmdb";
 import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
@@ -23,6 +24,11 @@ export default function Player() {
   const [loading, setLoading] = useState(true);
   const [seasonData, setSeasonData] = useState<TMDBSeason | null>(null);
   const [showControls, setShowControls] = useState(true);
+  const [showPreRollAd, setShowPreRollAd] = useState(true);
+
+  useEffect(() => {
+    setShowPreRollAd(true);
+  }, [id, season, episode]);
 
   const isMovie = type === "movie";
   const season = params.get("s") ? Number(params.get("s")) : undefined;
@@ -192,6 +198,9 @@ export default function Player() {
         </div>
 
         <div className="flex-1 relative overflow-hidden">
+          {showPreRollAd ? (
+            <PreRollAdOverlay onSkip={() => setShowPreRollAd(false)} />
+          ) : (
             <VideoPlayer
               ref={videoPlayerRef}
               imdb_id={meta?.imdb_id || ""}
@@ -213,6 +222,7 @@ export default function Player() {
                 saveHistory(label, seconds, duration);
               }}
             />
+          )}
         </div>
 
       </div>
