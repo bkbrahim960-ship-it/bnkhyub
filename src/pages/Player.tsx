@@ -26,13 +26,13 @@ export default function Player() {
   const [showControls, setShowControls] = useState(true);
   const [showPreRollAd, setShowPreRollAd] = useState(true);
 
-  useEffect(() => {
-    setShowPreRollAd(true);
-  }, [id, season, episode]);
-
   const isMovie = type === "movie";
   const season = params.get("s") ? Number(params.get("s")) : undefined;
   const episode = params.get("e") ? Number(params.get("e")) : undefined;
+
+  useEffect(() => {
+    setShowPreRollAd(true);
+  }, [id, season, episode]);
   const customEntry = useMemo(() => {
     if (!id) return undefined;
     if (id.startsWith("m-") || id.startsWith("s-")) {
