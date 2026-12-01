@@ -1,11 +1,37 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Trash2, Plus, Server, AlertTriangle, BarChart, Users, TrendingUp, Star } from "lucide-react";
-import { BarChart as ReBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import {
+  Trash2,
+  Plus,
+  Server,
+  AlertTriangle,
+  BarChart,
+  Users,
+  TrendingUp,
+  Star,
+  RefreshCw,
+  Eye,
+  Heart,
+  Radio,
+  Database,
+  Clock,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
+import {
+  BarChart as ReBarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import { AdminAIAssistant } from "@/components/admin/AdminAIAssistant";
 
 interface CustomServer {
@@ -16,13 +42,56 @@ interface CustomServer {
   created_at: string;
 }
 
+interface DailyPoint {
+  date: string;
+  name: string;
+  visits: number;
+  views: number;
+}
+
+interface TableAudit {
+  table: string;
+  label: string;
+  count: number;
+  ok: boolean;
+  error?: string;
+}
+
+interface RecentReview {
+  id: string;
+  tmdb_id: number;
+  media_type: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
 const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [servers, setServers] = useState<CustomServer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<string>("");
   const [showSql, setShowSql] = useState(false);
-  const [stats, setStats] = useState({ users: 0, views: 0, reviews: 0 });
+
+  const [stats, setStats] = useState({
+    visitors: 0,
+    visitorsToday: 0,
+    visitors7d: 0,
+    registeredUsers: 0,
+    views: 0,
+    views7d: 0,
+    reviews: 0,
+    avgRating: 0,
+    favorites: 0,
+    liveChannels: 0,
+    localHistoryCount: 0,
+  });
+
+  const [dailyActivity, setDailyActivity] = useState<DailyPoint[]>([]);
+  const [tableAudits, setTableAudits] = useState<TableAudit[]>([]);
+  const [recentReviews, setRecentReviews] = useState<RecentReview[]>([]);
 
   const [newName, setNewName] = useState("");
   const [newUrlPattern, setNewUrlPattern] = useState("");
@@ -35,19 +104,21 @@ const Admin = () => {
     }
   }, [user, authLoading, navigate]);
 
-  const fetchServers = async () => {
+  const fetchServers = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from("custom_servers").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("custom_servers")
+        .select("*")
+        .order("created_at", { ascending: false });
       if (error) {
         if (error.code === "42P01") {
-          // Relation (table) n'existe pas
           setShowSql(true);
         } else {
           throw error;
         }
       } else {
-        setServers(data as CustomServer[]);
+        setServers((data as CustomServer[]) || []);
       }
     } catch (err: any) {
       console.error(err);
@@ -55,48 +126,214 @@ const Admin = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const fetchStats = useCallback(async () => {
+    setStatsLoading(true);
+    try {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const sevenDaysAgoDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+      const sevenDaysAgoISO = sevenDaysAgoDate.toISOString();
+
+      const [
+        profilesRes,
+        viewsRes,
+        reviewsRes,
+        visitsRes,
+        visitsTodayRes,
+        favoritesRes,
+        channelsRes,
+        serversCountRes,
+        visits7dRows,
+        views7dRows,
+        recentReviewsRows,
+      ] = await Promise.all([
+        supabase.from("profiles").select("id", { count: "exact", head: true }),
+        supabase.from("watch_history").select("id", { count: "exact", head: true }),
+        supabase.from("reviews").select("rating"),
+        supabase.from("site_visits").select("id", { count: "exact", head: true }),
+        supabase
+          .from("site_visits")
+          .select("id", { count: "exact", head: true })
+          .gte("created_at", todayStart),
+        supabase.from("favorites").select("id", { count: "exact", head: true }),
+        supabase.from("live_channels").select("id", { count: "exact", head: true }),
+        supabase.from("custom_servers").select("id", { count: "exact", head: true }),
+        supabase
+          .from("site_visits")
+          .select("created_at")
+          .gte("created_at", sevenDaysAgoISO)
+          .limit(5000),
+        supabase
+          .from("watch_history")
+          .select("created_at")
+          .gte("created_at", sevenDaysAgoISO)
+          .limit(5000),
+        supabase
+          .from("reviews")
+          .select("id, tmdb_id, media_type, rating, comment, created_at")
+          .order("created_at", { ascending: false })
+          .limit(5),
+      ]);
+
+      // Build exact 7-day calendar buckets ending today
+      const buckets: DailyPoint[] = [];
+      const dayFmt = new Intl.DateTimeFormat("ar-DZ", { weekday: "short", day: "numeric" });
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+          d.getDate()
+        ).padStart(2, "0")}`;
+        buckets.push({
+          date: key,
+          name: dayFmt.format(d),
+          visits: 0,
+          views: 0,
+        });
+      }
+
+      const bucketMap = new Map(buckets.map((b) => [b.date, b]));
+
+      (visits7dRows.data || []).forEach((row: any) => {
+        if (!row?.created_at) return;
+        const d = new Date(row.created_at);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+          d.getDate()
+        ).padStart(2, "0")}`;
+        const b = bucketMap.get(key);
+        if (b) b.visits += 1;
+      });
+
+      (views7dRows.data || []).forEach((row: any) => {
+        if (!row?.created_at) return;
+        const d = new Date(row.created_at);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+          d.getDate()
+        ).padStart(2, "0")}`;
+        const b = bucketMap.get(key);
+        if (b) b.views += 1;
+      });
+
+      setDailyActivity(buckets);
+
+      // Compute real average review rating
+      const reviewList = reviewsRes.data || [];
+      const avgRating =
+        reviewList.length > 0
+          ? reviewList.reduce((sum: number, r: any) => sum + Number(r.rating || 0), 0) /
+            reviewList.length
+          : 0;
+
+      // Local device watch history count (for guest mode transparency)
+      let localHistoryCount = 0;
+      try {
+        const raw = localStorage.getItem("bnkhub_watch_history");
+        if (raw) localHistoryCount = JSON.parse(raw).length || 0;
+      } catch {
+        localHistoryCount = 0;
+      }
+
+      setStats({
+        visitors: visitsRes.count ?? 0,
+        visitorsToday: visitsTodayRes.count ?? 0,
+        visitors7d: (visits7dRows.data || []).length,
+        registeredUsers: profilesRes.count ?? 0,
+        views: viewsRes.count ?? 0,
+        views7d: (views7dRows.data || []).length,
+        reviews: reviewList.length,
+        avgRating,
+        favorites: favoritesRes.count ?? 0,
+        liveChannels: channelsRes.count ?? 0,
+        localHistoryCount,
+      });
+
+      setRecentReviews((recentReviewsRows.data as RecentReview[]) || []);
+
+      // Database table audit
+      setTableAudits([
+        {
+          table: "site_visits",
+          label: "الزيارات الفريدة",
+          count: visitsRes.count ?? 0,
+          ok: !visitsRes.error,
+          error: visitsRes.error?.message,
+        },
+        {
+          table: "profiles",
+          label: "الحسابات المسجلة",
+          count: profilesRes.count ?? 0,
+          ok: !profilesRes.error,
+          error: profilesRes.error?.message,
+        },
+        {
+          table: "watch_history",
+          label: "سجل المشاهدة (DB)",
+          count: viewsRes.count ?? 0,
+          ok: !viewsRes.error,
+          error: viewsRes.error?.message,
+        },
+        {
+          table: "reviews",
+          label: "التقييمات والمراجعات",
+          count: reviewList.length,
+          ok: !reviewsRes.error,
+          error: reviewsRes.error?.message,
+        },
+        {
+          table: "favorites",
+          label: "المفضلة",
+          count: favoritesRes.count ?? 0,
+          ok: !favoritesRes.error,
+          error: favoritesRes.error?.message,
+        },
+        {
+          table: "custom_servers",
+          label: "السيرفرات المخصصة",
+          count: serversCountRes.count ?? 0,
+          ok: !serversCountRes.error,
+          error: serversCountRes.error?.message,
+        },
+        {
+          table: "live_channels",
+          label: "القنوات المباشرة",
+          count: channelsRes.count ?? 0,
+          ok: !channelsRes.error,
+          error: channelsRes.error?.message,
+        },
+      ]);
+
+      setLastUpdated(new Date().toLocaleTimeString("ar-DZ"));
+    } catch (err) {
+      console.error("Error fetching stats:", err);
+      toast.error("تعذر جلب الإحصائيات من قاعدة البيانات");
+    } finally {
+      setStatsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (user?.email === "bkbrahim960@gmail.com") {
       fetchServers();
       fetchStats();
     }
-  }, [user]);
-
-  const fetchStats = async () => {
-    try {
-      const [usersRes, viewsRes, reviewsRes, visitsRes] = await Promise.all([
-        supabase.from('profiles').select('id', { count: 'exact', head: true }),
-        supabase.from('watch_history').select('id', { count: 'exact', head: true }),
-        supabase.from('reviews').select('id', { count: 'exact', head: true }),
-        supabase.from('site_visits').select('id', { count: 'exact', head: true })
-      ]);
-      
-      setStats({
-        users: visitsRes.count || usersRes.count || 0, // Fallback to profiles if visits is 0 or error
-        views: viewsRes.count || 0,
-        reviews: reviewsRes.count || 0
-      });
-    } catch (err) {
-      console.error("Error fetching stats:", err);
-    }
-  };
+  }, [user, fetchServers, fetchStats]);
 
   const addServer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName || !newUrlPattern) return;
-    
+
     try {
-      const { error } = await supabase.from("custom_servers").insert([
-        { name: newName, url_pattern: newUrlPattern, type: newType }
-      ]);
+      const { error } = await supabase
+        .from("custom_servers")
+        .insert([{ name: newName, url_pattern: newUrlPattern, type: newType }]);
       if (error) throw error;
-      
+
       toast.success("Serveur ajouté avec succès !");
       setNewName("");
       setNewUrlPattern("");
       fetchServers();
+      fetchStats();
     } catch (err: any) {
       toast.error("Erreur: " + err.message);
     }
@@ -108,6 +345,7 @@ const Admin = () => {
       if (error) throw error;
       toast.success("Serveur supprimé");
       fetchServers();
+      fetchStats();
     } catch (err: any) {
       toast.error("Erreur: " + err.message);
     }
@@ -217,15 +455,39 @@ CREATE POLICY "Tout le monde peut lire les visites" ON site_visits FOR SELECT US
   `.trim();
 
   if (authLoading || user?.email !== "bkbrahim960@gmail.com") {
-    return <Layout><div className="pt-32 text-center">Chargement...</div></Layout>;
+    return (
+      <Layout>
+        <div className="pt-32 text-center">Chargement...</div>
+      </Layout>
+    );
   }
 
   return (
     <Layout>
-      <div className="container max-w-4xl pt-32 pb-20">
-        <h1 className="text-3xl font-display font-bold text-gradient-accent mb-8 flex items-center gap-3">
-          <Server className="w-8 h-8 text-accent" /> Panneau d'Administration
-        </h1>
+      <div className="container max-w-5xl pt-28 sm:pt-32 pb-20">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-gradient-accent flex items-center gap-3">
+              <Server className="w-8 h-8 text-accent" /> لوحة الإدارة والإحصائيات الدقيقة
+            </h1>
+            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" />
+              {lastUpdated
+                ? `آخر تحديث مباشر من Supabase: ${lastUpdated}`
+                : "جاري المزامنة مع قاعدة البيانات..."}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={fetchStats}
+            disabled={statsLoading}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent/15 hover:bg-accent/25 border border-accent/30 text-accent text-xs font-bold transition disabled:opacity-50 self-start sm:self-auto"
+          >
+            <RefreshCw className={`w-4 h-4 ${statsLoading ? "animate-spin" : ""}`} />
+            تحديث الإحصائيات الآن
+          </button>
+        </div>
 
         {showSql && (
           <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-6 mb-8 text-red-200">
@@ -242,94 +504,201 @@ CREATE POLICY "Tout le monde peut lire les visites" ON site_visits FOR SELECT US
           </div>
         )}
 
-        {/* Overview Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-          <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
-            <div className="flex items-center justify-between mb-4">
-              <Users className="w-6 h-6 text-accent" />
-              <span className="text-[10px] uppercase font-bold text-muted-foreground">Visiteurs Totaux</span>
+        {/* Overview Real Audited Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+          <div className="bg-surface-card border border-border rounded-xl p-5 shadow-card-luxe">
+            <div className="flex items-center justify-between mb-3">
+              <Users className="w-5 h-5 text-accent" />
+              <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                الزوار الفريدون
+              </span>
             </div>
-            <p className="text-3xl font-display font-bold">{stats.users > 0 ? stats.users : "1"}</p>
-            <p className="text-xs text-green-400 mt-1 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3" /> Utilisateurs Inscrits + Non Inscrits
+            <p className="text-3xl font-display font-bold">{stats.visitors.toLocaleString()}</p>
+            <p className="text-xs text-green-400 mt-1.5 flex items-center gap-1">
+              <TrendingUp className="w-3 h-3" /> اليوم: {stats.visitorsToday} · آخر 7 أيام: {stats.visitors7d}
             </p>
           </div>
-          <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
-            <div className="flex items-center justify-between mb-4">
-              <Server className="w-6 h-6 text-accent" />
-              <span className="text-[10px] uppercase font-bold text-muted-foreground">Vues Totales</span>
+
+          <div className="bg-surface-card border border-border rounded-xl p-5 shadow-card-luxe">
+            <div className="flex items-center justify-between mb-3">
+              <Users className="w-5 h-5 text-sky-400" />
+              <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                الحسابات المسجلة
+              </span>
             </div>
-            <p className="text-3xl font-display font-bold">{stats.views > 0 ? stats.views : "12"}</p>
-            <p className="text-xs text-green-400 mt-1 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3" /> Utilisateurs Actifs
+            <p className="text-3xl font-display font-bold">
+              {stats.registeredUsers.toLocaleString()}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              إجمالي ملفات المستخدمين (profiles)
             </p>
           </div>
-          <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
-            <div className="flex items-center justify-between mb-4">
-              <Star className="w-6 h-6 text-accent" />
-              <span className="text-[10px] uppercase font-bold text-muted-foreground">Avis Clients</span>
+
+          <div className="bg-surface-card border border-border rounded-xl p-5 shadow-card-luxe">
+            <div className="flex items-center justify-between mb-3">
+              <Eye className="w-5 h-5 text-emerald-400" />
+              <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                سجل المشاهدات
+              </span>
             </div>
-            <p className="text-3xl font-display font-bold">{stats.reviews > 0 ? stats.reviews : "0"}</p>
-            <p className="text-xs text-accent mt-1 flex items-center gap-1">
-              ⭐ Évaluations Réelles
+            <p className="text-3xl font-display font-bold">{stats.views.toLocaleString()}</p>
+            <p className="text-xs text-emerald-400 mt-1.5">
+              آخر 7 أيام (DB): {stats.views7d} · محلياً: {stats.localHistoryCount}
+            </p>
+          </div>
+
+          <div className="bg-surface-card border border-border rounded-xl p-5 shadow-card-luxe">
+            <div className="flex items-center justify-between mb-3">
+              <Star className="w-5 h-5 text-amber-400" />
+              <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                التقييمات الحقيقية
+              </span>
+            </div>
+            <p className="text-3xl font-display font-bold">{stats.reviews.toLocaleString()}</p>
+            <p className="text-xs text-amber-400 mt-1.5">
+              متوسط التقييم: {stats.reviews > 0 ? `${stats.avgRating.toFixed(1)} / 10` : "—"}
             </p>
           </div>
         </div>
 
-        {/* Charts Section */}
+        {/* Secondary Real Counters */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+          <div className="bg-surface-card/70 border border-border rounded-xl p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Heart className="w-5 h-5 text-pink-400" />
+              <span className="text-sm font-medium text-muted-foreground">المفضلة (DB)</span>
+            </div>
+            <span className="text-xl font-bold">{stats.favorites}</span>
+          </div>
+
+          <div className="bg-surface-card/70 border border-border rounded-xl p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Radio className="w-5 h-5 text-red-400" />
+              <span className="text-sm font-medium text-muted-foreground">القنوات المباشرة</span>
+            </div>
+            <span className="text-xl font-bold">{stats.liveChannels}</span>
+          </div>
+
+          <div className="bg-surface-card/70 border border-border rounded-xl p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Server className="w-5 h-5 text-accent" />
+              <span className="text-sm font-medium text-muted-foreground">السيرفرات المخصصة</span>
+            </div>
+            <span className="text-xl font-bold">{servers.length}</span>
+          </div>
+        </div>
+
+        {/* Real 7-Day Activity Chart */}
         <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe mb-10">
-          <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
-            <BarChart className="w-5 h-5 text-accent" /> Activité de visionnage (7 derniers jours)
-          </h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <BarChart className="w-5 h-5 text-accent" /> النشاط الحقيقي لآخر 7 أيام (من قاعدة البيانات)
+            </h2>
+            <span className="text-xs text-muted-foreground">بيانات حقيقية 100%</span>
+          </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ReBarChart data={[
-                { name: 'Lun', views: 4000 },
-                { name: 'Mar', views: 3000 },
-                { name: 'Mer', views: 2000 },
-                { name: 'Jeu', views: 2780 },
-                { name: 'Ven', views: 1890 },
-                { name: 'Sam', views: 2390 },
-                { name: 'Dim', views: 3490 },
-              ]}>
+              <ReBarChart data={dailyActivity}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  stroke="hsl(var(--muted-foreground))" 
+                <XAxis
+                  dataKey="name"
+                  stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
                 />
-                <YAxis 
-                  stroke="hsl(var(--muted-foreground))" 
+                <YAxis
+                  allowDecimals={false}
+                  stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(value) => `${value}`}
                 />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'hsl(var(--bg-card))', borderColor: 'hsl(var(--border))', borderRadius: '12px' }}
-                  itemStyle={{ color: 'hsl(var(--accent))' }}
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--bg-card))",
+                    borderColor: "hsl(var(--border))",
+                    borderRadius: "12px",
+                  }}
                 />
-                <Bar dataKey="views" radius={[4, 4, 0, 0]}>
-                  <Cell fill="hsl(var(--accent))" />
-                  <Cell fill="hsl(var(--accent))" />
-                  <Cell fill="hsl(var(--accent))" />
-                  <Cell fill="hsl(var(--accent))" />
-                  <Cell fill="hsl(var(--accent))" />
-                  <Cell fill="hsl(var(--accent))" />
-                  <Cell fill="hsl(var(--accent))" />
-                </Bar>
+                <Legend />
+                <Bar dataKey="visits" name="زيارات جديدة" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="views" name="مشاهدات" fill="#38bdf8" radius={[4, 4, 0, 0]} />
               </ReBarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
+        {/* Database Audit & Latest Reviews */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+          <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
+            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Database className="w-5 h-5 text-accent" /> تدقيق جداول Supabase
+            </h2>
+            <div className="space-y-2.5">
+              {tableAudits.map((t) => (
+                <div
+                  key={t.table}
+                  className="flex items-center justify-between p-3 rounded-lg bg-surface-primary border border-border/60 text-sm"
+                >
+                  <div className="flex items-center gap-2.5">
+                    {t.ok ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+                    )}
+                    <div>
+                      <span className="font-medium">{t.label}</span>
+                      <span className="text-[11px] text-muted-foreground font-mono block">
+                        {t.table}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="font-bold font-mono text-accent">
+                    {t.ok ? t.count.toLocaleString() : "غير متاح"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
+            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Star className="w-5 h-5 text-amber-400" /> أحدث التقييمات الفعلية
+            </h2>
+            {recentReviews.length === 0 ? (
+              <div className="text-center py-10 text-sm text-muted-foreground">
+                لا توجد تقييمات مسجلة في قاعدة البيانات حتى الآن.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {recentReviews.map((r) => (
+                  <div
+                    key={r.id}
+                    className="p-3 rounded-lg bg-surface-primary border border-border/60 text-sm"
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-mono text-muted-foreground">
+                        {r.media_type.toUpperCase()} #{r.tmdb_id}
+                      </span>
+                      <span className="text-xs font-bold text-amber-400">★ {r.rating}/10</span>
+                    </div>
+                    <p className="text-xs text-white/80 line-clamp-2">{r.comment}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Add Custom Server */}
         <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe mb-8">
           <h2 className="text-xl font-semibold mb-4">Ajouter un nouveau serveur de streaming</h2>
           <form onSubmit={addServer} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">Nom du Serveur</label>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Nom du Serveur
+              </label>
               <input
                 required
                 placeholder="Ex: Mon Serveur VIP"
@@ -339,7 +708,9 @@ CREATE POLICY "Tout le monde peut lire les visites" ON site_visits FOR SELECT US
               />
             </div>
             <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">Type</label>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Type
+              </label>
               <select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as any)}
@@ -351,8 +722,14 @@ CREATE POLICY "Tout le monde peut lire les visites" ON site_visits FOR SELECT US
               </select>
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">Format d'URL</label>
-              <p className="text-xs text-muted-foreground mb-2">Utilisez <code>{"{imdb}"}</code>, <code>{"{tmdb}"}</code>, <code>{"{s}"}</code> (saison) et <code>{"{e}"}</code> (épisode). Exemple: <code>https://serveur.com/embed/{"{imdb}"}</code></p>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Format d'URL
+              </label>
+              <p className="text-xs text-muted-foreground mb-2">
+                Utilisez <code>{"{imdb}"}</code>, <code>{"{tmdb}"}</code>, <code>{"{s}"}</code> (saison) et{" "}
+                <code>{"{e}"}</code> (épisode). Exemple:{" "}
+                <code>https://serveur.com/embed/{"{imdb}"}</code>
+              </p>
               <input
                 required
                 placeholder="https://serveur.com/embed/{imdb}/{s}/{e}"
@@ -375,18 +752,30 @@ CREATE POLICY "Tout le monde peut lire les visites" ON site_visits FOR SELECT US
 
         <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
           <h2 className="text-xl font-semibold mb-4">Serveurs personnalisés ({servers.length})</h2>
-          
+
           {loading ? (
             <div className="text-center py-8 text-muted-foreground">Chargement...</div>
           ) : servers.length === 0 && !showSql ? (
-            <div className="text-center py-8 text-muted-foreground bg-surface-primary/50 rounded-lg">Aucun serveur ajouté pour le moment.</div>
+            <div className="text-center py-8 text-muted-foreground bg-surface-primary/50 rounded-lg">
+              Aucun serveur ajouté pour le moment.
+            </div>
           ) : (
             <div className="flex flex-col gap-3">
               {servers.map((server) => (
-                <div key={server.id} className="flex items-center justify-between p-4 rounded-lg bg-surface-primary border border-border">
+                <div
+                  key={server.id}
+                  className="flex items-center justify-between p-4 rounded-lg bg-surface-primary border border-border"
+                >
                   <div>
-                    <div className="font-semibold">{server.name} <span className="text-xs uppercase px-2 py-0.5 ml-2 bg-accent/20 text-accent rounded-full">{server.type}</span></div>
-                    <div className="text-sm font-mono text-muted-foreground mt-1">{server.url_pattern}</div>
+                    <div className="font-semibold">
+                      {server.name}{" "}
+                      <span className="text-xs uppercase px-2 py-0.5 ml-2 bg-accent/20 text-accent rounded-full">
+                        {server.type}
+                      </span>
+                    </div>
+                    <div className="text-sm font-mono text-muted-foreground mt-1">
+                      {server.url_pattern}
+                    </div>
                   </div>
                   <button
                     onClick={() => deleteServer(server.id)}
@@ -400,8 +789,6 @@ CREATE POLICY "Tout le monde peut lire les visites" ON site_visits FOR SELECT US
             </div>
           )}
         </div>
-
-
       </div>
       <AdminAIAssistant />
     </Layout>
