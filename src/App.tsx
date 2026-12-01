@@ -112,7 +112,7 @@ const SiteVisitTracker = () => {
 import { Onboarding } from "@/components/ui/Onboarding";
 import { SplashScreen } from "@/components/SplashScreen";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
-import { initNotifications, checkNewEpisodesAndFavorites, recordVisitAndCheckInactivity } from "@/services/notifications";
+import { initNotifications, recordVisitAndRunSmartNotifications } from "@/services/notifications";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -125,12 +125,8 @@ const NotificationManager = () => {
   }, []);
 
   useEffect(() => {
-    recordVisitAndCheckInactivity(lang);
     const activeId = user?.id || "guest";
-    const timer = setTimeout(() => {
-      checkNewEpisodesAndFavorites(activeId, lang);
-    }, 4000);
-    return () => clearTimeout(timer);
+    recordVisitAndRunSmartNotifications(activeId, lang);
   }, [user?.id, lang]);
 
   return null;

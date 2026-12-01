@@ -10,6 +10,8 @@ import { SOURCE_LABELS } from "@/services/player";
 import { CUSTOM_CONTENT, MOCK_SERIES } from "@/services/customContent";
 import { useAuth } from "@/context/AuthContext";
 import { upsertWatchEntry } from "@/services/watchHistory";
+import { ShareUnlockModal } from "@/components/movie/ShareUnlockModal";
+import { isEpisodeLocked } from "@/services/episodeLock";
 
 export default function Player() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -23,6 +25,7 @@ export default function Player() {
   const [loading, setLoading] = useState(true);
   const [seasonData, setSeasonData] = useState<TMDBSeason | null>(null);
   const [showControls, setShowControls] = useState(true);
+  const [, setUnlockVersion] = useState(0);
 
   const isMovie = type === "movie";
   const season = params.get("s") ? Number(params.get("s")) : undefined;
@@ -78,7 +81,7 @@ export default function Player() {
     if (!id || isMovie || !season) return;
     getSeasonDetails(id, season, tmdbLang(lang))
       .then(setSeasonData)
-      .catch(() => setSeasonData(null));
+      .catch(() => setSeasonData({ episodes: [] } as any));
   }, [id, isMovie, season, lang]);
 
   const restartHideTimer = () => {
@@ -114,14 +117,32 @@ export default function Player() {
   };
 
   const totalEps = seasonData?.episodes?.length || 0;
+  const isLocked = !isMovie && !customEntry && isEpisodeLocked(episode, totalEps);
   const hasPrev = !isMovie && season !== undefined && episode !== undefined && (season > 1 || episode > 1);
   const hasNext = !isMovie && season !== undefined && episode !== undefined && (episode < totalEps);
 
-  if (loading) {
+  if (loading || (!isMovie && !customEntry && season !== undefined && seasonData === null)) {
     return (
       <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
         <Loader2 className="w-10 h-10 text-accent animate-spin" />
       </div>
+    );
+  }
+
+  if (isLocked) {
+    return (
+      <>
+        <SEO title={meta?.title || "Player"} />
+        <div className="fixed inset-0 bg-black z-40" />
+        <ShareUnlockModal
+          isOpen={true}
+          onClose={() => navigate(`/series/${id}`)}
+          onUnlocked={() => setUnlockVersion((v) => v + 1)}
+          seriesTitle={meta?.title}
+          seasonNumber={season}
+          episodeNumber={episode}
+        />
+      </>
     );
   }
 

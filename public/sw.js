@@ -225,24 +225,35 @@ self.addEventListener('periodicsync', (event) => {
         const lastVisit = Number(data.timestamp || 0);
         const lastNotif = Number(data.lastNotif || 0);
 
+        const INACTIVITY_SHORT_MS = 1000 * 60 * 60 * 6; // 6 hours
         if (
           lastVisit > 0 &&
-          now - lastVisit >= INACTIVITY_THRESHOLD_MS &&
-          now - lastNotif >= INACTIVITY_THRESHOLD_MS
+          now - lastVisit >= INACTIVITY_SHORT_MS &&
+          now - lastNotif >= INACTIVITY_SHORT_MS
         ) {
           const lang = data.lang || 'ar';
+          const isLong = now - lastVisit >= INACTIVITY_THRESHOLD_MS;
+          const arMessages = [
+            { title: 'اشتقنا لك في BNKhub! 🎬', body: 'لم تدخل اليوم — أفلام ومسلسلات جديدة وحلقات محدثة بانتظارك!' },
+            { title: '🔥 أحدث الأفلام الرائجة اليوم', body: 'شاهد أجدد الإصدارات بجودة 4K مجاناً على BNKhub!' },
+            { title: '⏯️ لا تنسَ متابعة مسلسلاتك', body: 'تصفح آخر الحلقات المضافة وأكمل مشاهدتك الآن!' },
+          ];
+          const picked = isLong
+            ? arMessages[0]
+            : arMessages[Math.floor(Math.random() * arMessages.length)];
+
           const title =
             lang === 'ar'
-              ? 'اشتقنا لك في BNKhub! 🎬'
+              ? picked.title
               : lang === 'fr'
               ? 'Vous nous manquez sur BNKhub ! 🎬'
               : 'We miss you on BNKhub! 🎬';
           const body =
             lang === 'ar'
-              ? 'لم تدخل اليوم — أفلام ومسلسلات جديدة وحلقات محدثة بانتظارك!'
+              ? picked.body
               : lang === 'fr'
-              ? "Vous n'êtes pas passé aujourd'hui — de nouveaux films et séries vous attendent !"
-              : "You haven't visited today — new movies & episodes are waiting for you!";
+              ? "Vous n'êtes pas passé récemment — de nouveaux films et séries vous attendent !"
+              : "You haven't visited recently — new movies & episodes are waiting for you!";
 
           await self.registration.showNotification(title, {
             body,

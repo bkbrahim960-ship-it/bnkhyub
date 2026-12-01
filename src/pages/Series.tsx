@@ -15,13 +15,15 @@ import { VideoBackdrop } from "@/components/movie/VideoBackdrop";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { ReviewSection } from "@/components/movie/ReviewSection";
 import { EpisodeModal } from "@/components/movie/EpisodeModal";
+import { ShareUnlockModal } from "@/components/movie/ShareUnlockModal";
+import { isEpisodeLocked } from "@/services/episodeLock";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { getSeriesHistory, WatchHistoryEntry } from "@/services/watchHistory";
 import { SOURCE_LABELS } from "@/services/player";
-import { Play, Star, Calendar, ArrowLeft, Youtube, ChevronRight, Clock, Info, Check, Download, Monitor, X, Loader2, Tv } from "lucide-react";
+import { Play, Star, Calendar, ArrowLeft, Youtube, ChevronRight, Clock, Info, Check, Download, Monitor, X, Loader2, Tv, Lock } from "lucide-react";
 import { ServerSwitcher } from "@/components/movie/ServerSwitcher";
 import { useAmbient } from "@/context/AmbientContext";
 import { RemotePairingButton } from "@/components/movie/RemotePairingButton";
@@ -52,6 +54,8 @@ const Series = () => {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [selectedEpisode, setSelectedEpisode] = useState<number>(0);
   const [showEpisodeModal, setShowEpisodeModal] = useState(false);
+  const [lockedTargetEpisode, setLockedTargetEpisode] = useState<number | null>(null);
+  const [, setUnlockVersion] = useState(0);
   const [seriesHistory, setSeriesHistory] = useState<WatchHistoryEntry[]>([]);
   const [downloadModal, setDownloadModal] = useState(false);
   const [downloads, setDownloads] = useState<any[]>([]);
@@ -146,6 +150,11 @@ const Series = () => {
     series.videos?.results.find((v) => v.site === "Vimeo" || v.site === "YouTube");
 
   const goToEpisode = (epNum: number) => {
+    const totalEps = seasonData?.episodes?.length || 0;
+    if (isEpisodeLocked(epNum, totalEps)) {
+      setLockedTargetEpisode(epNum);
+      return;
+    }
     const sp = new URLSearchParams(window.location.search);
     sp.set("s", String(season));
     sp.set("e", String(epNum));
@@ -154,6 +163,11 @@ const Series = () => {
   };
 
   const handleEpisodeClick = (epNum: number) => {
+    const totalEps = seasonData?.episodes?.length || 0;
+    if (isEpisodeLocked(epNum, totalEps)) {
+      setLockedTargetEpisode(epNum);
+      return;
+    }
     setSelectedEpisode(epNum);
     setShowEpisodeModal(true);
   };
@@ -202,6 +216,27 @@ const Series = () => {
       />
 
       {/* Login prompt removed - users can watch without registration */}
+
+      {lockedTargetEpisode !== null && (
+        <ShareUnlockModal
+          isOpen={true}
+          onClose={() => setLockedTargetEpisode(null)}
+          onUnlocked={() => {
+            const epToOpen = lockedTargetEpisode;
+            setLockedTargetEpisode(null);
+            setUnlockVersion((v) => v + 1);
+            if (isDesktopOrTV) {
+              goToEpisode(epToOpen);
+            } else {
+              setSelectedEpisode(epToOpen);
+              setShowEpisodeModal(true);
+            }
+          }}
+          seriesTitle={series.name}
+          seasonNumber={season}
+          episodeNumber={lockedTargetEpisode}
+        />
+      )}
 
       {showEpisodeModal && seasonData && selectedEpisode > 0 && (
         <EpisodeModal
@@ -402,7 +437,9 @@ const Series = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {seasonData?.episodes.map((ep) => (
+            {seasonData?.episodes.map((ep) => {
+              const locked = isEpisodeLocked(ep.episode_number, seasonData.episodes.length);
+              return (
               <button
                 key={ep.id}
                 onClick={() => handleEpisodeClick(ep.episode_number)}
@@ -417,16 +454,29 @@ const Series = () => {
                   <img
                     src={ep.still_path ? IMG.backdrop(ep.still_path, "w780") : backdrop}
                     alt={ep.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100"
+                    className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
+                      locked ? "opacity-35 grayscale-[40%]" : "opacity-60 group-hover:opacity-100"
+                    }`}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                   
-                  {/* Play Icon Overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="w-12 h-12 rounded-full bg-accent/90 flex items-center justify-center shadow-glow">
-                      <Play className="w-6 h-6 fill-accent-foreground text-accent-foreground ms-1" />
+                  {locked ? (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/40 backdrop-blur-[2px]">
+                      <div className="w-11 h-11 rounded-full bg-black/70 border border-accent/50 flex items-center justify-center text-accent shadow-glow">
+                        <Lock className="w-5 h-5" />
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-black/75 border border-white/10 text-[10px] font-bold text-white/90">
+                        {lang === "ar" ? "شارك 3 مرات للفتح" : "Partager 3× pour ouvrir"}
+                      </span>
                     </div>
-                  </div>
+                  ) : (
+                    /* Play Icon Overlay */
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="w-12 h-12 rounded-full bg-accent/90 flex items-center justify-center shadow-glow">
+                        <Play className="w-6 h-6 fill-accent-foreground text-accent-foreground ms-1" />
+                      </div>
+                    </div>
+                  )}
 
                   <div className="absolute bottom-3 left-3 flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-accent text-accent-foreground text-[10px] font-black">
@@ -474,7 +524,8 @@ const Series = () => {
                   return null;
                 })()}
               </button>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
