@@ -12,6 +12,7 @@ import { MovieCard } from "@/components/movie/MovieCard";
 import { BrandRow } from "@/components/movie/BrandRow";
 import { ContinueWatchingRow } from "@/components/movie/ContinueWatchingRow";
 import { ForYouRow } from "@/components/movie/ForYouRow";
+import { SmartPickButton } from "@/components/movie/SmartPickButton";
 import { DiscoverRow } from "@/components/movie/DiscoverRow";
 import { mergeTMDBPages } from "@/components/movie/SideWingColumn";
 import { ROW_HEADER, ROW_TRACK } from "@/components/movie/rowLayout";
@@ -295,6 +296,10 @@ const Home = () => {
         {/* Personal Hub Zone */}
         <div className="relative rounded-t-[2rem] sm:rounded-t-[2.5rem] bg-gradient-to-b from-accent/[0.06] via-white/[0.015] to-transparent pt-4 sm:pt-6">
           <div className="min-w-0 space-y-2 sm:space-y-4">
+        <SectionErrorBoundary>
+        <SmartPickButton />
+        </SectionErrorBoundary>
+
         <SectionErrorBoundary>
         <ContinueWatchingRow />
         </SectionErrorBoundary>
