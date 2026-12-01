@@ -6,7 +6,12 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
 import { tmdbLang } from "@/services/i18n";
 import { IMG } from "@/services/tmdb";
-import { pickSmartRecommendation, SmartPickResult } from "@/services/smartPicker";
+import {
+  pickSmartRecommendation,
+  recordSmartPickAccepted,
+  SmartMediaFilter,
+  SmartPickResult,
+} from "@/services/smartPicker";
 import { toast } from "sonner";
 
 const formatVotes = (count: number): string => {
@@ -23,22 +28,31 @@ export const SmartPickButton = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SmartPickResult | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [mediaFilter, setMediaFilter] = useState<SmartMediaFilter>("all");
   const seenIdsRef = useRef<Set<number>>(new Set());
 
-  const handlePick = async () => {
+  const handlePick = async (overrideFilter?: SmartMediaFilter) => {
+    const activeFilter = overrideFilter ?? mediaFilter;
     setLoading(true);
     try {
       const picked = await pickSmartRecommendation(
         user?.id || "guest",
         tmdbLang(lang),
         kidsMode,
-        seenIdsRef.current
+        seenIdsRef.current,
+        activeFilter
       );
 
       if (!picked) {
         if (seenIdsRef.current.size > 0) {
           seenIdsRef.current.clear();
-          const retry = await pickSmartRecommendation(user?.id || "guest", tmdbLang(lang), kidsMode);
+          const retry = await pickSmartRecommendation(
+            user?.id || "guest",
+            tmdbLang(lang),
+            kidsMode,
+            new Set(),
+            activeFilter
+          );
           if (retry) {
             seenIdsRef.current.add(retry.id);
             setResult(retry);
@@ -62,6 +76,7 @@ export const SmartPickButton = () => {
 
   const watchNow = () => {
     if (!result) return;
+    recordSmartPickAccepted(result.genreIds);
     setModalOpen(false);
     navigate(result.mediaType === "tv" ? `/series/${result.id}` : `/movie/${result.id}`);
   };
@@ -78,7 +93,7 @@ export const SmartPickButton = () => {
       <div className="w-full px-3 sm:px-4 md:px-5 lg:px-4 xl:px-5 mb-3">
         <button
           type="button"
-          onClick={handlePick}
+          onClick={() => handlePick()}
           disabled={loading}
           className="group relative w-full overflow-hidden rounded-2xl border border-white/10 hover:border-accent/50 bg-gradient-to-r from-[#110c19]/95 via-[#1b1228]/90 to-[#0e0b14]/95 backdrop-blur-xl px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 sm:gap-5 transition-all duration-300 shadow-[0_10px_35px_-15px_hsl(var(--accent)/0.35)] hover:shadow-[0_14px_45px_-10px_hsl(var(--accent)/0.5)] active:scale-[0.99] disabled:opacity-75"
         >
@@ -154,6 +169,32 @@ export const SmartPickButton = () => {
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#0e0c14] via-[#0e0c14]/60 to-black/25" />
+
+              {/* Quick Media Filter Pills */}
+              <div className="absolute top-3.5 start-4 z-20 flex items-center gap-1.5 p-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
+                {(["all", "movie", "tv"] as SmartMediaFilter[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setMediaFilter(f);
+                      handlePick(f);
+                    }}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                      mediaFilter === f
+                        ? "bg-accent text-accent-foreground shadow-sm"
+                        : "text-white/70 hover:text-white"
+                    }`}
+                  >
+                    {f === "all"
+                      ? lang === "ar" ? "الكل" : "Tous"
+                      : f === "movie"
+                      ? lang === "ar" ? "أفلام" : "Films"
+                      : lang === "ar" ? "مسلسلات" : "Séries"}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Content with Floating 2:3 Poster */}
@@ -240,7 +281,7 @@ export const SmartPickButton = () => {
 
                 <button
                   type="button"
-                  onClick={handlePick}
+                  onClick={() => handlePick()}
                   disabled={loading}
                   className="inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm transition-all disabled:opacity-60"
                 >

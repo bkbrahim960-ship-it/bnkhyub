@@ -1,12 +1,15 @@
 /**
- * BNKhub — Precision Genre & Fanbase Smart Picker
- * 1. Profiles user's watch history + favorites to extract dominant genres & media preference.
- * 2. Queries TMDB Discover (high rating + high vote_count fanbase) for those exact genres
- *    combined with seed recommendations.
- * 3. Scores candidates by genre match, rating, and fanbase size.
+ * BNKhub — Taste-Learning Smart Picker
+ * Learns what the user actually loves to watch from:
+ * 1. Favorites (weight 3)
+ * 2. Deep watch engagement (movies watched >50% or multi-episode series = weight 3; brief = weight 1)
+ * 3. High user reviews in Supabase (rating >= 7 = weight 4)
+ * 4. Learned genre affinity from past "Watch Now" clicks (`bnkhub_liked_genres`)
+ * 5. Respects optional user filter ("all" | "movie" | "tv") & remembers skipped IDs.
  */
 import { getRecentHistory } from "./watchHistory";
 import { getUserFavorites } from "./favorites";
+import { supabase } from "@/integrations/supabase/client";
 import {
   getMovieRecommendations,
   getSeriesRecommendations,
@@ -15,6 +18,8 @@ import {
   getMovieDetails,
   getSeriesDetails,
 } from "./tmdb";
+
+export type SmartMediaFilter = "all" | "movie" | "tv";
 
 export interface SmartPickResult {
   id: number;
@@ -26,21 +31,58 @@ export interface SmartPickResult {
   year: string;
   rating: number;
   voteCount: number;
+  genreIds: number[];
   genres: string[];
   reasonAr: string;
   reasonFr: string;
   reasonEn: string;
 }
 
+const LIKED_GENRES_KEY = "bnkhub_liked_genres";
+
+const getLikedGenreBoosts = (): Record<number, number> => {
+  if (typeof window === "undefined") return {};
+  try {
+    return JSON.parse(localStorage.getItem(LIKED_GENRES_KEY) || "{}");
+  } catch {
+    return {};
+  }
+};
+
+/** Call when user clicks "Watch Now" on a smart pick to reinforce those genres */
+export const recordSmartPickAccepted = (genreIds: number[]) => {
+  if (typeof window === "undefined" || !genreIds?.length) return;
+  try {
+    const map = getLikedGenreBoosts();
+    genreIds.forEach((gid) => {
+      map[gid] = Math.min(20, (map[gid] || 0) + 2);
+    });
+    localStorage.setItem(LIKED_GENRES_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+};
+
 export const pickSmartRecommendation = async (
   userId: string,
   tmdbLocale: string,
   kidsMode: boolean,
-  excludeIds: Set<number> = new Set()
+  excludeIds: Set<number> = new Set(),
+  mediaFilter: SmartMediaFilter = "all"
 ): Promise<SmartPickResult | null> => {
-  const [history, favorites] = await Promise.all([
-    getRecentHistory(userId, 15).catch(() => []),
-    getUserFavorites(userId, 20).catch(() => []),
+  const [history, favorites, reviewsRes] = await Promise.all([
+    getRecentHistory(userId, 20).catch(() => []),
+    getUserFavorites(userId, 25).catch(() => []),
+    userId !== "guest"
+      ? (supabase as any)
+          .from("reviews")
+          .select("tmdb_id, media_type, rating")
+          .eq("user_id", userId)
+          .gte("rating", 7)
+          .limit(10)
+          .then((r: any) => r.data || [])
+          .catch(() => [])
+      : Promise.resolve([]),
   ]);
 
   const knownIds = new Set<number>([
@@ -52,18 +94,22 @@ export const pickSmartRecommendation = async (
   // Kids mode: strictly high-rated popular animation & family
   if (kidsMode) {
     const [kMovies, kSeries] = await Promise.all([
-      discoverMovies(tmdbLocale, {
-        with_genres: "16,10751",
-        sort_by: "popularity.desc",
-        "vote_average.gte": "7.0",
-        "vote_count.gte": "400",
-      }).catch(() => ({ results: [] })),
-      discoverSeries(tmdbLocale, {
-        with_genres: "16",
-        sort_by: "popularity.desc",
-        "vote_average.gte": "7.0",
-        "vote_count.gte": "150",
-      }).catch(() => ({ results: [] })),
+      mediaFilter !== "tv"
+        ? discoverMovies(tmdbLocale, {
+            with_genres: "16,10751",
+            sort_by: "popularity.desc",
+            "vote_average.gte": "7.0",
+            "vote_count.gte": "400",
+          }).catch(() => ({ results: [] }))
+        : Promise.resolve({ results: [] }),
+      mediaFilter !== "movie"
+        ? discoverSeries(tmdbLocale, {
+            with_genres: "16",
+            sort_by: "popularity.desc",
+            "vote_average.gte": "7.0",
+            "vote_count.gte": "150",
+          }).catch(() => ({ results: [] }))
+        : Promise.resolve({ results: [] }),
     ]);
 
     const pool = [
@@ -84,6 +130,7 @@ export const pickSmartRecommendation = async (
       year: (chosen.release_date || chosen.first_air_date || "").slice(0, 4),
       rating: chosen.vote_average || 0,
       voteCount: chosen.vote_count || 0,
+      genreIds: chosen.genre_ids || [],
       genres: [],
       reasonAr: "مختار لوضع الأطفال • تقييم عالٍ وشعبية كبيرة",
       reasonFr: "Sélectionné pour le Mode Enfants · Très populaire",
@@ -91,23 +138,68 @@ export const pickSmartRecommendation = async (
     };
   }
 
-  // 1. Build weighted seeds from favorites (weight 2) + watch history (weight 1)
+  // 1. Build weighted seeds by genuine user enjoyment
   const seedMap = new Map<
     number,
     { id: number; type: "movie" | "tv"; title: string; weight: number }
   >();
-  favorites.forEach((f) => {
-    seedMap.set(f.tmdb_id, { id: f.tmdb_id, type: f.media_type, title: f.title, weight: 2 });
+
+  // High user reviews = strongest signal (weight 4)
+  (reviewsRes || []).forEach((rev: any) => {
+    seedMap.set(rev.tmdb_id, {
+      id: rev.tmdb_id,
+      type: rev.media_type === "tv" ? "tv" : "movie",
+      title: "",
+      weight: 4,
+    });
   });
+
+  // Favorites = strong signal (weight 3)
+  favorites.forEach((f) => {
+    const prev = seedMap.get(f.tmdb_id);
+    seedMap.set(f.tmdb_id, {
+      id: f.tmdb_id,
+      type: f.media_type,
+      title: f.title,
+      weight: Math.max(prev?.weight || 0, 3),
+    });
+  });
+
+  // Count how many episodes watched per series
+  const tvEpisodeCounts = new Map<number, number>();
   history.forEach((h) => {
-    if (!seedMap.has(h.tmdb_id)) {
-      seedMap.set(h.tmdb_id, { id: h.tmdb_id, type: h.media_type, title: h.title, weight: 1 });
+    if (h.media_type === "tv") {
+      tvEpisodeCounts.set(h.tmdb_id, (tvEpisodeCounts.get(h.tmdb_id) || 0) + 1);
     }
   });
 
-  const seeds = Array.from(seedMap.values()).slice(0, 5);
+  // Watch history weighted by engagement depth
+  history.forEach((h) => {
+    const completion =
+      h.duration_seconds && h.duration_seconds > 0
+        ? h.progress_seconds / h.duration_seconds
+        : 0;
+    const isEngaged =
+      completion >= 0.5 || (h.media_type === "tv" && (tvEpisodeCounts.get(h.tmdb_id) || 0) >= 2);
+    const weight = isEngaged ? 3 : 1;
 
-  // 2. Profile user's dominant genres from seed details
+    const prev = seedMap.get(h.tmdb_id);
+    if (!prev || weight > prev.weight) {
+      seedMap.set(h.tmdb_id, {
+        id: h.tmdb_id,
+        type: h.media_type,
+        title: h.title || prev?.title || "",
+        weight: Math.max(prev?.weight || 0, weight),
+      });
+    }
+  });
+
+  const seeds = Array.from(seedMap.values())
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 6);
+
+  // 2. Profile dominant genres + learned taste boosts
+  const likedBoosts = getLikedGenreBoosts();
   const genreScoreMap = new Map<number, { id: number; name: string; score: number }>();
   let movieWeight = 0;
   let tvWeight = 0;
@@ -126,16 +218,20 @@ export const pickSmartRecommendation = async (
 
     for (const entry of seedDetails) {
       if (!entry || !entry.details) continue;
+      if (!entry.seed.title) {
+        entry.seed.title = (entry.details as any).title || (entry.details as any).name || "";
+      }
       if (entry.seed.type === "movie") movieWeight += entry.seed.weight;
       else tvWeight += entry.seed.weight;
 
       const genres: { id: number; name: string }[] = (entry.details as any).genres || [];
       genres.forEach((g) => {
+        const boost = likedBoosts[g.id] || 0;
         const cur = genreScoreMap.get(g.id);
         if (cur) {
           cur.score += entry.seed.weight;
         } else {
-          genreScoreMap.set(g.id, { id: g.id, name: g.name, score: entry.seed.weight });
+          genreScoreMap.set(g.id, { id: g.id, name: g.name, score: entry.seed.weight + boost * 0.5 });
         }
       });
     }
@@ -163,6 +259,7 @@ export const pickSmartRecommendation = async (
     baseBonus: number,
     seedTitle?: string
   ) => {
+    if (mediaFilter !== "all" && mediaType !== mediaFilter) return;
     if (!item?.id || !item.poster_path || item.adult || knownIds.has(item.id)) return;
     const rating = Number(item.vote_average || 0);
     const votes = Number(item.vote_count || 0);
@@ -172,16 +269,23 @@ export const pickSmartRecommendation = async (
 
     const itemGenres: number[] = item.genre_ids || [];
     const genreMatches = itemGenres.filter((gid) => topGenreIds.has(gid)).length;
+    const learnedBonus = itemGenres.reduce((sum, gid) => sum + (likedBoosts[gid] || 0), 0);
     const fanbaseScore = Math.log10(votes + 1) * 12;
     const ratingScore = rating * 5;
     const typePreferenceBonus =
-      (mediaType === "movie" && movieWeight >= tvWeight) ||
-      (mediaType === "tv" && tvWeight >= movieWeight)
+      mediaFilter === "all" &&
+      ((mediaType === "movie" && movieWeight >= tvWeight) ||
+        (mediaType === "tv" && tvWeight >= movieWeight))
         ? 8
         : 0;
 
     const totalScore =
-      baseBonus + genreMatches * 35 + ratingScore + fanbaseScore + typePreferenceBonus;
+      baseBonus +
+      genreMatches * 35 +
+      learnedBonus * 2 +
+      ratingScore +
+      fanbaseScore +
+      typePreferenceBonus;
 
     const existing = candidateMap.get(item.id);
     if (existing) {
@@ -212,7 +316,7 @@ export const pickSmartRecommendation = async (
             .catch(() => ({ seed, results: [] }))
         )
       ),
-      genreParam
+      genreParam && mediaFilter !== "tv"
         ? discoverMovies(tmdbLocale, {
             with_genres: genreParam,
             sort_by: "popularity.desc",
@@ -221,7 +325,7 @@ export const pickSmartRecommendation = async (
             page: randomPage,
           }).catch(() => ({ results: [] }))
         : Promise.resolve({ results: [] }),
-      genreParam
+      genreParam && mediaFilter !== "movie"
         ? discoverSeries(tmdbLocale, {
             with_genres: genreParam,
             sort_by: "popularity.desc",
@@ -251,19 +355,22 @@ export const pickSmartRecommendation = async (
     const topSlice = sorted.slice(0, Math.min(6, sorted.length));
     picked = topSlice[Math.floor(Math.random() * topSlice.length)];
   } else {
-    // Cold start: iconic, high-rated, massive-fanbase hits
     isColdStart = true;
     const [topMovies, topSeries] = await Promise.all([
-      discoverMovies(tmdbLocale, {
-        sort_by: "popularity.desc",
-        "vote_average.gte": "7.5",
-        "vote_count.gte": "1500",
-      }).catch(() => ({ results: [] })),
-      discoverSeries(tmdbLocale, {
-        sort_by: "popularity.desc",
-        "vote_average.gte": "7.6",
-        "vote_count.gte": "500",
-      }).catch(() => ({ results: [] })),
+      mediaFilter !== "tv"
+        ? discoverMovies(tmdbLocale, {
+            sort_by: "popularity.desc",
+            "vote_average.gte": "7.5",
+            "vote_count.gte": "1500",
+          }).catch(() => ({ results: [] }))
+        : Promise.resolve({ results: [] }),
+      mediaFilter !== "movie"
+        ? discoverSeries(tmdbLocale, {
+            sort_by: "popularity.desc",
+            "vote_average.gte": "7.6",
+            "vote_count.gte": "500",
+          }).catch(() => ({ results: [] }))
+        : Promise.resolve({ results: [] }),
     ]);
 
     const pool: ScoredCandidate[] = [
@@ -287,7 +394,6 @@ export const pickSmartRecommendation = async (
 
   if (!picked) return null;
 
-  // Fetch full details for accurate genres & overview
   let details: any = picked.item;
   try {
     details =
@@ -295,13 +401,14 @@ export const pickSmartRecommendation = async (
         ? await getSeriesDetails(picked.item.id, tmdbLocale)
         : await getMovieDetails(picked.item.id, tmdbLocale);
   } catch {
-    // fallback to summary
+    // fallback
   }
 
-  const genres = Array.isArray(details?.genres)
-    ? details.genres.map((g: any) => g.name).slice(0, 3)
+  const genresList: { id: number; name: string }[] = Array.isArray(details?.genres)
+    ? details.genres
     : [];
-
+  const genres = genresList.map((g) => g.name).slice(0, 3);
+  const genreIds = genresList.map((g) => g.id);
   const genreLabel = picked.matchedGenreName || primaryGenre?.name || genres[0];
 
   let reasonAr = "مختار من الأعمال الأعلى تقييماً وشعبية جماهيرية";
@@ -310,13 +417,13 @@ export const pickSmartRecommendation = async (
 
   if (!isColdStart) {
     if (genreLabel) {
-      reasonAr = `بناءً على ذوقك في «${genreLabel}» • تقييم عالٍ وشعبية كبيرة`;
-      reasonFr = `Basé sur votre goût pour « ${genreLabel} » · Très apprécié`;
-      reasonEn = `Based on your taste for « ${genreLabel} » · High rating & fanbase`;
+      reasonAr = `على حسب ما تحبه في «${genreLabel}» • تقييم عالٍ وشعبية كبيرة`;
+      reasonFr = `Selon ce que vous aimez en « ${genreLabel} » · Très apprécié`;
+      reasonEn = `Matched to what you love in « ${genreLabel} » · Top-rated`;
     } else if (picked.seedTitle) {
-      reasonAr = `مشابه لـ «${picked.seedTitle}» • تقييم عالٍ وشعبية كبيرة`;
-      reasonFr = `Similaire à « ${picked.seedTitle} » · Très apprécié`;
-      reasonEn = `Similar to « ${picked.seedTitle} » · Top-rated`;
+      reasonAr = `لأنك استمتعت بـ «${picked.seedTitle}» • تقييم عالٍ وشعبية كبيرة`;
+      reasonFr = `Parce que vous avez aimé « ${picked.seedTitle} »`;
+      reasonEn = `Because you enjoyed « ${picked.seedTitle} »`;
     }
   }
 
@@ -330,6 +437,7 @@ export const pickSmartRecommendation = async (
     year: (details.release_date || details.first_air_date || "").slice(0, 4),
     rating: details.vote_average || 0,
     voteCount: details.vote_count || picked.item.vote_count || 0,
+    genreIds,
     genres,
     reasonAr,
     reasonFr,
