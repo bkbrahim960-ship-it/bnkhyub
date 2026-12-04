@@ -5,7 +5,7 @@ import { ReactNode } from "react";
 import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
 import { Sidebar } from "./Sidebar";
-import { InstallModal } from "@/components/pwa/InstallModal";
+import { InstallCard } from "@/components/pwa/InstallCard";
 import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 
 const Footer = () => (
@@ -58,7 +58,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       </div>
 
 
-      <InstallModal />
+      <InstallCard />
     </>
   );
 };

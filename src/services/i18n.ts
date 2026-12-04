@@ -60,6 +60,7 @@ const dict = {
     install_android: "Installer l'application",
     install_desktop: "Installer BNKhub",
     install_later: "Plus tard",
+    install_manual: "Ouvrez le menu de votre navigateur puis choisissez « Installer l'application ».",
     install_float: "Installer l'app",
 
     ads_title: "Un mot avant de commencer",
@@ -178,6 +179,7 @@ const dict = {
     install_android: "Install the app",
     install_desktop: "Install BNKhub",
     install_later: "Later",
+    install_manual: "Open your browser menu and choose \"Install app\".",
     install_float: "Install app",
 
     ads_title: "A word before you start",
@@ -297,6 +299,7 @@ const dict = {
     install_android: "تثبيت التطبيق",
     install_desktop: "تثبيت BNKhub",
     install_later: "لاحقاً",
+    install_manual: "افتح قائمة المتصفح ثم اختر «تثبيت التطبيق».",
     install_float: "تثبيت التطبيق",
 
     ads_title: "كلمة قبل البدء",
@@ -409,6 +412,7 @@ const dict = {
     install_android: "Instalar la app",
     install_desktop: "Instalar BNKhub",
     install_later: "Más tarde",
+    install_manual: "Abre el menú del navegador y elige « Instalar aplicación ».",
     install_float: "Instalar app",
 
     ads_title: "Unas palabras antes de empezar",
