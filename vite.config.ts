@@ -4,6 +4,8 @@ import path from "path";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // "/" sur Vercel (et domaine personnalisé), "/<repo>/" sur GitHub Pages (site de projet).
+  base: process.env.VITE_BASE || "/",
   server: {
     host: "::",
     port: 8080,
