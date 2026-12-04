@@ -19,6 +19,15 @@
     <meta name="twitter:description" content="Le Cinéma du Monde, Sans Limites" />
     <meta name="twitter:image" content="https://bnk-huub.vercel.app/icon.png" />
 
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta property="og:site_name" content="BNKhub" />
+    <meta property="og:url" content="https://bnk-huub.vercel.app/" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="keywords" content="BNKhub, films gratuits, séries gratuites, streaming, films kabyles, séries kabyles, cinéma, film en streaming, Brahim Ben Keddache" />
+
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
+    <link rel="preconnect" href="https://api.themoviedb.org" crossorigin />
+
     <link rel="icon" type="image/png" href="/icon.png?v=3" />
     <link rel="apple-touch-icon" href="/icon.png?v=3" />
     <link rel="apple-touch-icon" sizes="152x152" href="/icon.png?v=3" />
@@ -41,9 +50,54 @@
       display:none!important;opacity:0!important;pointer-events:none!important;
     }
     </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://bnk-huub.vercel.app/#website",
+          "url": "https://bnk-huub.vercel.app/",
+          "name": "BNKhub",
+          "description": "Regardez les derniers films et séries en HD gratuitement, y compris des films et séries kabyles.",
+          "inLanguage": "fr",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://bnk-huub.vercel.app/search?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://bnk-huub.vercel.app/#organization",
+          "name": "BNKhub",
+          "url": "https://bnk-huub.vercel.app/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://bnk-huub.vercel.app/icon.png"
+          },
+          "founder": {
+            "@type": "Person",
+            "name": "Brahim Ben Keddache"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>BNKhub — Films et séries en streaming gratuit</h1>
+      <p>Regardez les derniers films et séries en HD, ainsi que des films et séries kabyles, gratuitement et sans inscription. Conçu et développé par Brahim Ben Keddache.</p>
+      <nav>
+        <a href="/">Accueil</a> · <a href="/movies">Films</a> · <a href="/series">Séries</a> · <a href="/search">Recherche</a>
+      </nav>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
     <script>
     (function() {

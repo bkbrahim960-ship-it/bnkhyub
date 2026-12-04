@@ -39,9 +39,30 @@ export const SEO = ({
   const siteKeywords = keywords ? `${keywords}, ${defaultKeywords}` : defaultKeywords;
   const currentUrl = url || (typeof window !== 'undefined' ? window.location.href : DEFAULT_ORIGIN);
   const absoluteImage = resolveAbsoluteUrl(image, origin);
+  const htmlLang = (locale || 'fr').split('_')[0];
+
+  // Données structurées par défaut (WebSite + moteur de recherche) si aucune n'est fournie.
+  const finalSchema =
+    schema ||
+    ({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'BNK HUB',
+      url: origin,
+      inLanguage: htmlLang,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${origin}/search?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    } as Record<string, any>);
 
   return (
     <Helmet>
+      <html lang={htmlLang} />
       <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
       {/* Primary Meta Tags */}
       <title>{siteTitle}</title>
@@ -78,7 +99,7 @@ export const SEO = ({
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       <meta name="apple-mobile-web-app-title" content="BNK HUB" />
       <meta name="mobile-web-app-capable" content="yes" />
-      <meta name="theme-color" content="#D4A843" />
+      <meta name="theme-color" content="#C124A0" />
       <meta name="format-detection" content="telephone=no" />
       <meta name="apple-touch-fullscreen" content="yes" />
 
@@ -86,11 +107,9 @@ export const SEO = ({
       <link rel="canonical" href={currentUrl} />
 
       {/* Structured Data (JSON-LD) */}
-      {schema && (
-        <script type="application/ld+json">
-          {JSON.stringify(schema)}
-        </script>
-      )}
+      <script type="application/ld+json">
+        {JSON.stringify(finalSchema)}
+      </script>
     </Helmet>
   );
 };

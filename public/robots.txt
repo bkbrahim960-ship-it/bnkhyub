@@ -1,5 +1,12 @@
 User-agent: *
 Allow: /
 
+# Pages privées / techniques
+Disallow: /admin
+Disallow: /profile
+Disallow: /mylist
+Disallow: /remote
+Disallow: /desktop-auth
+
 # Sitemaps
-Sitemap: https://bnkhub.com/sitemap.xml
+Sitemap: https://bnk-huub.vercel.app/sitemap.xml
