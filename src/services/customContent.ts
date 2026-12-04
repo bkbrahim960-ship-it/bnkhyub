@@ -343,7 +343,10 @@ export const ensureKabyleFilms = async (force = false): Promise<KabyleFilm[]> =>
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
       if (!error) {
-        kabyleCache = (data || []).map(normalizeKabyle);
+        // Table vide → on conserve le contenu statique (le section reste visible).
+        if (data && data.length > 0) {
+          kabyleCache = data.map(normalizeKabyle);
+        }
         kabyleLoaded = true;
       }
     } catch {
@@ -565,7 +568,10 @@ export const ensureKabyleSeries = async (force = false): Promise<KabyleSeries[]>
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
       if (!error) {
-        kabyleSeriesCache = (data || []).map(normalizeKabyleSeries);
+        // Table vide → on conserve le contenu statique (la section reste visible).
+        if (data && data.length > 0) {
+          kabyleSeriesCache = data.map(normalizeKabyleSeries);
+        }
         kabyleSeriesLoaded = true;
       }
     } catch {
