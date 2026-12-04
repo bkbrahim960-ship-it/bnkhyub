@@ -75,7 +75,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     return url;
   };
   const effectiveCustomUrl = customUrl ? normalizeUrl(customUrl) : undefined;
-  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [vidRiftUrl, cinemaOsUrl, vidlyUrl];
+  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [cinemaOsUrl, vidRiftUrl, vidlyUrl];
 
   useImperativeHandle(ref, () => ({
     setSubtitle: () => {},

@@ -236,8 +236,8 @@ export const getMovieSources = (imdb_id: string, tmdb_id: number | string, resum
   const hexNoHash = theme.primary.replace("#", "");
 
   return [
-    getVidRiftEmbedUrl('movie', tmdb_id),
     `https://cinemaos.tech/player/${tmdb_id}?language=ar&theme=${hexNoHash}&subtitle=ar&sub=ar&noads=1`,
+    getVidRiftEmbedUrl('movie', tmdb_id),
     getVidlyEmbedUrl('movie', tmdb_id, undefined, undefined, { resumeAt }),
   ];
 };
@@ -253,14 +253,14 @@ export const getTVSources = (
   const hexNoHash = theme.primary.replace("#", "");
 
   return [
-    getVidRiftEmbedUrl('tv', tmdb_id, season, episode),
     `https://cinemaos.tech/player/${tmdb_id}/${season}/${episode}?language=ar&theme=${hexNoHash}&subtitle=ar&sub=ar&noads=1`,
+    getVidRiftEmbedUrl('tv', tmdb_id, season, episode),
     getVidlyEmbedUrl('tv', tmdb_id, season, episode, { resumeAt }),
   ];
 };
 
 export const SOURCE_LABELS = [
-  "S1 · VidRift (4K)",
-  "S2 · CinemaOS",
+  "S1 · CinemaOS",
+  "S2 · VidRift (4K)",
   "S3 · Vidly Pro",
 ];

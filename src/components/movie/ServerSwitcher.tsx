@@ -8,12 +8,12 @@ interface ServerSwitcherProps {
 
 /**
  * Compact single-row server switcher — always fits in one line.
- * Order: S1 VidRift (default), S2 CinemaOS, S3 Vidly Pro.
+ * Order: S1 CinemaOS (default), S2 VidRift, S3 Vidly Pro.
  */
 export const ServerSwitcher = ({ sourceIndex, onSelect, lang }: ServerSwitcherProps) => {
   const servers = [
-    { id: "S1", name: "VidRift" },
-    { id: "S2", name: "CinemaOS" },
+    { id: "S1", name: "CinemaOS" },
+    { id: "S2", name: "VidRift" },
     { id: "S3", name: "Vidly" },
   ];
 
