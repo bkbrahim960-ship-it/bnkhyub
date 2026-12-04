@@ -37,7 +37,7 @@ import {
   TMDBMovie,
   TMDBSeries,
 } from "@/services/tmdb";
-import { ensureKabyleFilms, ensureKabyleSeries, type KabyleFilm, type KabyleSeries } from "@/services/customContent";
+import { ensureKabyleFilms, type KabyleFilm } from "@/services/customContent";
 import { IMG } from "@/services/tmdb";
 import { Play, Star, Globe2 } from "lucide-react";
 
@@ -199,7 +199,6 @@ const Home = () => {
   const [kidsMovies, setKidsMovies] = useState<TMDBMovie[]>([]);
   const [kidsSeries, setKidsSeries] = useState<TMDBSeries[]>([]);
   const [kabyleFilms, setKabyleFilms] = useState<KabyleFilm[]>([]);
-  const [kabyleSeries, setKabyleSeries] = useState<KabyleSeries[]>([]);
 
   const [loading, setLoading] = useState(true);
 
@@ -207,9 +206,6 @@ const Home = () => {
     let canceled = false;
     ensureKabyleFilms()
       .then((films) => { if (!canceled) setKabyleFilms(films || []); })
-      .catch(() => {});
-    ensureKabyleSeries()
-      .then((series) => { if (!canceled) setKabyleSeries(series || []); })
       .catch(() => {});
     return () => { canceled = true; };
   }, []);
@@ -335,69 +331,6 @@ const Home = () => {
           </>
         ) : (
           <>
-            {/* Films & Séries Kabyles (2e section) */}
-            {(kabyleFilms.length > 0 || kabyleSeries.length > 0) && (
-              <section className="relative py-8">
-                <div className={ROW_HEADER}>
-                  <h2 className="font-display text-2xl md:text-3xl">
-                    <span className="text-gradient-accent">
-                      {lang === "ar" ? "أفلام قبائلية" : "Films Kabyles"}
-                    </span>
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {lang === "ar" ? "سينما أمازيغية" : "Cinéma kabyle en tamazight"}
-                  </p>
-                </div>
-
-                {kabyleFilms.length > 0 && (
-                  <div className={`${ROW_TRACK} pt-2`}>
-                    {kabyleFilms.map((item) => (
-                      <div key={item.id} className="snap-start">
-                        <MovieCard
-                          id={item.id}
-                          title={item.title}
-                          posterPath={item.thumbnail}
-                          year={item.year || ""}
-                          rating={item.rating}
-                          type="movie"
-                          customUrl={item.videoUrl}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {kabyleSeries.length > 0 && (
-                  <>
-                    <div className={`${ROW_HEADER} mt-7`}>
-                      <h3 className="font-display text-xl md:text-2xl">
-                        <span className="text-gradient-accent">
-                          {lang === "ar" ? "مسلسلات قبائلية" : "Séries Kabyles"}
-                        </span>
-                      </h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {lang === "ar" ? "مسلسلات أمازيغية" : "Séries kabyle en tamazight"}
-                      </p>
-                    </div>
-                    <div className={`${ROW_TRACK} pt-2`}>
-                      {kabyleSeries.map((item) => (
-                        <div key={item.id} className="snap-start">
-                          <MovieCard
-                            id={item.id}
-                            title={item.title}
-                            posterPath={item.thumbnail}
-                            year={item.year || ""}
-                            rating={item.rating}
-                            type="tv"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </section>
-            )}
-
             <DiscoverRow title={lang === "ar" ? "🔥 أفلام الأكشن والمغامرة" : "🔥 Action & Aventure"} genres="28,12" type="movie" icon="💥" />
             <DiscoverRow title={lang === "ar" ? "💡 أفلام الخيال العلمي" : "💡 Science-Fiction"} genres="878" type="movie" icon="🚀" />
             <div className="md:hidden">
@@ -415,6 +348,38 @@ const Home = () => {
             
             <MovieRow title={lang === "ar" ? "⭐ أفضل المسلسلات على الإطلاق" : "⭐ Séries les mieux notées"} items={topRatedTV} type="tv" loading={loading} />
             
+            {/* Films Kabyles */}
+            {kabyleFilms.length > 0 && (
+              <section className="relative py-8">
+                <div className={ROW_HEADER}>
+                  <h2 className="font-display text-2xl md:text-3xl">
+                    <span className="text-gradient-accent">
+                      {lang === "ar" ? "أفلام قبائلية" : "Films Kabyles"}
+                    </span>
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {lang === "ar" ? "سينما أمازيغية" : "Cinéma kabyle en tamazight"}
+                  </p>
+                </div>
+
+                <div className={`${ROW_TRACK} pt-2`}>
+                  {kabyleFilms.map((item) => (
+                    <div key={item.id} className="snap-start">
+                      <MovieCard
+                        id={item.id}
+                        title={item.title}
+                        posterPath={item.thumbnail}
+                        year={item.year || ""}
+                        rating={item.rating}
+                        type="movie"
+                        customUrl={item.videoUrl}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* International Spotlight Band */}
             <div className="relative bg-gradient-to-br from-white/[0.03] via-surface-elevated/30 to-accent/[0.04] py-8 my-6 backdrop-blur-md">
               <div className="container mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent-light">
