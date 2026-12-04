@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { VideoPlayer, VideoPlayerRef } from "@/components/player/VideoPlayer";
-import { PreRollAdOverlay } from "@/components/player/PreRollAdOverlay";
 import { IMG, getMovieDetails, getSeriesDetails, getSeasonDetails, TMDBMovie, TMDBSeries, TMDBSeason } from "@/services/tmdb";
 import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
@@ -24,16 +23,11 @@ export default function Player() {
   const [loading, setLoading] = useState(true);
   const [seasonData, setSeasonData] = useState<TMDBSeason | null>(null);
   const [showControls, setShowControls] = useState(true);
-  const [showPreRollAd, setShowPreRollAd] = useState(true);
   const [kabyleReady, setKabyleReady] = useState(false);
 
   const isMovie = type === "movie";
   const season = params.get("s") ? Number(params.get("s")) : undefined;
   const episode = params.get("e") ? Number(params.get("e")) : undefined;
-
-  useEffect(() => {
-    setShowPreRollAd(true);
-  }, [id, season, episode]);
 
   useEffect(() => {
     let canceled = false;
@@ -135,15 +129,6 @@ export default function Player() {
   const hasPrev = !isMovie && season !== undefined && episode !== undefined && (season > 1 || episode > 1);
   const hasNext = !isMovie && season !== undefined && episode !== undefined && (episode < totalEps);
 
-  if (showPreRollAd) {
-    return (
-      <>
-        <SEO title={meta?.title || "Player"} />
-        <PreRollAdOverlay onSkip={() => setShowPreRollAd(false)} />
-      </>
-    );
-  }
-
   if (loading) {
     return (
       <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
@@ -230,7 +215,6 @@ export default function Player() {
             poster={meta?.backdrop ? IMG.backdrop(meta.backdrop, "w780") : undefined}
             customUrl={customUrl}
             initialSourceIndex={initialSourceIndex}
-            autoStart={true}
             fullscreen={true}
             onExit={() => navigate(isMovie ? `/movie/${id}` : `/series/${id}`)}
             onPlayStart={(_i, label) => saveHistory(label)}
