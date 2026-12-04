@@ -14,6 +14,7 @@ import { useTVNavigation } from "@/hooks/useTVNavigation";
 import { HelmetProvider } from "react-helmet-async";
 import { SEO } from "@/components/SEO";
 import { useRemoteControl } from "@/hooks/useRemoteControl";
+import { useAdGuard } from "@/hooks/useAdGuard";
 import { VirtualCursor } from "@/components/ui/VirtualCursor";
 import { useState, useEffect, lazy, Suspense, Component, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -171,6 +172,7 @@ const NotificationManager = () => {
 
 const AppContent = () => {
   useEffect(() => { ensureKabyleFilms(); ensureKabyleSeries(); }, []);
+  useAdGuard();
   return (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
