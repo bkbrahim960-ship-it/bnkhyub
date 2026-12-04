@@ -6,7 +6,7 @@
  * s'affiche donc directement, avec une flèche vers le bouton Partager.
  */
 import { useEffect, useState } from "react";
-import { Share, Plus, Download, X, ArrowDown } from "lucide-react";
+import { Share, Download, X, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useInstallPWA } from "@/hooks/useInstallPWA";
 
@@ -79,17 +79,17 @@ export const InstallCard = () => {
 
         {isIOS ? (
           <>
-            <div className="mt-3 rounded-xl bg-surface-card border border-border px-3 py-2.5 space-y-1.5">
-              <p className="flex items-center gap-2 text-[11px] text-foreground/90">
-                <Share className="w-3.5 h-3.5 text-accent shrink-0" />
-                {t("install_ios_step1")}
+            <div className="mt-3 rounded-xl bg-surface-card border border-border px-3.5 py-3">
+              <p className="text-[13px] font-semibold text-foreground mb-2.5">
+                {t("install_ios_howto")}
               </p>
-              <p className="flex items-center gap-2 text-[11px] text-foreground/90">
-                <Plus className="w-3.5 h-3.5 text-accent shrink-0" />
-                {t("install_ios_step2")}
-              </p>
+              <ol className="space-y-2.5">
+                <GuideStep num={1} text={t("install_ios_step1")} icon={<Share className="w-4 h-4" />} />
+                <GuideStep num={2} text={t("install_ios_step2")} />
+                <GuideStep num={3} text={t("install_ios_step3")} />
+              </ol>
             </div>
-            <div className="flex justify-center mt-1.5">
+            <div className="flex justify-center mt-2">
               <ArrowDown className="w-5 h-5 text-accent animate-bounce" />
             </div>
           </>
@@ -113,3 +113,13 @@ export const InstallCard = () => {
     </div>
   );
 };
+
+const GuideStep = ({ num, text, icon }: { num: number; text: string; icon?: React.ReactNode }) => (
+  <li className="flex items-start gap-2.5">
+    <span className="w-5 h-5 rounded-full bg-gradient-accent text-accent-foreground font-display text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+      {num}
+    </span>
+    <span className="flex-1 text-[13px] leading-snug text-foreground/90">{text}</span>
+    {icon && <span className="text-accent shrink-0 mt-0.5">{icon}</span>}
+  </li>
+);
