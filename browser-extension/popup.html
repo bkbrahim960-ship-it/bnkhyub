@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BNKHUB Ad Guard</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <span class="shield" aria-hidden="true">✓</span>
+        <div>
+          <h1>حارس BNKHUB</h1>
+          <p class="subtitle">حجب نطاقات إعلانية معروفة</p>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite">جارٍ التحقق من الحالة...</p>
+
+      <button id="toggleButton" type="button" aria-pressed="true" disabled>
+        جارٍ التحميل...
+      </button>
+
+      <p class="note">
+        يعمل على BNKHUB ومشغلاته فقط. قد لا يحجب كل الإعلانات، وقد يتسبب حجب بعض النطاقات في تعطل محتوى خارجي.
+      </p>
+
+      <a href="https://bnk-huub.vercel.app" target="_blank" rel="noopener noreferrer">
+        فتح BNKHUB
+      </a>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

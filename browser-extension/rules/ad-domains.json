@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "bnk-huub.vercel.app",
+        "cinemaos.tech",
+        "vidrift.net",
+        "vidly.pro"
+      ],
+      "requestDomains": [
+        "ad-maven.com",
+        "adform.net",
+        "adnxs.com",
+        "adroll.com",
+        "adsterra.com",
+        "clickadu.com",
+        "criteo.com",
+        "doubleclick.net",
+        "exoclick.com",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "googletagservices.com",
+        "hilltopads.net",
+        "mgid.com",
+        "onclickalgo.com",
+        "outbrain.com",
+        "popads.net",
+        "popcash.net",
+        "propellerads.com",
+        "pubmatic.com",
+        "rubiconproject.com",
+        "smartadserver.com",
+        "taboola.com",
+        "trafficjunky.net",
+        "zedo.com"
+      ],
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame",
+        "script",
+        "image",
+        "stylesheet",
+        "font",
+        "xmlhttprequest",
+        "ping",
+        "media",
+        "other"
+      ]
+    }
+  }
+]

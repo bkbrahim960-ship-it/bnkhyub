@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "BNKHUB Ad Guard",
+  "version": "1.0.0",
+  "description": "Blocks known advertising domains while using BNKHUB video players.",
+  "permissions": [
+    "declarativeNetRequest"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "bnkhub_ad_domains",
+        "enabled": true,
+        "path": "rules/ad-domains.json"
+      }
+    ]
+  },
+  "action": {
+    "default_title": "BNKHUB Ad Guard",
+    "default_popup": "popup.html"
+  }
+}
