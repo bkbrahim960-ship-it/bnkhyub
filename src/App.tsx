@@ -149,6 +149,7 @@ import { Onboarding } from "@/components/ui/Onboarding";
 import { SplashScreen } from "@/components/SplashScreen";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { initNotifications, recordVisitAndRunSmartNotifications } from "@/services/notifications";
+import { ensureKabyleFilms, ensureKabyleSeries } from "@/services/customContent";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -168,7 +169,9 @@ const NotificationManager = () => {
   return null;
 };
 
-const AppContent = () => (
+const AppContent = () => {
+  useEffect(() => { ensureKabyleFilms(); ensureKabyleSeries(); }, []);
+  return (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -232,7 +235,8 @@ const AppContent = () => (
     </ThemeProvider>
     </QueryClientProvider>
   </HelmetProvider>
-);
+  );
+};
 
 const App = () => {
   const [showSplash, setShowSplash] = useState(() => {

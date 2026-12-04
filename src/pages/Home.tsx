@@ -37,7 +37,7 @@ import {
   TMDBMovie,
   TMDBSeries,
 } from "@/services/tmdb";
-import { CUSTOM_CONTENT } from "@/services/customContent";
+import { ensureKabyleFilms, ensureKabyleSeries, type KabyleFilm, type KabyleSeries } from "@/services/customContent";
 import { IMG } from "@/services/tmdb";
 import { Play, Star, Globe2 } from "lucide-react";
 
@@ -198,8 +198,21 @@ const Home = () => {
   const [nowPlaying, setNowPlaying] = useState<TMDBMovie[]>([]);
   const [kidsMovies, setKidsMovies] = useState<TMDBMovie[]>([]);
   const [kidsSeries, setKidsSeries] = useState<TMDBSeries[]>([]);
+  const [kabyleFilms, setKabyleFilms] = useState<KabyleFilm[]>([]);
+  const [kabyleSeries, setKabyleSeries] = useState<KabyleSeries[]>([]);
 
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let canceled = false;
+    ensureKabyleFilms()
+      .then((films) => { if (!canceled) setKabyleFilms(films || []); })
+      .catch(() => {});
+    ensureKabyleSeries()
+      .then((series) => { if (!canceled) setKabyleSeries(series || []); })
+      .catch(() => {});
+    return () => { canceled = true; };
+  }, []);
 
   useEffect(() => {
     let canceled = false;
@@ -322,6 +335,69 @@ const Home = () => {
           </>
         ) : (
           <>
+            {/* Films & Séries Kabyles (2e section) */}
+            {(kabyleFilms.length > 0 || kabyleSeries.length > 0) && (
+              <section className="relative py-8">
+                <div className={ROW_HEADER}>
+                  <h2 className="font-display text-2xl md:text-3xl">
+                    <span className="text-gradient-accent">
+                      {lang === "ar" ? "أفلام قبائلية" : "Films Kabyles"}
+                    </span>
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {lang === "ar" ? "سينما أمازيغية" : "Cinéma kabyle en tamazight"}
+                  </p>
+                </div>
+
+                {kabyleFilms.length > 0 && (
+                  <div className={`${ROW_TRACK} pt-2`}>
+                    {kabyleFilms.map((item) => (
+                      <div key={item.id} className="snap-start">
+                        <MovieCard
+                          id={item.id}
+                          title={item.title}
+                          posterPath={item.thumbnail}
+                          year={item.year || ""}
+                          rating={item.rating}
+                          type="movie"
+                          customUrl={item.videoUrl}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {kabyleSeries.length > 0 && (
+                  <>
+                    <div className={`${ROW_HEADER} mt-7`}>
+                      <h3 className="font-display text-xl md:text-2xl">
+                        <span className="text-gradient-accent">
+                          {lang === "ar" ? "مسلسلات قبائلية" : "Séries Kabyles"}
+                        </span>
+                      </h3>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {lang === "ar" ? "مسلسلات أمازيغية" : "Séries kabyle en tamazight"}
+                      </p>
+                    </div>
+                    <div className={`${ROW_TRACK} pt-2`}>
+                      {kabyleSeries.map((item) => (
+                        <div key={item.id} className="snap-start">
+                          <MovieCard
+                            id={item.id}
+                            title={item.title}
+                            posterPath={item.thumbnail}
+                            year={item.year || ""}
+                            rating={item.rating}
+                            type="tv"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+
             <DiscoverRow title={lang === "ar" ? "🔥 أفلام الأكشن والمغامرة" : "🔥 Action & Aventure"} genres="28,12" type="movie" icon="💥" />
             <DiscoverRow title={lang === "ar" ? "💡 أفلام الخيال العلمي" : "💡 Science-Fiction"} genres="878" type="movie" icon="🚀" />
             <div className="md:hidden">
@@ -356,35 +432,6 @@ const Home = () => {
               <DiscoverRow title={lang === "ar" ? "🇸🇦 أقوى الأفلام العربية" : "🇸🇦 Films Arabes"} originalLanguage="ar" type="movie" icon="🌟" />
               <DiscoverRow title={lang === "ar" ? "🇸🇦 المسلسلات العربية" : "🇸🇦 Séries Arabes"} originalLanguage="ar" type="tv" icon="📺" />
             </div>
-
-            {/* Custom Content */}
-            {CUSTOM_CONTENT.length > 0 && (
-              <section className="relative py-8">
-                <div className={ROW_HEADER}>
-                  <h2 className="font-display text-2xl md:text-3xl">
-                    <span className="text-gradient-accent">{lang === "ar" ? "المحتوى المتنوع" : "Bibliothèque"}</span>
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {lang === "ar" ? "أفلام متنوعة" : "Films divers"}
-                  </p>
-                </div>
-                <div className={`${ROW_TRACK} pt-2`}>
-                  {CUSTOM_CONTENT.map((item) => (
-                    <div key={item.id} className="snap-start">
-                      <MovieCard
-                        id={item.id}
-                        title={item.title}
-                        posterPath={item.thumbnail}
-                        year={item.year || ""}
-                        rating={item.rating}
-                        type="movie"
-                        customUrl={item.videoUrl}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
 
             {/* Dynamic Genre Footer Rows */}
             <DiscoverRow title={lang === "ar" ? "😂 الكوميديا" : "😂 Comédie"} genres="35" type="movie" icon="🎭" />

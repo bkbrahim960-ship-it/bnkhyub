@@ -8,7 +8,7 @@ import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { ArrowLeft, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { SOURCE_LABELS } from "@/services/player";
-import { CUSTOM_CONTENT, MOCK_SERIES } from "@/services/customContent";
+import { ensureKabyleFilms, ensureKabyleSeries, getKabyleEntry } from "@/services/customContent";
 import { useAuth } from "@/context/AuthContext";
 import { upsertWatchEntry } from "@/services/watchHistory";
 
@@ -25,6 +25,7 @@ export default function Player() {
   const [seasonData, setSeasonData] = useState<TMDBSeason | null>(null);
   const [showControls, setShowControls] = useState(true);
   const [showPreRollAd, setShowPreRollAd] = useState(true);
+  const [kabyleReady, setKabyleReady] = useState(false);
 
   const isMovie = type === "movie";
   const season = params.get("s") ? Number(params.get("s")) : undefined;
@@ -33,20 +34,31 @@ export default function Player() {
   useEffect(() => {
     setShowPreRollAd(true);
   }, [id, season, episode]);
+
+  useEffect(() => {
+    let canceled = false;
+    Promise.all([ensureKabyleFilms(), ensureKabyleSeries()])
+      .then(() => { if (!canceled) setKabyleReady(true); })
+      .catch(() => {});
+    return () => { canceled = true; };
+  }, []);
+
   const customEntry = useMemo(() => {
     if (!id) return undefined;
     if (id.startsWith("m-") || id.startsWith("s-")) {
-      return CUSTOM_CONTENT.find((c) => c.id === id) || MOCK_SERIES.find((c) => c.id === id);
+      return getKabyleEntry(id);
     }
     return undefined;
-  }, [id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, kabyleReady]);
   const customUrl = useMemo(() => {
     if (!customEntry) return undefined;
+    const entryVideoUrl = (customEntry as any).videoUrl;
     if (!isMovie && episode && (customEntry as any).episodes) {
       const ep = (customEntry as any).episodes.find((e: any) => e.id === episode);
-      return ep?.videoUrl || customEntry.videoUrl;
+      return ep?.videoUrl || entryVideoUrl;
     }
-    return customEntry.videoUrl;
+    return entryVideoUrl;
   }, [customEntry, isMovie, episode]);
   const initialSourceIndex = useMemo(() => {
     if (customUrl) return 0;

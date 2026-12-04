@@ -31,7 +31,10 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
   const posterMd = IMG.poster(posterPath, "w342");
   const poster = posterMd;
 
-  const playPath = `/${type === "tv" ? "series" : "movie"}/${id}`;
+  const isCustomEntry = typeof id === "string" && (id.startsWith("m-") || id.startsWith("s-"));
+  const playPath = isCustomEntry
+    ? `/movie/${id}`
+    : `/${type === "tv" ? "series" : "movie"}/${id}`;
   const finalPath = customUrl ? `${playPath}?video_url=${encodeURIComponent(customUrl)}` : playPath;
 
   const handleActive = () => {

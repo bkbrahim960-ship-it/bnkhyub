@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+
 export const KABYLE_CONTENT = [
   {
     id: 'm-uq-907jor35z6se',
@@ -276,6 +278,90 @@ export const KABYLE_CONTENT = [
   }
 ];
 
+/* ──────────────────────────────────────────────────────────
+   Films Kabyles — source dynamique (Supabase)
+   Table: kabyle_films  •  repli : contenu statique ci-dessus
+   ────────────────────────────────────────────────────────── */
+
+export interface KabyleFilm {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  videoUrl: string;
+  category: string;
+  year: string;
+  rating: number;
+  isDubbed: boolean;
+}
+
+const KABYLE_TABLE = "kabyle_films";
+
+/** Contenu kabyle d'origine (utilisé comme repli + import initial). */
+export const KABYLE_STATIC: KabyleFilm[] = (KABYLE_CONTENT as any[]).map((f) => ({
+  id: String(f.id),
+  title: f.title || "",
+  description: f.description || "",
+  thumbnail: f.thumbnail || "",
+  videoUrl: f.videoUrl || "",
+  category: f.category || "",
+  year: f.year || "",
+  rating: Number(f.rating ?? 0),
+  isDubbed: !!f.isDubbed,
+}));
+
+const normalizeKabyle = (row: any): KabyleFilm => ({
+  id: String(row.id),
+  title: row.title || "",
+  description: row.description || "",
+  thumbnail: row.thumbnail || "",
+  videoUrl: row.video_url ?? row.videoUrl ?? "",
+  category: row.category || "",
+  year: row.year || "",
+  rating: Number(row.rating ?? 0),
+  isDubbed: !!(row.is_dubbed ?? row.isDubbed),
+});
+
+let kabyleCache: KabyleFilm[] = KABYLE_STATIC;
+let kabyleLoaded = false;
+let kabylePromise: Promise<KabyleFilm[]> | null = null;
+
+export const getKabyleFilms = (): KabyleFilm[] => kabyleCache;
+
+export const getKabyleFilm = (id?: string | number | null): KabyleFilm | undefined =>
+  id == null ? undefined : kabyleCache.find((f) => f.id === String(id));
+
+/** Charge les films kabyles depuis Supabase (repli silencieux sur le statique). */
+export const ensureKabyleFilms = async (force = false): Promise<KabyleFilm[]> => {
+  if (kabyleLoaded && !force) return kabyleCache;
+  if (kabylePromise && !force) return kabylePromise;
+  kabylePromise = (async () => {
+    try {
+      const { data, error } = await (supabase as any)
+        .from(KABYLE_TABLE)
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (!error) {
+        kabyleCache = (data || []).map(normalizeKabyle);
+        kabyleLoaded = true;
+      }
+    } catch {
+      /* table indisponible → contenu statique conservé */
+    } finally {
+      kabylePromise = null;
+    }
+    return kabyleCache;
+  })();
+  return kabylePromise;
+};
+
+/** Force le prochain ensure à recharger (après un ajout/modif/suppression). */
+export const invalidateKabyleFilms = () => {
+  kabyleLoaded = false;
+  kabylePromise = null;
+};
+
 export const MOCK_SERIES: MediaItem[] = [
   {
     id: 's-imuhuchen',
@@ -385,6 +471,119 @@ export const MOCK_SERIES: MediaItem[] = [
   }
 ];
 
+/* ──────────────────────────────────────────────────────────
+   Séries Kabyles — source dynamique (Supabase)
+   Table: kabyle_series  •  repli : contenu statique ci-dessus
+   ────────────────────────────────────────────────────────── */
+
+export interface KabyleEpisode {
+  id: number;
+  title: string;
+  videoUrl: string;
+}
+
+export interface KabyleSeries {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  category: string;
+  year: string;
+  rating: number;
+  isDubbed: boolean;
+  episodes: KabyleEpisode[];
+}
+
+const KABYLE_SERIES_TABLE = "kabyle_series";
+
+const normalizeEpisodes = (raw: any): KabyleEpisode[] => {
+  let list = raw;
+  if (typeof raw === "string") {
+    try {
+      list = JSON.parse(raw);
+    } catch {
+      list = [];
+    }
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((e: any, i: number) => ({
+      id: Number(e?.id ?? i + 1),
+      title: e?.title || `Tasedmirt ${String(i + 1).padStart(2, "0")}`,
+      videoUrl: e?.videoUrl ?? e?.video_url ?? "",
+    }))
+    .filter((e) => e.videoUrl);
+};
+
+/** Contenu séries d'origine (repli + import initial). */
+export const KABYLE_SERIES_STATIC: KabyleSeries[] = (MOCK_SERIES as any[]).map((s) => ({
+  id: String(s.id),
+  title: s.title || "",
+  description: s.description || "",
+  thumbnail: s.thumbnail || "",
+  category: s.category || "",
+  year: s.year || "",
+  rating: Number(s.rating ?? 0),
+  isDubbed: !!s.isDubbed,
+  episodes: normalizeEpisodes(s.episodes),
+}));
+
+const normalizeKabyleSeries = (row: any): KabyleSeries => ({
+  id: String(row.id),
+  title: row.title || "",
+  description: row.description || "",
+  thumbnail: row.thumbnail || "",
+  category: row.category || "",
+  year: row.year || "",
+  rating: Number(row.rating ?? 0),
+  isDubbed: !!(row.is_dubbed ?? row.isDubbed),
+  episodes: normalizeEpisodes(row.episodes),
+});
+
+let kabyleSeriesCache: KabyleSeries[] = KABYLE_SERIES_STATIC;
+let kabyleSeriesLoaded = false;
+let kabyleSeriesPromise: Promise<KabyleSeries[]> | null = null;
+
+export const getKabyleSeries = (): KabyleSeries[] => kabyleSeriesCache;
+
+export const getKabyleSerie = (id?: string | number | null): KabyleSeries | undefined =>
+  id == null ? undefined : kabyleSeriesCache.find((s) => s.id === String(id));
+
+/** Recherche un film OU une série kabyle par son identifiant. */
+export const getKabyleEntry = (id?: string | number | null) =>
+  getKabyleFilm(id) || getKabyleSerie(id);
+
+/** Charge les séries kabyles depuis Supabase (repli silencieux sur le statique). */
+export const ensureKabyleSeries = async (force = false): Promise<KabyleSeries[]> => {
+  if (kabyleSeriesLoaded && !force) return kabyleSeriesCache;
+  if (kabyleSeriesPromise && !force) return kabyleSeriesPromise;
+  kabyleSeriesPromise = (async () => {
+    try {
+      const { data, error } = await (supabase as any)
+        .from(KABYLE_SERIES_TABLE)
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (!error) {
+        kabyleSeriesCache = (data || []).map(normalizeKabyleSeries);
+        kabyleSeriesLoaded = true;
+      }
+    } catch {
+      /* table indisponible → contenu statique conservé */
+    } finally {
+      kabyleSeriesPromise = null;
+    }
+    return kabyleSeriesCache;
+  })();
+  return kabyleSeriesPromise;
+};
+
+/** Force le prochain ensure à recharger (après un ajout/modif/suppression). */
+export const invalidateKabyleSeries = () => {
+  kabyleSeriesLoaded = false;
+  kabyleSeriesPromise = null;
+};
+
 export const MOCK_BOOKS: BookItem[] = [
   {
     id: 'b-dict-kab-fr',
@@ -446,12 +645,12 @@ export const searchCustomContent = (query: string): any[] => {
   
   // If search is for "kabyle" (or any variations), return ALL Kabyle content
   if (q.includes('kab')) {
-    const allMovies = KABYLE_CONTENT.map(item => ({
+    const allMovies = kabyleCache.map(item => ({
       ...item,
       poster_path: item.thumbnail,
       media_type: "movie"
     }));
-    const allSeries = MOCK_SERIES.map(item => ({
+    const allSeries = kabyleSeriesCache.map(item => ({
       ...item,
       poster_path: item.thumbnail,
       media_type: "tv"
@@ -459,7 +658,7 @@ export const searchCustomContent = (query: string): any[] => {
     return [...allMovies, ...allSeries];
   }
   
-  const movies = KABYLE_CONTENT.filter(item => 
+  const movies = kabyleCache.filter(item => 
     item.title.toLowerCase().includes(q) || 
     (item.description && item.description.toLowerCase().includes(q)) ||
     (item.category && item.category.toLowerCase().includes(q))
@@ -469,7 +668,7 @@ export const searchCustomContent = (query: string): any[] => {
     media_type: "movie"
   }));
   
-  const series = MOCK_SERIES.filter(item => 
+  const series = kabyleSeriesCache.filter(item => 
     item.title.toLowerCase().includes(q) || 
     (item.description && item.description.toLowerCase().includes(q)) ||
     (item.category && item.category.toLowerCase().includes(q))

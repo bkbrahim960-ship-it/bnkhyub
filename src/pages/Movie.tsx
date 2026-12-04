@@ -17,7 +17,7 @@ import { RatingsDisplay } from "@/components/ui/RatingsDisplay";
 import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
-import { CUSTOM_CONTENT } from "@/services/customContent";
+import { ensureKabyleFilms, ensureKabyleSeries, getKabyleEntry } from "@/services/customContent";
 import { SOURCE_LABELS } from "@/services/player";
 import { Play, Star, Clock, Calendar, Globe2, ArrowLeft, Youtube, Info, Download, Monitor, X, Loader2, Sparkles } from "lucide-react";
 import { ServerSwitcher } from "@/components/movie/ServerSwitcher";
@@ -47,6 +47,7 @@ const Movie = () => {
   const [downloads, setDownloads] = useState<any[]>([]);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
+  const [selectedEpisode, setSelectedEpisode] = useState<number>(1);
   const navigate = useNavigate();
   const authPath = useAuthPath();
   const resumeRequested = params.get("resume") === "1";
@@ -72,55 +73,66 @@ const Movie = () => {
 
   useEffect(() => {
     if (!id) return;
+    let canceled = false;
     setLoading(true);
 
     const videoUrl = params.get("video_url");
-    const custom = CUSTOM_CONTENT.find(c => c.id === id);
 
-    if (custom) {
-      setMovie({
-        ...custom,
-        title: custom.title,
-        poster_path: custom.thumbnail,
-        backdrop_path: custom.thumbnail,
-        overview: custom.description,
-        vote_average: custom.rating,
-        release_date: custom.year,
-        genres: custom.category ? [{ id: 1, name: custom.category }] : [],
-        video_url: videoUrl || custom.videoUrl,
-      } as any);
-      setLoading(false);
-      return;
-    }
+    (async () => {
+      await Promise.all([ensureKabyleFilms(), ensureKabyleSeries()]);
+      if (canceled) return;
+      const custom = getKabyleEntry(id);
 
-    if (videoUrl) {
-      setMovie({
-        id: id as any,
-        title: "HLS Stream",
-        overview: "Brahim Direct HLS Stream Content.",
-        poster_path: null,
-        backdrop_path: null,
-        vote_average: 10,
-        release_date: "2024",
-        genres: [{ id: 1, name: "Premium" }],
-        video_url: videoUrl
-      } as any);
-      setLoading(false);
-      return;
-    }
+      if (custom) {
+        setMovie({
+          ...custom,
+          title: custom.title,
+          poster_path: custom.thumbnail,
+          backdrop_path: custom.thumbnail,
+          overview: custom.description,
+          vote_average: custom.rating,
+          release_date: custom.year,
+          genres: custom.category ? [{ id: 1, name: custom.category }] : [],
+          video_url: videoUrl || (custom as any).videoUrl,
+        } as any);
+        const eps = (custom as any).episodes as any[] | undefined;
+        if (eps && eps.length > 0) setSelectedEpisode(eps[0].id);
+        setLoading(false);
+        return;
+      }
 
-    getMovieDetails(id, tmdbLang(lang))
-      .then((m) => {
-        setMovie(m);
-        if (m.backdrop_path) {
-          setAmbientImage(IMG.backdrop(m.backdrop_path, "w780"));
-        }
-        // Fetch OMDb data
-        if (m.imdb_id) {
-          getOMDbDetails(m.imdb_id).then(setOmdbData);
-        }
-      })
-      .finally(() => setLoading(false));
+      if (videoUrl) {
+        setMovie({
+          id: id as any,
+          title: "HLS Stream",
+          overview: "Brahim Direct HLS Stream Content.",
+          poster_path: null,
+          backdrop_path: null,
+          vote_average: 10,
+          release_date: "2024",
+          genres: [{ id: 1, name: "Premium" }],
+          video_url: videoUrl
+        } as any);
+        setLoading(false);
+        return;
+      }
+
+      getMovieDetails(id, tmdbLang(lang))
+        .then((m) => {
+          if (canceled) return;
+          setMovie(m);
+          if (m.backdrop_path) {
+            setAmbientImage(IMG.backdrop(m.backdrop_path, "w780"));
+          }
+          // Fetch OMDb data
+          if (m.imdb_id) {
+            getOMDbDetails(m.imdb_id).then(setOmdbData);
+          }
+        })
+        .finally(() => { if (!canceled) setLoading(false); });
+    })();
+
+    return () => { canceled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, lang, resumeRequested, setAmbientImage]);
 
@@ -164,7 +176,15 @@ const Movie = () => {
     movie.videos?.results.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
     movie.videos?.results.find((v) => v.site === "Vimeo" || v.site === "YouTube");
 
+  const customEpisodes = ((movie as any).episodes as any[] | undefined)?.length
+    ? ((movie as any).episodes as any[])
+    : null;
+
   const goToPlayer = () => {
+    if (customEpisodes) {
+      navigate(`/player/tv/${id}?e=${selectedEpisode}`);
+      return;
+    }
     const sp = new URLSearchParams(window.location.search);
     sp.set("src", `S${sourceIndex + 1}`);
     navigate(`/player/movie/${id}?${sp.toString()}`);
@@ -363,6 +383,34 @@ const Movie = () => {
 
 
       <TrailerModal isOpen={showTrailer} onClose={() => setShowTrailer(false)} videoKey={trailer?.key} title={movie.title} />
+
+      {/* Épisodes (séries kabyles) */}
+      {customEpisodes && (
+        <section className="container py-14 border-t border-white/5">
+          <h2 className="font-display text-2xl md:text-3xl mb-6 flex items-center gap-3">
+            <span className="w-8 h-1 bg-accent rounded-full" />
+            {lang === "ar" ? "الحلقات" : "Épisodes"}
+            <span className="text-sm font-normal text-muted-foreground">({customEpisodes.length})</span>
+          </h2>
+          <div className="flex flex-wrap gap-2.5">
+            {customEpisodes.map((ep: any) => (
+              <button
+                key={ep.id}
+                type="button"
+                onClick={() => setSelectedEpisode(ep.id)}
+                className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition ${
+                  selectedEpisode === ep.id
+                    ? "bg-gradient-accent text-accent-foreground border-transparent shadow-accent"
+                    : "bg-surface-primary/60 border-border text-foreground hover:border-accent/50"
+                }`}
+                title={ep.title}
+              >
+                {ep.title || `EP ${ep.id}`}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Recommendations */}
       {recommendations.length > 0 && (

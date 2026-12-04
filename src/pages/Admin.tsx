@@ -23,6 +23,10 @@ import {
   XCircle,
   Bell,
   Send,
+  Film,
+  Pencil,
+  Upload,
+  X,
 } from "lucide-react";
 import {
   BarChart as ReBarChart,
@@ -35,6 +39,7 @@ import {
   Legend,
 } from "recharts";
 import { AdminAIAssistant } from "@/components/admin/AdminAIAssistant";
+import { KABYLE_STATIC, invalidateKabyleFilms, type KabyleFilm, KABYLE_SERIES_STATIC, invalidateKabyleSeries, type KabyleSeries } from "@/services/customContent";
 
 interface CustomServer {
   id: string;
@@ -104,6 +109,42 @@ const Admin = () => {
   const [pushUrl, setPushUrl] = useState("/");
   const [sendingPush, setSendingPush] = useState(false);
 
+  // ── Films Kabyles (CRUD) ──
+  const [kabyleFilms, setKabyleFilms] = useState<KabyleFilm[]>([]);
+  const [kabyleLoading, setKabyleLoading] = useState(true);
+  const [showKabyleSql, setShowKabyleSql] = useState(false);
+  const [importingKabyle, setImportingKabyle] = useState(false);
+  const [savingKabyle, setSavingKabyle] = useState(false);
+  const [editingKabyleId, setEditingKabyleId] = useState<string | null>(null);
+  const [kabyleForm, setKabyleForm] = useState({
+    title: "",
+    description: "",
+    thumbnail: "",
+    videoUrl: "",
+    category: "Afilm",
+    year: "",
+    rating: 4.5,
+    isDubbed: false,
+  });
+
+  // ── Séries Kabyles (CRUD) ──
+  const [kabyleSeries, setKabyleSeries] = useState<KabyleSeries[]>([]);
+  const [kabyleSeriesLoading, setKabyleSeriesLoading] = useState(true);
+  const [showKabyleSeriesSql, setShowKabyleSeriesSql] = useState(false);
+  const [importingKabyleSeries, setImportingKabyleSeries] = useState(false);
+  const [savingKabyleSeries, setSavingKabyleSeries] = useState(false);
+  const [editingKabyleSeriesId, setEditingKabyleSeriesId] = useState<string | null>(null);
+  const [kabyleSeriesForm, setKabyleSeriesForm] = useState({
+    title: "",
+    description: "",
+    thumbnail: "",
+    category: "Uḍsa • Uskan",
+    year: "",
+    rating: 4.5,
+    isDubbed: false,
+    episodes: [{ id: 1, title: "Tasedmirt 01", videoUrl: "" }] as { id: number; title: string; videoUrl: string }[],
+  });
+
   // Vérifier l'admin
   useEffect(() => {
     if (!authLoading && user?.email !== "bkbrahim960@gmail.com") {
@@ -132,6 +173,96 @@ const Admin = () => {
       toast.error("Erreur lors de la récupération des serveurs: " + err.message);
     } finally {
       setLoading(false);
+    }
+  }, []);
+
+  const fetchKabyleFilms = useCallback(async () => {
+    setKabyleLoading(true);
+    try {
+      const { data, error } = await (supabase as any)
+        .from("kabyle_films")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (error) {
+        if (error.code === "42P01") {
+          setShowKabyleSql(true);
+        } else {
+          throw error;
+        }
+        setKabyleFilms([]);
+      } else {
+        setShowKabyleSql(false);
+        setKabyleFilms(
+          (data || []).map((r: any) => ({
+            id: String(r.id),
+            title: r.title || "",
+            description: r.description || "",
+            thumbnail: r.thumbnail || "",
+            videoUrl: r.video_url || "",
+            category: r.category || "",
+            year: r.year || "",
+            rating: Number(r.rating ?? 0),
+            isDubbed: !!r.is_dubbed,
+          }))
+        );
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error("Erreur lors du chargement des films kabyles: " + err.message);
+    } finally {
+      setKabyleLoading(false);
+    }
+  }, []);
+
+  const fetchKabyleSeries = useCallback(async () => {
+    setKabyleSeriesLoading(true);
+    try {
+      const { data, error } = await (supabase as any)
+        .from("kabyle_series")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (error) {
+        if (error.code === "42P01") {
+          setShowKabyleSeriesSql(true);
+        } else {
+          throw error;
+        }
+        setKabyleSeries([]);
+      } else {
+        setShowKabyleSeriesSql(false);
+        setKabyleSeries(
+          (data || []).map((r: any) => {
+            let eps = r.episodes;
+            if (typeof eps === "string") {
+              try { eps = JSON.parse(eps); } catch { eps = []; }
+            }
+            return {
+              id: String(r.id),
+              title: r.title || "",
+              description: r.description || "",
+              thumbnail: r.thumbnail || "",
+              category: r.category || "",
+              year: r.year || "",
+              rating: Number(r.rating ?? 0),
+              isDubbed: !!r.is_dubbed,
+              episodes: Array.isArray(eps)
+                ? eps.map((e: any, i: number) => ({
+                    id: Number(e?.id ?? i + 1),
+                    title: e?.title || `Tasedmirt ${String(i + 1).padStart(2, "0")}`,
+                    videoUrl: e?.videoUrl ?? e?.video_url ?? "",
+                  }))
+                : [],
+            };
+          })
+        );
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error("Erreur lors du chargement des séries kabyles: " + err.message);
+    } finally {
+      setKabyleSeriesLoading(false);
     }
   }, []);
 
@@ -332,8 +463,10 @@ const Admin = () => {
     if (user?.email === "bkbrahim960@gmail.com") {
       fetchServers();
       fetchStats();
+      fetchKabyleFilms();
+      fetchKabyleSeries();
     }
-  }, [user, fetchServers, fetchStats]);
+  }, [user, fetchServers, fetchStats, fetchKabyleFilms, fetchKabyleSeries]);
 
   const addServer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -364,6 +497,261 @@ const Admin = () => {
       fetchStats();
     } catch (err: any) {
       toast.error("Erreur: " + err.message);
+    }
+  };
+
+  const resetKabyleForm = () => {
+    setEditingKabyleId(null);
+    setKabyleForm({
+      title: "",
+      description: "",
+      thumbnail: "",
+      videoUrl: "",
+      category: "Afilm",
+      year: "",
+      rating: 4.5,
+      isDubbed: false,
+    });
+  };
+
+  const editKabyleFilm = (film: KabyleFilm) => {
+    setEditingKabyleId(film.id);
+    setKabyleForm({
+      title: film.title,
+      description: film.description,
+      thumbnail: film.thumbnail,
+      videoUrl: film.videoUrl,
+      category: film.category || "Afilm",
+      year: film.year,
+      rating: film.rating,
+      isDubbed: film.isDubbed,
+    });
+    document.getElementById("kabyle-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const saveKabyleFilm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!kabyleForm.title.trim() || !kabyleForm.videoUrl.trim()) return;
+    setSavingKabyle(true);
+    try {
+      const payload = {
+        id: editingKabyleId || `m-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+        title: kabyleForm.title.trim(),
+        description: kabyleForm.description.trim(),
+        thumbnail: kabyleForm.thumbnail.trim(),
+        video_url: kabyleForm.videoUrl.trim(),
+        category: kabyleForm.category.trim() || "Afilm",
+        year: kabyleForm.year.trim(),
+        rating: Number(kabyleForm.rating) || 0,
+        is_dubbed: kabyleForm.isDubbed,
+      };
+
+      if (editingKabyleId) {
+        const { error } = await (supabase as any)
+          .from("kabyle_films")
+          .update(payload)
+          .eq("id", editingKabyleId);
+        if (error) throw error;
+        toast.success("Film kabyle mis à jour avec succès !");
+      } else {
+        const { error } = await (supabase as any).from("kabyle_films").insert([payload]);
+        if (error) throw error;
+        toast.success("Film kabyle ajouté avec succès !");
+      }
+
+      resetKabyleForm();
+      invalidateKabyleFilms();
+      fetchKabyleFilms();
+    } catch (err: any) {
+      toast.error("Erreur: " + err.message);
+    } finally {
+      setSavingKabyle(false);
+    }
+  };
+
+  const deleteKabyleFilm = async (id: string) => {
+    try {
+      const { error } = await (supabase as any).from("kabyle_films").delete().eq("id", id);
+      if (error) throw error;
+      toast.success("Film kabyle supprimé");
+      if (editingKabyleId === id) resetKabyleForm();
+      invalidateKabyleFilms();
+      fetchKabyleFilms();
+    } catch (err: any) {
+      toast.error("Erreur: " + err.message);
+    }
+  };
+
+  const importStaticKabyle = async () => {
+    setImportingKabyle(true);
+    try {
+      const rows = KABYLE_STATIC.map((f, i) => ({
+        id: f.id,
+        title: f.title,
+        description: f.description,
+        thumbnail: f.thumbnail,
+        video_url: f.videoUrl,
+        category: f.category,
+        year: f.year,
+        rating: f.rating,
+        is_dubbed: f.isDubbed,
+        sort_order: i,
+      }));
+      const { error } = await (supabase as any)
+        .from("kabyle_films")
+        .upsert(rows, { onConflict: "id", ignoreDuplicates: true });
+      if (error) throw error;
+      toast.success(`Contenu existant importé (${rows.length} films).`);
+      invalidateKabyleFilms();
+      fetchKabyleFilms();
+    } catch (err: any) {
+      toast.error("Erreur d'import: " + err.message);
+    } finally {
+      setImportingKabyle(false);
+    }
+  };
+
+  // ── Séries Kabyles : CRUD ──
+  const emptyEpisode = (i: number) => ({ id: i + 1, title: `Tasedmirt ${String(i + 1).padStart(2, "0")}`, videoUrl: "" });
+
+  const resetKabyleSeriesForm = () => {
+    setEditingKabyleSeriesId(null);
+    setKabyleSeriesForm({
+      title: "",
+      description: "",
+      thumbnail: "",
+      category: "Uḍsa • Uskan",
+      year: "",
+      rating: 4.5,
+      isDubbed: false,
+      episodes: [emptyEpisode(0)],
+    });
+  };
+
+  const editKabyleSeries = (serie: KabyleSeries) => {
+    setEditingKabyleSeriesId(serie.id);
+    setKabyleSeriesForm({
+      title: serie.title,
+      description: serie.description,
+      thumbnail: serie.thumbnail,
+      category: serie.category || "Uḍsa • Uskan",
+      year: serie.year,
+      rating: serie.rating,
+      isDubbed: serie.isDubbed,
+      episodes: serie.episodes.length ? serie.episodes.map((e) => ({ ...e })) : [emptyEpisode(0)],
+    });
+    document.getElementById("kabyle-series-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const updateEpisode = (index: number, patch: Partial<{ title: string; videoUrl: string }>) => {
+    setKabyleSeriesForm((f) => ({
+      ...f,
+      episodes: f.episodes.map((e, i) => (i === index ? { ...e, ...patch } : e)),
+    }));
+  };
+
+  const addEpisode = () => {
+    setKabyleSeriesForm((f) => ({
+      ...f,
+      episodes: [...f.episodes, emptyEpisode(f.episodes.length)],
+    }));
+  };
+
+  const removeEpisode = (index: number) => {
+    setKabyleSeriesForm((f) => ({
+      ...f,
+      episodes: f.episodes
+        .filter((_, i) => i !== index)
+        .map((e, i) => ({ ...e, id: i + 1 })),
+    }));
+  };
+
+  const saveKabyleSeries = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!kabyleSeriesForm.title.trim()) return;
+    const episodes = kabyleSeriesForm.episodes
+      .map((ep, i) => ({ id: i + 1, title: ep.title.trim() || `Tasedmirt ${String(i + 1).padStart(2, "0")}`, videoUrl: ep.videoUrl.trim() }))
+      .filter((ep) => ep.videoUrl);
+    if (episodes.length === 0) {
+      toast.error("Ajoutez au moins un épisode avec un lien.");
+      return;
+    }
+    setSavingKabyleSeries(true);
+    try {
+      const payload = {
+        id: editingKabyleSeriesId || `s-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+        title: kabyleSeriesForm.title.trim(),
+        description: kabyleSeriesForm.description.trim(),
+        thumbnail: kabyleSeriesForm.thumbnail.trim(),
+        category: kabyleSeriesForm.category.trim() || "Uḍsa • Uskan",
+        year: kabyleSeriesForm.year.trim(),
+        rating: Number(kabyleSeriesForm.rating) || 0,
+        is_dubbed: kabyleSeriesForm.isDubbed,
+        episodes,
+      };
+
+      if (editingKabyleSeriesId) {
+        const { error } = await (supabase as any)
+          .from("kabyle_series")
+          .update(payload)
+          .eq("id", editingKabyleSeriesId);
+        if (error) throw error;
+        toast.success("Série kabyle mise à jour !");
+      } else {
+        const { error } = await (supabase as any).from("kabyle_series").insert([payload]);
+        if (error) throw error;
+        toast.success("Série kabyle ajoutée !");
+      }
+
+      resetKabyleSeriesForm();
+      invalidateKabyleSeries();
+      fetchKabyleSeries();
+    } catch (err: any) {
+      toast.error("Erreur: " + err.message);
+    } finally {
+      setSavingKabyleSeries(false);
+    }
+  };
+
+  const deleteKabyleSeries = async (id: string) => {
+    try {
+      const { error } = await (supabase as any).from("kabyle_series").delete().eq("id", id);
+      if (error) throw error;
+      toast.success("Série kabyle supprimée");
+      if (editingKabyleSeriesId === id) resetKabyleSeriesForm();
+      invalidateKabyleSeries();
+      fetchKabyleSeries();
+    } catch (err: any) {
+      toast.error("Erreur: " + err.message);
+    }
+  };
+
+  const importStaticKabyleSeries = async () => {
+    setImportingKabyleSeries(true);
+    try {
+      const rows = KABYLE_SERIES_STATIC.map((s, i) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        thumbnail: s.thumbnail,
+        category: s.category,
+        year: s.year,
+        rating: s.rating,
+        is_dubbed: s.isDubbed,
+        episodes: s.episodes,
+        sort_order: i,
+      }));
+      const { error } = await (supabase as any)
+        .from("kabyle_series")
+        .upsert(rows, { onConflict: "id", ignoreDuplicates: true });
+      if (error) throw error;
+      toast.success(`Contenu séries importé (${rows.length} séries).`);
+      invalidateKabyleSeries();
+      fetchKabyleSeries();
+    } catch (err: any) {
+      toast.error("Erreur d'import: " + err.message);
+    } finally {
+      setImportingKabyleSeries(false);
     }
   };
 
@@ -508,6 +896,60 @@ ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Anyone can upsert push subscription" ON push_subscriptions FOR INSERT WITH CHECK (true);
 CREATE POLICY "Anyone can update push subscription" ON push_subscriptions FOR UPDATE USING (true);
 CREATE POLICY "Admin can read push subscriptions" ON push_subscriptions FOR SELECT USING (auth.email() = 'bkbrahim960@gmail.com');
+  `.trim();
+
+  const kabyleSqlCode = `
+CREATE TABLE IF NOT EXISTS kabyle_films (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  thumbnail TEXT,
+  video_url TEXT NOT NULL,
+  category TEXT DEFAULT 'Afilm',
+  year TEXT,
+  rating NUMERIC DEFAULT 4.5,
+  is_dubbed BOOLEAN DEFAULT FALSE,
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+
+-- RLS (Row Level Security)
+ALTER TABLE kabyle_films ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Tout le monde peut voir les films kabyles"
+ON kabyle_films FOR SELECT USING (true);
+
+CREATE POLICY "Seul l'admin peut gérer les films kabyles"
+ON kabyle_films FOR ALL
+USING (auth.email() = 'bkbrahim960@gmail.com')
+WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
+  `.trim();
+
+  const kabyleSeriesSqlCode = `
+CREATE TABLE IF NOT EXISTS kabyle_series (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  thumbnail TEXT,
+  category TEXT DEFAULT 'Uḍsa • Uskan',
+  year TEXT,
+  rating NUMERIC DEFAULT 4.5,
+  is_dubbed BOOLEAN DEFAULT FALSE,
+  episodes JSONB DEFAULT '[]'::jsonb,
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+
+-- RLS (Row Level Security)
+ALTER TABLE kabyle_series ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Tout le monde peut voir les séries kabyles"
+ON kabyle_series FOR SELECT USING (true);
+
+CREATE POLICY "Seul l'admin peut gérer les séries kabyles"
+ON kabyle_series FOR ALL
+USING (auth.email() = 'bkbrahim960@gmail.com')
+WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
   `.trim();
 
   if (authLoading || user?.email !== "bkbrahim960@gmail.com") {
@@ -896,6 +1338,507 @@ CREATE POLICY "Admin can read push subscriptions" ON push_subscriptions FOR SELE
                   >
                     <Trash2 className="w-5 h-5" />
                   </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* ── Gestion des Films Kabyles (CRUD) ── */}
+        <div className="mt-8 bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Film className="w-5 h-5 text-accent" />
+              Films kabyles ({kabyleFilms.length})
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={importStaticKabyle}
+                disabled={importingKabyle || showKabyleSql}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/30 text-accent text-xs font-bold transition disabled:opacity-50"
+              >
+                <Upload className={`w-4 h-4 ${importingKabyle ? "animate-pulse" : ""}`} />
+                {importingKabyle ? "Import en cours..." : "Importer le contenu existant"}
+              </button>
+              <button
+                type="button"
+                onClick={fetchKabyleFilms}
+                disabled={kabyleLoading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-primary hover:bg-surface-primary/70 border border-border text-xs font-bold transition disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${kabyleLoading ? "animate-spin" : ""}`} />
+                Actualiser
+              </button>
+            </div>
+          </div>
+
+          {showKabyleSql && (
+            <div className="mb-5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
+              <p className="text-sm text-amber-200 mb-2 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" />
+                La table <code>kabyle_films</code> n'existe pas encore. Exécutez ce script dans Supabase
+                (SQL Editor) :
+              </p>
+              <pre className="overflow-x-auto text-xs bg-surface-primary rounded-lg p-3 border border-border text-muted-foreground whitespace-pre">
+                {kabyleSqlCode}
+              </pre>
+            </div>
+          )}
+
+          {/* Formulaire d'ajout / modification */}
+          <form
+            id="kabyle-form"
+            onSubmit={saveKabyleFilm}
+            className="grid md:grid-cols-2 gap-4 mb-6 p-4 rounded-xl bg-surface-primary/50 border border-border"
+          >
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Titre *
+              </label>
+              <input
+                required
+                value={kabyleForm.title}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, title: e.target.value })}
+                placeholder="Titre du film kabyle"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Description
+              </label>
+              <textarea
+                rows={3}
+                value={kabyleForm.description}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, description: e.target.value })}
+                placeholder="Résumé du film..."
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none resize-y"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Lien de lecture (MP4 / M3U8 / Embed) *
+              </label>
+              <input
+                required
+                value={kabyleForm.videoUrl}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, videoUrl: e.target.value })}
+                placeholder="https://...mp4 ou https://...m3u8 ou lien embed"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none font-mono text-sm"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Image du poster (URL)
+              </label>
+              <input
+                value={kabyleForm.thumbnail}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, thumbnail: e.target.value })}
+                placeholder="https://.../poster.jpg"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none font-mono text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Catégorie
+              </label>
+              <input
+                value={kabyleForm.category}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, category: e.target.value })}
+                placeholder="Afilm, Uḍsa • Akalas..."
+                list="kabyle-categories"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+              <datalist id="kabyle-categories">
+                <option value="Afilm" />
+                <option value="Uḍsa • Akalas" />
+                <option value="Uḍsa • Uskan" />
+                <option value="Amazruy • Tasawant" />
+                <option value="Uskan • Tasawant" />
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Année
+              </label>
+              <input
+                value={kabyleForm.year}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, year: e.target.value })}
+                placeholder="2024"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Note (0 - 5)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={5}
+                step={0.1}
+                value={kabyleForm.rating}
+                onChange={(e) => setKabyleForm({ ...kabyleForm, rating: Number(e.target.value) })}
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+            </div>
+            <div className="flex items-end">
+              <label className="inline-flex items-center gap-2 text-sm cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={kabyleForm.isDubbed}
+                  onChange={(e) => setKabyleForm({ ...kabyleForm, isDubbed: e.target.checked })}
+                  className="w-4 h-4 accent-[hsl(var(--accent))]"
+                />
+                Doublé en kabyle
+              </label>
+            </div>
+            <div className="md:col-span-2 flex justify-end gap-3 mt-1">
+              {editingKabyleId && (
+                <button
+                  type="button"
+                  onClick={resetKabyleForm}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-sm font-semibold hover:bg-surface-primary transition"
+                >
+                  <X className="w-4 h-4" /> Annuler
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={savingKabyle}
+                className="inline-flex items-center gap-2 bg-gradient-accent text-accent-foreground font-semibold px-6 py-2.5 rounded-lg shadow-accent hover:scale-[1.02] transition disabled:opacity-50"
+              >
+                {editingKabyleId ? <Pencil className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {editingKabyleId ? "Modifier le film" : "Ajouter le film"}
+              </button>
+            </div>
+          </form>
+
+          {/* Liste des films */}
+          {kabyleLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Chargement...</div>
+          ) : kabyleFilms.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground bg-surface-primary/50 rounded-lg">
+              Aucun film kabyle pour le moment.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {kabyleFilms.map((film) => (
+                <div
+                  key={film.id}
+                  className="flex items-center gap-4 p-3 rounded-lg bg-surface-primary border border-border"
+                >
+                  <div className="w-12 h-16 rounded-md overflow-hidden bg-surface-card shrink-0">
+                    {film.thumbnail ? (
+                      <img src={film.thumbnail} alt={film.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Film className="w-5 h-5 text-muted-foreground" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold truncate flex items-center gap-2">
+                      {film.title}
+                      {film.isDubbed && (
+                        <span className="text-[10px] uppercase px-2 py-0.5 bg-accent/20 text-accent rounded-full shrink-0">
+                          Doublé
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1 flex items-center flex-wrap gap-x-3 gap-y-1">
+                      {film.category && <span>{film.category}</span>}
+                      {film.year && <span>{film.year}</span>}
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="w-3 h-3 text-accent" /> {film.rating}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => editKabyleFilm(film)}
+                      className="p-2 text-accent hover:bg-accent/10 rounded-lg transition"
+                      title="Modifier"
+                    >
+                      <Pencil className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteKabyleFilm(film.id)}
+                      className="p-2 text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-lg transition"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* ── Gestion des Séries Kabyles (CRUD) ── */}
+        <div className="mt-8 bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Film className="w-5 h-5 text-accent" />
+              Séries kabyles ({kabyleSeries.length})
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={importStaticKabyleSeries}
+                disabled={importingKabyleSeries || showKabyleSeriesSql}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/30 text-accent text-xs font-bold transition disabled:opacity-50"
+              >
+                <Upload className={`w-4 h-4 ${importingKabyleSeries ? "animate-pulse" : ""}`} />
+                {importingKabyleSeries ? "Import en cours..." : "Importer les séries existantes"}
+              </button>
+              <button
+                type="button"
+                onClick={fetchKabyleSeries}
+                disabled={kabyleSeriesLoading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-primary hover:bg-surface-primary/70 border border-border text-xs font-bold transition disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${kabyleSeriesLoading ? "animate-spin" : ""}`} />
+                Actualiser
+              </button>
+            </div>
+          </div>
+
+          {showKabyleSeriesSql && (
+            <div className="mb-5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
+              <p className="text-sm text-amber-200 mb-2 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" />
+                La table <code>kabyle_series</code> n'existe pas encore. Exécutez ce script dans Supabase
+                (SQL Editor) :
+              </p>
+              <pre className="overflow-x-auto text-xs bg-surface-primary rounded-lg p-3 border border-border text-muted-foreground whitespace-pre">
+                {kabyleSeriesSqlCode}
+              </pre>
+            </div>
+          )}
+
+          {/* Formulaire d'ajout / modification */}
+          <form
+            id="kabyle-series-form"
+            onSubmit={saveKabyleSeries}
+            className="grid md:grid-cols-2 gap-4 mb-6 p-4 rounded-xl bg-surface-primary/50 border border-border"
+          >
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Titre de la série *
+              </label>
+              <input
+                required
+                value={kabyleSeriesForm.title}
+                onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, title: e.target.value })}
+                placeholder="Titre de la série kabyle"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Description
+              </label>
+              <textarea
+                rows={3}
+                value={kabyleSeriesForm.description}
+                onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, description: e.target.value })}
+                placeholder="Résumé de la série..."
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none resize-y"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Image du poster (URL)
+              </label>
+              <input
+                value={kabyleSeriesForm.thumbnail}
+                onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, thumbnail: e.target.value })}
+                placeholder="https://.../poster.jpg"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none font-mono text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Catégorie
+              </label>
+              <input
+                value={kabyleSeriesForm.category}
+                onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, category: e.target.value })}
+                list="kabyle-series-categories"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+              <datalist id="kabyle-series-categories">
+                <option value="Uḍsa • Uskan" />
+                <option value="Uḍsa • Uskan n warrac" />
+                <option value="Uḍsa • Imetti" />
+                <option value="Uḍsa • Tazwuɣa" />
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Année
+              </label>
+              <input
+                value={kabyleSeriesForm.year}
+                onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, year: e.target.value })}
+                placeholder="2024"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
+                Note (0 - 5)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={5}
+                step={0.1}
+                value={kabyleSeriesForm.rating}
+                onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, rating: Number(e.target.value) })}
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
+              />
+            </div>
+            <div className="flex items-end">
+              <label className="inline-flex items-center gap-2 text-sm cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={kabyleSeriesForm.isDubbed}
+                  onChange={(e) => setKabyleSeriesForm({ ...kabyleSeriesForm, isDubbed: e.target.checked })}
+                  className="w-4 h-4 accent-[hsl(var(--accent))]"
+                />
+                Doublé en kabyle
+              </label>
+            </div>
+
+            {/* Épisodes */}
+            <div className="md:col-span-2">
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs uppercase tracking-widest text-muted-foreground">
+                  Épisodes ({kabyleSeriesForm.episodes.length})
+                </label>
+                <button
+                  type="button"
+                  onClick={addEpisode}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/30 text-accent text-xs font-bold transition"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Ajouter un épisode
+                </button>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                {kabyleSeriesForm.episodes.map((ep, i) => (
+                  <div key={i} className="flex flex-col sm:flex-row gap-2 p-2.5 rounded-lg bg-surface-primary border border-border">
+                    <input
+                      value={ep.title}
+                      onChange={(e) => updateEpisode(i, { title: e.target.value })}
+                      placeholder={`Titre de l'épisode ${i + 1}`}
+                      className="sm:w-48 shrink-0 px-3 py-2 rounded-lg bg-surface-card border border-border focus:border-accent outline-none text-sm"
+                    />
+                    <input
+                      value={ep.videoUrl}
+                      onChange={(e) => updateEpisode(i, { videoUrl: e.target.value })}
+                      placeholder="Lien de l'épisode (MP4 / M3U8 / Embed)"
+                      className="flex-1 px-3 py-2 rounded-lg bg-surface-card border border-border focus:border-accent outline-none font-mono text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeEpisode(i)}
+                      disabled={kabyleSeriesForm.episodes.length <= 1}
+                      className="self-end sm:self-auto p-2 text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-lg transition disabled:opacity-30"
+                      title="Supprimer l'épisode"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-2 flex justify-end gap-3 mt-1">
+              {editingKabyleSeriesId && (
+                <button
+                  type="button"
+                  onClick={resetKabyleSeriesForm}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-sm font-semibold hover:bg-surface-primary transition"
+                >
+                  <X className="w-4 h-4" /> Annuler
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={savingKabyleSeries}
+                className="inline-flex items-center gap-2 bg-gradient-accent text-accent-foreground font-semibold px-6 py-2.5 rounded-lg shadow-accent hover:scale-[1.02] transition disabled:opacity-50"
+              >
+                {editingKabyleSeriesId ? <Pencil className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {editingKabyleSeriesId ? "Modifier la série" : "Ajouter la série"}
+              </button>
+            </div>
+          </form>
+
+          {/* Liste des séries */}
+          {kabyleSeriesLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Chargement...</div>
+          ) : kabyleSeries.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground bg-surface-primary/50 rounded-lg">
+              Aucune série kabyle pour le moment.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {kabyleSeries.map((serie) => (
+                <div
+                  key={serie.id}
+                  className="flex items-center gap-4 p-3 rounded-lg bg-surface-primary border border-border"
+                >
+                  <div className="w-12 h-16 rounded-md overflow-hidden bg-surface-card shrink-0">
+                    {serie.thumbnail ? (
+                      <img src={serie.thumbnail} alt={serie.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Film className="w-5 h-5 text-muted-foreground" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold truncate flex items-center gap-2">
+                      {serie.title}
+                      {serie.isDubbed && (
+                        <span className="text-[10px] uppercase px-2 py-0.5 bg-accent/20 text-accent rounded-full shrink-0">
+                          Doublé
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1 flex items-center flex-wrap gap-x-3 gap-y-1">
+                      <span>{serie.episodes.length} épisodes</span>
+                      {serie.category && <span>{serie.category}</span>}
+                      {serie.year && <span>{serie.year}</span>}
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="w-3 h-3 text-accent" /> {serie.rating}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => editKabyleSeries(serie)}
+                      className="p-2 text-accent hover:bg-accent/10 rounded-lg transition"
+                      title="Modifier"
+                    >
+                      <Pencil className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteKabyleSeries(serie.id)}
+                      className="p-2 text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-lg transition"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
