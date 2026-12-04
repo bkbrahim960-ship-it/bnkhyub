@@ -5,7 +5,7 @@ import { IMG, getMovieDetails, getSeriesDetails, getSeasonDetails, TMDBMovie, TM
 import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, ShieldCheck } from "lucide-react";
 import { SOURCE_LABELS } from "@/services/player";
 import { ensureKabyleFilms, ensureKabyleSeries, getKabyleEntry } from "@/services/customContent";
 import { useAuth } from "@/context/AuthContext";
@@ -182,7 +182,7 @@ export default function Player() {
             <span className="text-sm font-bold text-white truncate">{meta.title}</span>
           )}
           {!isMovie && season !== undefined && episode !== undefined && (
-            <div className="flex items-center gap-2 ms-auto">
+            <div className="flex items-center gap-2">
               <button
                 onClick={goBack}
                 disabled={!hasPrev}
@@ -201,6 +201,17 @@ export default function Player() {
             </div>
           )}
           <img src="/logo.png" alt="BNKhub" className="h-5 sm:h-7 w-auto opacity-25 ms-2" />
+          <a
+            href="https://adguard.com/en/download.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="تنزيل AdGuard من الموقع الرسمي؛ التثبيت يتطلب تأكيدك"
+            aria-label="فتح صفحة تنزيل AdGuard الرسمية"
+            className="ms-auto inline-flex h-9 items-center gap-2 rounded-full bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            <span className="hidden sm:inline">AdGuard</span>
+          </a>
         </div>
 
         <div className="flex-1 relative overflow-hidden">
