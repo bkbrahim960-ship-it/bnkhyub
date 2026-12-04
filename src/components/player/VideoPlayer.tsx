@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
-import { Play, Loader2, Download, Monitor, X, RotateCw } from "lucide-react";
+import { Play, Loader2, Download, Monitor, X } from "lucide-react";
 
 import { ResumeModal } from "./ResumeModal";
 import { useAuth } from "@/context/AuthContext";
@@ -43,7 +43,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
   onSourceChange, onPlayStart, customUrl, onProgress, onCompleted, onExit, autoStart = false, fullscreen = false,
 }, ref) => {
   const [sourceIndex, setSourceIndex] = useState(initialSourceIndex);
-  const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [playerActive, setPlayerActive] = useState(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
@@ -151,16 +150,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     if (idx === sourceIndex) return;
     setSourceIndex(idx);
     setLoading(true);
-    setReloadKey((k) => k + 1);
     if (onSourceChange) onSourceChange(idx, `S${idx + 1}`);
   };
 
-  const reloadSource = () => {
-    setLoading(true);
-    setReloadKey((k) => k + 1);
-  };
-
-  const outerClass = fullscreen ? "w-full h-full relative" : "w-full max-w-5xl mx-auto relative";
+  const outerClass = fullscreen ? "w-full h-full relative" : "w-full max-w-5xl mx-auto";
   const inactivePlayerClass = fullscreen
     ? "absolute inset-0 bg-black flex items-center justify-center bg-gradient-to-b from-black/30 via-black/60 to-black"
     : "relative w-full aspect-video bg-black overflow-hidden flex items-center justify-center bg-gradient-to-b from-black/30 via-black/60 to-black";
@@ -191,7 +184,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
       {playerActive && (
         <div className={activePlayerClass}>
           <iframe
-            key={`${sourceIndex}-${reloadKey}-${sources[sourceIndex]}`}
+            key={`${sourceIndex}-${sources[sourceIndex]}`}
             ref={iframeRef}
             src={sources[sourceIndex]}
             title="BNKHUB"
@@ -205,34 +198,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
           {loading && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-30 pointer-events-none">
               <Loader2 className="w-10 h-10 text-accent animate-spin" />
-            </div>
-          )}
-
-          {!customUrl && sources.length > 1 && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 px-2 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/10 shadow-lg">
-              {sources.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => switchSource(idx)}
-                  title={`تشغيل السيرفر ${idx + 1}`}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all ${
-                    idx === sourceIndex
-                      ? "bg-accent text-white shadow-[0_0_16px_hsl(var(--accent)/0.6)]"
-                      : "text-white/70 hover:text-white hover:bg-white/10"
-                  }`}
-                >
-                  {`S${idx + 1}`}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={reloadSource}
-                title="إعادة تحميل"
-                className="ms-0.5 w-7 h-7 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-              </button>
             </div>
           )}
         </div>
