@@ -1,7 +1,7 @@
 -- ============================================
 -- PROFILES
 -- ============================================
-CREATE TABLE public.profiles (
+CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   username TEXT,
@@ -14,16 +14,19 @@ CREATE TABLE public.profiles (
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Profiles are viewable by authenticated users" ON public.profiles;
 CREATE POLICY "Profiles are viewable by authenticated users"
   ON public.profiles FOR SELECT
   TO authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
   ON public.profiles FOR INSERT
   TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
   ON public.profiles FOR UPDATE
   TO authenticated
@@ -32,7 +35,7 @@ CREATE POLICY "Users can update their own profile"
 -- ============================================
 -- WATCH HISTORY
 -- ============================================
-CREATE TABLE public.watch_history (
+CREATE TABLE IF NOT EXISTS public.watch_history (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   tmdb_id INTEGER NOT NULL,
@@ -53,32 +56,36 @@ CREATE TABLE public.watch_history (
 
 ALTER TABLE public.watch_history ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own watch history" ON public.watch_history;
 CREATE POLICY "Users can view their own watch history"
   ON public.watch_history FOR SELECT
   TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own watch history" ON public.watch_history;
 CREATE POLICY "Users can insert their own watch history"
   ON public.watch_history FOR INSERT
   TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own watch history" ON public.watch_history;
 CREATE POLICY "Users can update their own watch history"
   ON public.watch_history FOR UPDATE
   TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete their own watch history" ON public.watch_history;
 CREATE POLICY "Users can delete their own watch history"
   ON public.watch_history FOR DELETE
   TO authenticated
   USING (auth.uid() = user_id);
 
-CREATE INDEX idx_watch_history_user_watched ON public.watch_history(user_id, watched_at DESC);
+CREATE INDEX IF NOT EXISTS idx_watch_history_user_watched ON public.watch_history(user_id, watched_at DESC);
 
 -- ============================================
 -- FAVORITES
 -- ============================================
-CREATE TABLE public.favorites (
+CREATE TABLE IF NOT EXISTS public.favorites (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   tmdb_id INTEGER NOT NULL,
@@ -91,16 +98,19 @@ CREATE TABLE public.favorites (
 
 ALTER TABLE public.favorites ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own favorites" ON public.favorites;
 CREATE POLICY "Users can view their own favorites"
   ON public.favorites FOR SELECT
   TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own favorites" ON public.favorites;
 CREATE POLICY "Users can insert their own favorites"
   ON public.favorites FOR INSERT
   TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete their own favorites" ON public.favorites;
 CREATE POLICY "Users can delete their own favorites"
   ON public.favorites FOR DELETE
   TO authenticated
@@ -121,10 +131,12 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS update_profiles_updated_at ON public.profiles;
 CREATE TRIGGER update_profiles_updated_at
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_watch_history_updated_at ON public.watch_history;
 CREATE TRIGGER update_watch_history_updated_at
   BEFORE UPDATE ON public.watch_history
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
@@ -149,6 +161,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
