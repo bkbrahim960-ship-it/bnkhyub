@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, Play, RefreshCw, X, Star, Film, Tv, Loader2, Flame, Users } from "lucide-react";
+import { Dices, Sparkles, Play, RefreshCw, X, Star, Film, Tv, Loader2, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -89,57 +89,27 @@ export const SmartPickButton = () => {
 
   return (
     <>
-      {/* Sleek Glassmorphic Smart Picker Trigger */}
-      <div className="w-full px-3 sm:px-4 md:px-5 lg:px-4 xl:px-5 mb-3">
+      {/* Small Dice Trigger */}
+      <div className="w-full px-3 sm:px-4 md:px-5 lg:px-4 xl:px-5 mb-3 flex justify-end">
         <button
           type="button"
           onClick={() => handlePick()}
           disabled={loading}
-          className="group relative w-full overflow-hidden rounded-2xl border border-white/10 hover:border-accent/50 bg-gradient-to-r from-[#110c19]/95 via-[#1b1228]/90 to-[#0e0b14]/95 backdrop-blur-xl px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 sm:gap-5 transition-all duration-300 shadow-[0_10px_35px_-15px_hsl(var(--accent)/0.35)] hover:shadow-[0_14px_45px_-10px_hsl(var(--accent)/0.5)] active:scale-[0.99] disabled:opacity-75"
+          aria-label={lang === "ar" ? "اقتراح عشوائي حسب ذوقي" : "Suggestion aléatoire selon mes goûts"}
+          title={
+            lang === "ar"
+              ? "جرّب حظك — اقتراح مدروس حسب ما تشاهده"
+              : lang === "fr"
+              ? "Tente ta chance — suggestion selon ce que vous regardez"
+              : "Roll the dice — picked from what you watch"
+          }
+          className="group relative w-11 h-11 rounded-xl border border-accent/40 bg-gradient-to-br from-accent/25 to-accent/5 text-accent flex items-center justify-center shadow-[0_10px_30px_-12px_hsl(var(--accent)/0.6)] hover:border-accent/70 hover:shadow-[0_14px_40px_-10px_hsl(var(--accent)/0.75)] active:scale-95 transition-all duration-300 disabled:opacity-70"
         >
-          {/* Subtle top accent shimmer line */}
-          <span
-            aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-accent/60 to-transparent"
-          />
-
-          <div className="flex items-center gap-3.5 min-w-0 text-start">
-            <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-accent/25 to-accent/5 border border-accent/35 flex items-center justify-center text-accent shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Sparkles className="w-5 h-5" />
-              )}
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="font-display font-bold text-sm sm:text-base md:text-lg text-white truncate">
-                  {loading
-                    ? lang === "ar"
-                      ? "جاري تحليل ذوقك بدقة..."
-                      : "Analyse de vos goûts..."
-                    : lang === "ar"
-                    ? "اختر لي فيلماً أو مسلسلاً يناسب ذوقي"
-                    : lang === "fr"
-                    ? "Trouve-moi un film ou une série sur mesure"
-                    : "Pick a Movie or Series for Me"}
-                </p>
-              </div>
-              <p className="text-[11px] sm:text-xs text-white/60 truncate mt-0.5">
-                {lang === "ar"
-                  ? "نتائج دقيقة حسب تصنيفاتك المفضلة • تقييم عالٍ وشعبية جماهيرية"
-                  : lang === "fr"
-                  ? "Sélection précise selon vos genres · Notes élevées & très populaires"
-                  : "Matched to your favorite genres · High rating & big fanbase"}
-              </p>
-            </div>
-          </div>
-
-          <span className="shrink-0 inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-accent to-accent-light text-accent-foreground font-bold text-xs sm:text-sm shadow-glow group-hover:brightness-110 transition-all">
-            <Flame className="w-3.5 h-3.5" />
-            <span>{lang === "ar" ? "اقترح الآن" : lang === "fr" ? "Découvrir" : "Pick"}</span>
-          </span>
+          {loading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <Dices className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
+          )}
         </button>
       </div>
 

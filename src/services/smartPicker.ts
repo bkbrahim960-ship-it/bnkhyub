@@ -71,7 +71,7 @@ export const pickSmartRecommendation = async (
   mediaFilter: SmartMediaFilter = "all"
 ): Promise<SmartPickResult | null> => {
   const [history, favorites, reviewsRes] = await Promise.all([
-    getRecentHistory(userId, 20).catch(() => []),
+    getRecentHistory(userId, 40).catch(() => []),
     getUserFavorites(userId, 25).catch(() => []),
     userId !== "guest"
       ? (supabase as any)
@@ -196,7 +196,7 @@ export const pickSmartRecommendation = async (
 
   const seeds = Array.from(seedMap.values())
     .sort((a, b) => b.weight - a.weight)
-    .slice(0, 6);
+    .slice(0, 8);
 
   // 2. Profile dominant genres + learned taste boosts
   const likedBoosts = getLikedGenreBoosts();
@@ -228,18 +228,18 @@ export const pickSmartRecommendation = async (
       genres.forEach((g) => {
         const boost = likedBoosts[g.id] || 0;
         const cur = genreScoreMap.get(g.id);
-        if (cur) {
-          cur.score += entry.seed.weight;
-        } else {
-          genreScoreMap.set(g.id, { id: g.id, name: g.name, score: entry.seed.weight + boost * 0.5 });
-        }
+        genreScoreMap.set(g.id, {
+          id: g.id,
+          name: g.name,
+          score: (cur?.score || 0) + entry.seed.weight + boost * 0.5,
+        });
       });
     }
   }
 
   const topGenres = Array.from(genreScoreMap.values())
     .sort((a, b) => b.score - a.score)
-    .slice(0, 2);
+    .slice(0, 3);
   const topGenreIds = new Set(topGenres.map((g) => g.id));
   const primaryGenre = topGenres[0];
 
@@ -303,11 +303,11 @@ export const pickSmartRecommendation = async (
 
   if (seeds.length > 0) {
     const genreParam = topGenres.map((g) => g.id).join(",");
-    const randomPage = String(Math.floor(Math.random() * 2) + 1);
+    const randomPage = String(Math.floor(Math.random() * 3) + 1);
 
     const [recResponses, discMovies, discSeries] = await Promise.all([
       Promise.all(
-        seeds.slice(0, 4).map((seed) =>
+        seeds.slice(0, 6).map((seed) =>
           (seed.type === "tv"
             ? getSeriesRecommendations(seed.id, tmdbLocale)
             : getMovieRecommendations(seed.id, tmdbLocale)
@@ -351,7 +351,16 @@ export const pickSmartRecommendation = async (
   let isColdStart = false;
 
   if (candidateMap.size > 0) {
-    const sorted = Array.from(candidateMap.values()).sort((a, b) => b.score - a.score);
+    let pool = Array.from(candidateMap.values());
+    // Validation : ne garder que les titres partageant un genre avec le profil
+    // du spectateur (uniquement si assez de correspondances pour garder du choix).
+    if (topGenreIds.size > 0) {
+      const matched = pool.filter((c) =>
+        (c.item.genre_ids || []).some((gid: number) => topGenreIds.has(gid))
+      );
+      if (matched.length >= 3) pool = matched;
+    }
+    const sorted = pool.sort((a, b) => b.score - a.score);
     const topSlice = sorted.slice(0, Math.min(6, sorted.length));
     picked = topSlice[Math.floor(Math.random() * topSlice.length)];
   } else {
