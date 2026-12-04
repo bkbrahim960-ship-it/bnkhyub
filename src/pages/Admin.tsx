@@ -8,6 +8,9 @@ import {
   Trash2,
   Plus,
   Server,
+  ArrowUp,
+  ArrowDown,
+  Save,
   AlertTriangle,
   BarChart,
   Users,
@@ -40,14 +43,18 @@ import {
 } from "recharts";
 import { AdminAIAssistant } from "@/components/admin/AdminAIAssistant";
 import { KABYLE_STATIC, invalidateKabyleFilms, type KabyleFilm, KABYLE_SERIES_STATIC, invalidateKabyleSeries, type KabyleSeries } from "@/services/customContent";
+import {
+  DEFAULT_PLAYER_SERVERS,
+  deletePlayerServer,
+  isValidPlayerServerTemplate,
+  normalizePlayerServer,
+  savePlayerServer,
+  savePlayerServers,
+  type PlayerMediaType,
+  type PlayerServer,
+} from "@/services/playerServers";
 
-interface CustomServer {
-  id: string;
-  name: string;
-  url_pattern: string;
-  type: "movie" | "tv" | "both";
-  created_at: string;
-}
+type CustomServer = PlayerServer;
 
 interface DailyPoint {
   date: string;
@@ -101,8 +108,10 @@ const Admin = () => {
   const [recentReviews, setRecentReviews] = useState<RecentReview[]>([]);
 
   const [newName, setNewName] = useState("");
-  const [newUrlPattern, setNewUrlPattern] = useState("");
-  const [newType, setNewType] = useState<"movie" | "tv" | "both">("both");
+  const [newMovieUrl, setNewMovieUrl] = useState("");
+  const [newTvUrl, setNewTvUrl] = useState("");
+  const [newType, setNewType] = useState<PlayerMediaType>("both");
+  const [savingServers, setSavingServers] = useState(false);
 
   const [pushTitle, setPushTitle] = useState("");
   const [pushBody, setPushBody] = useState("");
@@ -155,18 +164,25 @@ const Admin = () => {
   const fetchServers = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("custom_servers")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("priority", { ascending: true });
       if (error) {
-        if (error.code === "42P01") {
+        if (error.code === "42P01" || error.code === "42703" || error.code === "PGRST204") {
           setShowSql(true);
+          setServers(DEFAULT_PLAYER_SERVERS);
         } else {
           throw error;
         }
       } else {
-        setServers((data as CustomServer[]) || []);
+        const rows = (data || []).map(normalizePlayerServer) as CustomServer[];
+        const serverMap = new Map(rows.map((server) => [server.server_key, server]));
+        DEFAULT_PLAYER_SERVERS.forEach((server) => {
+          if (!serverMap.has(server.server_key)) serverMap.set(server.server_key, server);
+        });
+        setServers([...serverMap.values()].sort((a, b) => a.priority - b.priority));
+        setShowSql(false);
       }
     } catch (err: any) {
       console.error(err);
@@ -470,33 +486,101 @@ const Admin = () => {
 
   const addServer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName || !newUrlPattern) return;
+    const movieUrl = newMovieUrl.trim();
+    const tvUrl = newTvUrl.trim();
+    if (!newName.trim() || !movieUrl || !tvUrl) return;
+    if (![movieUrl, tvUrl].every(isValidPlayerServerTemplate)) {
+      toast.error("تحقق من أن الرابطين HTTPS وأن المتغيرات مكتوبة من القائمة المدعومة.");
+      return;
+    }
 
+    const server: PlayerServer = {
+      id: "",
+      server_key: `custom-${crypto.randomUUID()}`,
+      name: newName.trim(),
+      movie_url: movieUrl,
+      tv_url: tvUrl,
+      type: newType,
+      priority: Math.max(0, ...servers.map((item) => item.priority)) + 1,
+      is_active: true,
+    };
+
+    setSavingServers(true);
     try {
-      const { error } = await supabase
-        .from("custom_servers")
-        .insert([{ name: newName, url_pattern: newUrlPattern, type: newType }]);
-      if (error) throw error;
-
-      toast.success("Serveur ajouté avec succès !");
+      await savePlayerServer(server);
+      toast.success("تمت إضافة السيرفر");
       setNewName("");
-      setNewUrlPattern("");
-      fetchServers();
+      setNewMovieUrl("");
+      setNewTvUrl("");
+      await fetchServers();
       fetchStats();
     } catch (err: any) {
-      toast.error("Erreur: " + err.message);
+      toast.error("تعذر إضافة السيرفر: " + err.message);
+    } finally {
+      setSavingServers(false);
     }
   };
 
-  const deleteServer = async (id: string) => {
+  const deleteServer = async (serverKey: string) => {
     try {
-      const { error } = await supabase.from("custom_servers").delete().eq("id", id);
-      if (error) throw error;
-      toast.success("Serveur supprimé");
-      fetchServers();
+      await deletePlayerServer(serverKey);
+      toast.success("تم حذف السيرفر");
+      await fetchServers();
       fetchStats();
     } catch (err: any) {
-      toast.error("Erreur: " + err.message);
+      toast.error("تعذر حذف السيرفر: " + err.message);
+    }
+  };
+
+  const updateServerDraft = (serverKey: string, patch: Partial<PlayerServer>) => {
+    setServers((current) =>
+      current.map((server) =>
+        server.server_key === serverKey ? { ...server, ...patch } : server
+      )
+    );
+  };
+
+  const saveServer = async (server: PlayerServer) => {
+    if (!server.name.trim() || !server.movie_url.trim() || !server.tv_url.trim()) {
+      toast.error("أكمل اسم السيرفر ورابط الفيلم ورابط المسلسل");
+      return;
+    }
+    if (![server.movie_url, server.tv_url].every(isValidPlayerServerTemplate)) {
+      toast.error("تحقق من أن الرابطين HTTPS وأن المتغيرات مكتوبة من القائمة المدعومة.");
+      return;
+    }
+
+    setSavingServers(true);
+    try {
+      await savePlayerServer(server);
+      toast.success(`تم حفظ ${server.name}`);
+      await fetchServers();
+    } catch (err: any) {
+      toast.error("تعذر حفظ السيرفر: " + err.message);
+    } finally {
+      setSavingServers(false);
+    }
+  };
+
+  const moveServer = async (serverKey: string, direction: -1 | 1) => {
+    const ordered = [...servers].sort((a, b) => a.priority - b.priority);
+    const currentIndex = ordered.findIndex((server) => server.server_key === serverKey);
+    const targetIndex = currentIndex + direction;
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= ordered.length) return;
+
+    [ordered[currentIndex], ordered[targetIndex]] = [ordered[targetIndex], ordered[currentIndex]];
+    const reordered = ordered.map((server, index) => ({ ...server, priority: index + 1 }));
+    setServers(reordered);
+    setSavingServers(true);
+    try {
+      await savePlayerServers(reordered);
+      toast.success("تم تحديث ترتيب السيرفرات");
+      await fetchServers();
+    } catch (err: any) {
+      toast.error("تعذر تحديث الترتيب: " + err.message);
+      await fetchServers();
+    } finally {
+      setSavingServers(false);
     }
   };
 
@@ -776,27 +860,74 @@ const Admin = () => {
   };
 
   const sqlCode = `
-CREATE TABLE custom_servers (
-  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS public.custom_servers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  server_key TEXT,
   name TEXT NOT NULL,
-  url_pattern TEXT NOT NULL,
-  type TEXT NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+  url_pattern TEXT,
+  movie_url TEXT,
+  tv_url TEXT,
+  type TEXT NOT NULL DEFAULT 'both',
+  priority INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- RLS (Row Level Security)
-ALTER TABLE custom_servers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.custom_servers
+  ADD COLUMN IF NOT EXISTS server_key TEXT,
+  ADD COLUMN IF NOT EXISTS movie_url TEXT,
+  ADD COLUMN IF NOT EXISTS tv_url TEXT,
+  ADD COLUMN IF NOT EXISTS priority INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
 
-CREATE POLICY "Tout le monde peut voir les serveurs" 
-ON custom_servers FOR SELECT USING (true);
+UPDATE public.custom_servers
+SET server_key = 'custom-' || id::TEXT
+WHERE server_key IS NULL OR BTRIM(server_key) = '';
 
-CREATE POLICY "Seul l'admin peut ajouter des serveurs" 
-ON custom_servers FOR INSERT 
-WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
+UPDATE public.custom_servers
+SET movie_url = COALESCE(movie_url, url_pattern),
+    tv_url = COALESCE(tv_url, url_pattern)
+WHERE movie_url IS NULL OR tv_url IS NULL;
 
-CREATE POLICY "Seul l'admin peut modifier/supprimer des serveurs" 
-ON custom_servers FOR ALL 
-USING (auth.email() = 'bkbrahim960@gmail.com');
+ALTER TABLE public.custom_servers
+  ALTER COLUMN server_key SET NOT NULL,
+  ALTER COLUMN movie_url SET NOT NULL,
+  ALTER COLUMN tv_url SET NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS custom_servers_server_key_uidx
+  ON public.custom_servers (server_key);
+ALTER TABLE public.custom_servers ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS player_servers_public_read ON public.custom_servers;
+CREATE POLICY player_servers_public_read ON public.custom_servers
+  FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS player_servers_admin_manage ON public.custom_servers;
+CREATE POLICY player_servers_admin_manage ON public.custom_servers
+  FOR ALL USING (auth.email() = 'bkbrahim960@gmail.com')
+  WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
+
+GRANT SELECT ON public.custom_servers TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.custom_servers TO authenticated;
+
+INSERT INTO public.custom_servers
+  (server_key, name, url_pattern, movie_url, tv_url, type, priority, is_active)
+VALUES
+  ('vidrift', 'VIDRIFT',
+   'https://embed.vidrift.net/embed/movie/{tmdb_id}?brand=BNKhub&brandColor={theme}&brandLogo={logo}&watermark=1&sub=ar&showTitle=1&download=1&exit=1&controlBg=gradient&uiScale=1.25&caps=0&title={title}&poster={poster}',
+   'https://embed.vidrift.net/embed/movie/{tmdb_id}?brand=BNKhub&brandColor={theme}&brandLogo={logo}&watermark=1&sub=ar&showTitle=1&download=1&exit=1&controlBg=gradient&uiScale=1.25&caps=0&title={title}&poster={poster}',
+   'https://embed.vidrift.net/embed/tv/{tmdb_id}/{season}/{episode}?brand=BNKhub&brandColor={theme}&brandLogo={logo}&watermark=1&sub=ar&showTitle=1&download=1&exit=1&controlBg=gradient&uiScale=1.25&caps=0&title={title}&poster={poster}',
+   'both', 1, TRUE),
+  ('cinemaos', 'CINEMAOS',
+   'https://cinemaos.tech/player/{tmdb_id}?language=ar&theme={theme}&subtitle=ar&sub=ar&noads=1',
+   'https://cinemaos.tech/player/{tmdb_id}?language=ar&theme={theme}&subtitle=ar&sub=ar&noads=1',
+   'https://cinemaos.tech/player/{tmdb_id}/{season}/{episode}?language=ar&theme={theme}&subtitle=ar&sub=ar&noads=1',
+   'both', 2, TRUE),
+  ('vidly', 'Vidly Pro',
+   'https://vidly.pro/movie/{tmdb_id}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar',
+   'https://vidly.pro/movie/{tmdb_id}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar',
+   'https://vidly.pro/tv/{tmdb_id}/{season}/{episode}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar&nextEpisode=1',
+   'both', 3, TRUE)
+ON CONFLICT (server_key) DO NOTHING;
 
 -- ═══════════════════════════════════════
 -- TABLE FAVORIS (Ma Liste)
@@ -990,11 +1121,10 @@ WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
         {showSql && (
           <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-6 mb-8 text-red-200">
             <h2 className="flex items-center gap-2 text-xl font-semibold mb-2 text-red-400">
-              <AlertTriangle className="w-6 h-6" /> Configuration Requise
+              <AlertTriangle className="w-6 h-6" /> يلزم تحديث جدول السيرفرات
             </h2>
             <p className="mb-4 text-sm text-red-200/80">
-              La table <code>custom_servers</code> n'existe pas dans votre base de données Supabase.
-              Pour pouvoir ajouter des serveurs, veuillez exécuter le code SQL suivant dans l'éditeur SQL de votre tableau de bord Supabase :
+              افتح محرر SQL في Supabase ونفّذ السكربت التالي لإنشاء جدول السيرفرات وتفعيل صلاحيات القراءة العامة وإدارة الأدمن.
             </p>
             <pre className="bg-black/50 p-4 rounded-lg overflow-x-auto text-xs text-white/90 border border-white/10 select-all">
               {sqlCode}
@@ -1245,101 +1375,207 @@ WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
           </form>
         </div>
 
-        {/* Add Custom Server */}
         <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe mb-8">
-          <h2 className="text-xl font-semibold mb-4">Ajouter un nouveau serveur de streaming</h2>
+          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2">
+            <Plus className="w-5 h-5 text-accent" /> إضافة سيرفر للمشغّل
+          </h2>
+          <p className="text-xs text-muted-foreground mb-5">
+            استخدم قوالب HTTPS منفصلة للفيلم والمسلسل. تُستبدل المتغيرات بين الأقواس تلقائيًا عند تشغيل المحتوى.
+          </p>
           <form onSubmit={addServer} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
-                Nom du Serveur
-              </label>
+              <label className="block text-xs text-muted-foreground mb-1.5">اسم السيرفر</label>
               <input
                 required
-                placeholder="Ex: Mon Serveur VIP"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
+                placeholder="مثال: سيرفر جديد"
                 className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
-                Type
-              </label>
+              <label className="block text-xs text-muted-foreground mb-1.5">نوع المحتوى</label>
               <select
                 value={newType}
-                onChange={(e) => setNewType(e.target.value as any)}
+                onChange={(e) => setNewType(e.target.value as PlayerMediaType)}
                 className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none"
               >
-                <option value="both">Films et Séries</option>
-                <option value="movie">Films Uniquement</option>
-                <option value="tv">Séries Uniquement</option>
+                <option value="both">أفلام ومسلسلات</option>
+                <option value="movie">أفلام فقط</option>
+                <option value="tv">مسلسلات فقط</option>
               </select>
             </div>
-            <div className="md:col-span-2">
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-1.5">
-                Format d'URL
-              </label>
-              <p className="text-xs text-muted-foreground mb-2">
-                Utilisez <code>{"{imdb}"}</code>, <code>{"{tmdb}"}</code>, <code>{"{s}"}</code> (saison) et{" "}
-                <code>{"{e}"}</code> (épisode). Exemple:{" "}
-                <code>https://serveur.com/embed/{"{imdb}"}</code>
-              </p>
+            <div>
+              <label className="block text-xs text-muted-foreground mb-1.5">رابط الفيلم</label>
               <input
                 required
-                placeholder="https://serveur.com/embed/{imdb}/{s}/{e}"
-                value={newUrlPattern}
-                onChange={(e) => setNewUrlPattern(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none font-mono text-sm"
+                value={newMovieUrl}
+                onChange={(e) => setNewMovieUrl(e.target.value)}
+                placeholder="https://provider.example/movie/{tmdb_id}"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none font-mono text-xs"
               />
             </div>
-            <div className="md:col-span-2 flex justify-end mt-2">
+            <div>
+              <label className="block text-xs text-muted-foreground mb-1.5">رابط المسلسل</label>
+              <input
+                required
+                value={newTvUrl}
+                onChange={(e) => setNewTvUrl(e.target.value)}
+                placeholder="https://provider.example/tv/{tmdb_id}/{season}/{episode}"
+                className="w-full px-3 py-2.5 rounded-lg bg-surface-primary border border-border focus:border-accent outline-none font-mono text-xs"
+              />
+            </div>
+            <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[11px] text-muted-foreground">
+                المتغيرات: <code>{"{tmdb_id}"}</code>، <code>{"{imdb_id}"}</code>، <code>{"{season}"}</code>، <code>{"{episode}"}</code>، <code>{"{title}"}</code>، <code>{"{poster}"}</code>، <code>{"{theme}"}</code>، <code>{"{logo}"}</code>
+              </p>
               <button
                 type="submit"
-                disabled={showSql}
-                className="inline-flex items-center gap-2 bg-gradient-accent text-accent-foreground font-semibold px-6 py-2.5 rounded-lg shadow-accent hover:scale-[1.02] transition disabled:opacity-50"
+                disabled={showSql || savingServers}
+                className="inline-flex items-center gap-2 bg-gradient-accent text-accent-foreground font-semibold px-5 py-2.5 rounded-lg shadow-accent transition disabled:opacity-50"
               >
-                <Plus className="w-5 h-5" /> Ajouter
+                <Plus className="w-4 h-4" /> {savingServers ? "جارٍ الحفظ..." : "إضافة"}
               </button>
             </div>
           </form>
         </div>
 
         <div className="bg-surface-card border border-border rounded-xl p-6 shadow-card-luxe">
-          <h2 className="text-xl font-semibold mb-4">Serveurs personnalisés ({servers.length})</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h2 className="text-xl font-semibold">ترتيب وإعدادات السيرفرات ({servers.length})</h2>
+            <button
+              type="button"
+              onClick={fetchServers}
+              disabled={loading || savingServers}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-primary border border-border text-xs hover:border-accent/50 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> تحديث
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground mb-5">
+            الترتيب الحالي يبدأ بـ VIDRIFT ثم CINEMAOS ثم Vidly. استخدم الأسهم لتغيير الأولوية؛ التغييرات المحفوظة تُطبّق على جميع المستخدمين.
+          </p>
 
           {loading ? (
-            <div className="text-center py-8 text-muted-foreground">Chargement...</div>
-          ) : servers.length === 0 && !showSql ? (
-            <div className="text-center py-8 text-muted-foreground bg-surface-primary/50 rounded-lg">
-              Aucun serveur ajouté pour le moment.
-            </div>
+            <div className="text-center py-8 text-muted-foreground">جارٍ تحميل السيرفرات...</div>
           ) : (
-            <div className="flex flex-col gap-3">
-              {servers.map((server) => (
-                <div
-                  key={server.id}
-                  className="flex items-center justify-between p-4 rounded-lg bg-surface-primary border border-border"
-                >
-                  <div>
-                    <div className="font-semibold">
-                      {server.name}{" "}
-                      <span className="text-xs uppercase px-2 py-0.5 ml-2 bg-accent/20 text-accent rounded-full">
-                        {server.type}
-                      </span>
-                    </div>
-                    <div className="text-sm font-mono text-muted-foreground mt-1">
-                      {server.url_pattern}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => deleteServer(server.id)}
-                    className="p-2 text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-lg transition"
-                    title="Supprimer"
+            <div className="flex flex-col gap-4">
+              {[...servers].sort((a, b) => a.priority - b.priority).map((server, index, orderedServers) => {
+                const isDefaultServer = DEFAULT_PLAYER_SERVERS.some(
+                  (defaultServer) => defaultServer.server_key === server.server_key
+                );
+                return (
+                  <article
+                    key={server.server_key}
+                    className={`p-4 rounded-xl border ${server.is_active ? "bg-surface-primary border-border" : "bg-black/20 border-white/5 opacity-70"}`}
                   >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              ))}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-accent/15 text-accent font-bold">
+                          {index + 1}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {isDefaultServer ? "سيرفر أساسي" : "سيرفر مضاف"}
+                        </span>
+                        <label className="inline-flex items-center gap-2 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={server.is_active}
+                            disabled={showSql || savingServers}
+                            onChange={(e) => updateServerDraft(server.server_key, { is_active: e.target.checked })}
+                            className="accent-[hsl(var(--accent))]"
+                          />
+                          {server.is_active ? "مفعّل" : "معطّل"}
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => moveServer(server.server_key, -1)}
+                          disabled={index === 0 || showSql || savingServers}
+                          aria-label={`رفع ${server.name} في الترتيب`}
+                          className="p-2 rounded-lg bg-surface-card border border-border hover:border-accent/50 disabled:opacity-30"
+                        >
+                          <ArrowUp className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveServer(server.server_key, 1)}
+                          disabled={index === orderedServers.length - 1 || showSql || savingServers}
+                          aria-label={`خفض ${server.name} في الترتيب`}
+                          className="p-2 rounded-lg bg-surface-card border border-border hover:border-accent/50 disabled:opacity-30"
+                        >
+                          <ArrowDown className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => saveServer(server)}
+                          disabled={showSql || savingServers}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-accent/15 border border-accent/30 text-accent text-xs font-bold disabled:opacity-50"
+                        >
+                          <Save className="w-3.5 h-3.5" /> حفظ
+                        </button>
+                        {!isDefaultServer && (
+                          <button
+                            type="button"
+                            onClick={() => deleteServer(server.server_key)}
+                            disabled={savingServers}
+                            aria-label={`حذف ${server.name}`}
+                            className="p-2 text-red-400 hover:bg-red-400/10 rounded-lg disabled:opacity-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] text-muted-foreground mb-1">اسم السيرفر</label>
+                        <input
+                          value={server.name}
+                          disabled={showSql || savingServers}
+                          onChange={(e) => updateServerDraft(server.server_key, { name: e.target.value })}
+                          className="w-full px-3 py-2 rounded-lg bg-surface-card border border-border focus:border-accent outline-none text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-muted-foreground mb-1">نوع المحتوى</label>
+                        <select
+                          value={server.type}
+                          disabled={showSql || savingServers}
+                          onChange={(e) => updateServerDraft(server.server_key, { type: e.target.value as PlayerMediaType })}
+                          className="w-full px-3 py-2 rounded-lg bg-surface-card border border-border focus:border-accent outline-none text-sm"
+                        >
+                          <option value="both">أفلام ومسلسلات</option>
+                          <option value="movie">أفلام فقط</option>
+                          <option value="tv">مسلسلات فقط</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-muted-foreground mb-1">قالب رابط الفيلم</label>
+                        <textarea
+                          rows={2}
+                          value={server.movie_url}
+                          disabled={showSql || savingServers}
+                          onChange={(e) => updateServerDraft(server.server_key, { movie_url: e.target.value })}
+                          className="w-full px-3 py-2 rounded-lg bg-surface-card border border-border focus:border-accent outline-none font-mono text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-muted-foreground mb-1">قالب رابط المسلسل</label>
+                        <textarea
+                          rows={2}
+                          value={server.tv_url}
+                          disabled={showSql || savingServers}
+                          onChange={(e) => updateServerDraft(server.server_key, { tv_url: e.target.value })}
+                          className="w-full px-3 py-2 rounded-lg bg-surface-card border border-border focus:border-accent outline-none font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>

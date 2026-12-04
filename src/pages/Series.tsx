@@ -20,24 +20,20 @@ import { useAuth } from "@/context/AuthContext";
 import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { getSeriesHistory, WatchHistoryEntry } from "@/services/watchHistory";
-import { SOURCE_LABELS } from "@/services/player";
 import { Play, Star, Calendar, ArrowLeft, Youtube, ChevronRight, Clock, Info, Check, Download, Monitor, X, Loader2, Tv } from "lucide-react";
 import { ServerSwitcher } from "@/components/movie/ServerSwitcher";
 import { useAmbient } from "@/context/AmbientContext";
 import { RemotePairingButton } from "@/components/movie/RemotePairingButton";
 import { MovieLogo } from "@/components/ui/MovieLogo";
 import { useIsDesktopOrTV } from "@/hooks/useIsDesktopOrTV";
-
-const sourceIdToIndex = (srcId?: string | null): number => {
-  if (!srcId) return 0;
-  const i = SOURCE_LABELS.findIndex((l) => l.startsWith(srcId));
-  return i >= 0 ? i : 0;
-};
+import { usePlayerServers } from "@/hooks/usePlayerServers";
+import { getPlayerSourceIndex } from "@/services/playerServers";
 
 const Series = () => {
   const { id } = useParams();
   const [params] = useSearchParams();
   const { lang, t } = useLanguage();
+  const { servers: playerServers } = usePlayerServers("tv");
   const { user } = useAuth();
   const { setAmbientColor, setAmbientImage } = useAmbient();
   const [series, setSeries] = useState<TMDBSeries | null>(null);
@@ -59,11 +55,17 @@ const Series = () => {
   const [downloadError, setDownloadError] = useState("");
   const navigate = useNavigate();
   const isDesktopOrTV = useIsDesktopOrTV();
-  const [sourceIndex, setSourceIndex] = useState(sourceIdToIndex(params.get("src")));
+  const [sourceIndex, setSourceIndex] = useState(0);
   const resumeRequested = params.get("resume") === "1";
   const playRequested = params.get("play") === "1";
   const resumeSeason = Number(params.get("s")) || null;
   const resumeEpisode = Number(params.get("e")) || null;
+
+  useEffect(() => {
+    if (params.has("server") || params.has("src")) {
+      setSourceIndex(getPlayerSourceIndex(playerServers, params));
+    }
+  }, [playerServers, params]);
 
   useEffect(() => {
     if (!id) return;
@@ -149,7 +151,8 @@ const Series = () => {
     const sp = new URLSearchParams(window.location.search);
     sp.set("s", String(season));
     sp.set("e", String(epNum));
-    sp.set("src", `S${sourceIndex + 1}`);
+    sp.set("server", playerServers[sourceIndex]?.server_key || "vidrift");
+    sp.delete("src");
     navigate(`/player/tv/${id}?${sp.toString()}`);
   };
 
@@ -363,7 +366,12 @@ const Series = () => {
           </div>
 
           {/* Compact Server Switcher */}
-          <ServerSwitcher sourceIndex={sourceIndex} onSelect={setSourceIndex} lang={lang} />
+          <ServerSwitcher
+            sourceIndex={sourceIndex}
+            onSelect={setSourceIndex}
+            lang={lang}
+            servers={playerServers}
+          />
         </div>
         </div>
       </section>

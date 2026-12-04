@@ -6,10 +6,11 @@ import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, ShieldCheck } from "lucide-react";
-import { SOURCE_LABELS } from "@/services/player";
 import { ensureKabyleFilms, ensureKabyleSeries, getKabyleEntry } from "@/services/customContent";
 import { useAuth } from "@/context/AuthContext";
 import { upsertWatchEntry } from "@/services/watchHistory";
+import { usePlayerServers } from "@/hooks/usePlayerServers";
+import { getPlayerSourceIndex } from "@/services/playerServers";
 
 export default function Player() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -17,6 +18,8 @@ export default function Player() {
   const { lang } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const isMovie = type === "movie";
+  const { servers: playerServers } = usePlayerServers(isMovie ? "movie" : "tv");
   const videoPlayerRef = useRef<VideoPlayerRef>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const [meta, setMeta] = useState<{ title: string; imdb_id: string; poster?: string; backdrop?: string } | null>(null);
@@ -25,7 +28,6 @@ export default function Player() {
   const [showControls, setShowControls] = useState(true);
   const [kabyleReady, setKabyleReady] = useState(false);
 
-  const isMovie = type === "movie";
   const season = params.get("s") ? Number(params.get("s")) : undefined;
   const episode = params.get("e") ? Number(params.get("e")) : undefined;
 
@@ -56,11 +58,8 @@ export default function Player() {
   }, [customEntry, isMovie, episode]);
   const initialSourceIndex = useMemo(() => {
     if (customUrl) return 0;
-    const src = params.get("src");
-    if (!src) return 0;
-    const i = SOURCE_LABELS.findIndex((l) => l.startsWith(src));
-    return i >= 0 ? i : 0;
-  }, [params, customUrl]);
+    return getPlayerSourceIndex(playerServers, params);
+  }, [params, customUrl, playerServers]);
 
   useEffect(() => {
     if (!id) return;
@@ -122,7 +121,8 @@ export default function Player() {
   }, []);
 
   const goToEpisode_ = (s: number, e: number) => {
-    navigate(`/player/tv/${id}?s=${s}&e=${e}&src=S${initialSourceIndex + 1}`);
+    const serverKey = playerServers[initialSourceIndex]?.server_key || "vidrift";
+    navigate(`/player/tv/${id}?s=${s}&e=${e}&server=${encodeURIComponent(serverKey)}`);
   };
 
   const totalEps = seasonData?.episodes?.length || 0;
@@ -232,7 +232,8 @@ export default function Player() {
             onPlayStart={(_i, label) => saveHistory(label)}
             onSourceChange={(_i, label) => saveHistory(label)}
             onProgress={(seconds, duration) => {
-              const label = SOURCE_LABELS[initialSourceIndex] || "S1";
+              const server = playerServers[initialSourceIndex];
+              const label = server ? `S${initialSourceIndex + 1} · ${server.name}` : "S1";
               saveHistory(label, seconds, duration);
             }}
           />

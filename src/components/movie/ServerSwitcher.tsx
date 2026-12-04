@@ -1,22 +1,14 @@
 import { CheckCircle2, Server } from "lucide-react";
+import type { PlayerServer } from "@/services/playerServers";
 
 interface ServerSwitcherProps {
   sourceIndex: number;
   onSelect: (index: number) => void;
   lang: string;
+  servers: PlayerServer[];
 }
 
-/**
- * Compact single-row server switcher — always fits in one line.
- * Order: S1 CinemaOS (default), S2 VidRift, S3 Vidly Pro.
- */
-export const ServerSwitcher = ({ sourceIndex, onSelect, lang }: ServerSwitcherProps) => {
-  const servers = [
-    { id: "S1", name: "CinemaOS" },
-    { id: "S2", name: "VidRift" },
-    { id: "S3", name: "Vidly" },
-  ];
-
+export const ServerSwitcher = ({ sourceIndex, onSelect, lang, servers }: ServerSwitcherProps) => {
   return (
     <div className="flex items-center gap-2 flex-wrap">
       {/* BNKhub label */}
@@ -33,7 +25,7 @@ export const ServerSwitcher = ({ sourceIndex, onSelect, lang }: ServerSwitcherPr
           const active = sourceIndex === i;
           return (
             <button
-              key={srv.id}
+              key={srv.server_key}
               type="button"
               onClick={() => onSelect(i)}
               className={`group inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[11px] sm:text-xs font-bold transition-all duration-200 whitespace-nowrap ${

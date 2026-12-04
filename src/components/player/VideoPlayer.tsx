@@ -4,7 +4,8 @@ import { Play, Loader2, Download, Monitor, X } from "lucide-react";
 import { ResumeModal } from "./ResumeModal";
 import { useAuth } from "@/context/AuthContext";
 import { getRecentHistory } from "@/services/watchHistory";
-import { getPlayerTheme, getVidRiftEmbedUrl, getVidlyEmbedUrl } from "@/services/player";
+import { usePlayerServers } from "@/hooks/usePlayerServers";
+import { buildPlayerServerUrl } from "@/services/playerServers";
 
 interface DownloadLink {
   url: string;
@@ -55,15 +56,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
   const startedRef = useRef(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { user } = useAuth();
-
-  const themeHex = getPlayerTheme().primary.replace("#", "").toLowerCase();
-
-  const cinemaOsUrl = type === "movie"
-    ? `https://cinemaos.tech/player/${tmdb_id}?language=ar&theme=${themeHex}&subtitle=ar&sub=ar&noads=1`
-    : `https://cinemaos.tech/player/${tmdb_id}/${season}/${episode}?language=ar&theme=${themeHex}&subtitle=ar&sub=ar&noads=1`;
-
-  const vidRiftUrl = getVidRiftEmbedUrl(type, tmdb_id, season, episode, { title, poster });
-  const vidlyUrl = getVidlyEmbedUrl(type, tmdb_id, season, episode);
+  const { servers: playerServers } = usePlayerServers(type);
 
   const downloadUrl = type === "movie"
     ? `https://missourimonster-vyla.hf.space/api/downloads/movie/${tmdb_id}`
@@ -75,7 +68,15 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     return url;
   };
   const effectiveCustomUrl = customUrl ? normalizeUrl(customUrl) : undefined;
-  const sources = effectiveCustomUrl ? [effectiveCustomUrl] : [cinemaOsUrl, vidRiftUrl, vidlyUrl];
+  const sources = effectiveCustomUrl
+    ? [effectiveCustomUrl]
+    : playerServers.map((server) =>
+        buildPlayerServerUrl(server, type, { tmdbId: tmdb_id, imdbId: imdb_id, season, episode, title, poster })
+      );
+
+  useEffect(() => {
+    setSourceIndex(Math.min(initialSourceIndex, Math.max(sources.length - 1, 0)));
+  }, [initialSourceIndex, sources.length]);
 
   useImperativeHandle(ref, () => ({
     setSubtitle: () => {},
@@ -89,10 +90,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
   useEffect(() => {
     if (!playerActive) return;
     if (onPlayStart && !startedRef.current) {
-      onPlayStart(sourceIndex, `S${sourceIndex + 1}`);
+      const sourceName = playerServers[sourceIndex]?.name || `S${sourceIndex + 1}`;
+      onPlayStart(sourceIndex, `S${sourceIndex + 1} · ${sourceName}`);
       startedRef.current = true;
     }
-  }, [playerActive, sourceIndex, onPlayStart]);
+  }, [playerActive, sourceIndex, onPlayStart, playerServers]);
 
   useEffect(() => {
     if (hasResumed) return;
@@ -150,7 +152,9 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     if (idx === sourceIndex) return;
     setSourceIndex(idx);
     setLoading(true);
-    if (onSourceChange) onSourceChange(idx, `S${idx + 1}`);
+    if (onSourceChange) {
+      onSourceChange(idx, `S${idx + 1} · ${playerServers[idx]?.name || "Server"}`);
+    }
   };
 
   const outerClass = fullscreen ? "w-full h-full relative" : "w-full max-w-5xl mx-auto";

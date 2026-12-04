@@ -18,23 +18,20 @@ import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
 import { SEO } from "@/components/SEO";
 import { ensureKabyleFilms, ensureKabyleSeries, getKabyleEntry } from "@/services/customContent";
-import { SOURCE_LABELS } from "@/services/player";
 import { Play, Star, Clock, Calendar, Globe2, ArrowLeft, Youtube, Info, Download, Monitor, X, Loader2, Sparkles } from "lucide-react";
 import { ServerSwitcher } from "@/components/movie/ServerSwitcher";
 import { useAmbient } from "@/context/AmbientContext";
 import { RemotePairingButton } from "@/components/movie/RemotePairingButton";
 import { MovieLogo } from "@/components/ui/MovieLogo";
 import { useAuthPath } from "@/hooks/useAuthPath";
-const sourceIdToIndex = (srcId?: string | null): number => {
-  if (!srcId) return 0;
-  const i = SOURCE_LABELS.findIndex((l) => l.startsWith(srcId));
-  return i >= 0 ? i : 0;
-};
+import { usePlayerServers } from "@/hooks/usePlayerServers";
+import { getPlayerSourceIndex } from "@/services/playerServers";
 
 const Movie = () => {
   const { id } = useParams();
   const [params] = useSearchParams();
   const { lang, t } = useLanguage();
+  const { servers: playerServers } = usePlayerServers("movie");
   const { setAmbientColor, setAmbientImage } = useAmbient();
   const [movie, setMovie] = useState<TMDBMovie | null>(null);
   const [omdbData, setOmdbData] = useState<OMDbResult | null>(null);
@@ -42,7 +39,7 @@ const Movie = () => {
   const [recommendations, setRecommendations] = useState<TMDBMovie[]>([]);
   const [showTrailer, setShowTrailer] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
-  const [sourceIndex, setSourceIndex] = useState(sourceIdToIndex(params.get("src")));
+  const [sourceIndex, setSourceIndex] = useState(0);
   const [downloadModal, setDownloadModal] = useState(false);
   const [downloads, setDownloads] = useState<any[]>([]);
   const [downloading, setDownloading] = useState(false);
@@ -52,6 +49,12 @@ const Movie = () => {
   const authPath = useAuthPath();
   const resumeRequested = params.get("resume") === "1";
   const playRequested = params.get("play") === "1";
+
+  useEffect(() => {
+    if (params.has("server") || params.has("src")) {
+      setSourceIndex(getPlayerSourceIndex(playerServers, params));
+    }
+  }, [playerServers, params]);
 
   const fetchDownloads = async () => {
     if (!movie) return;
@@ -182,11 +185,13 @@ const Movie = () => {
 
   const goToPlayer = () => {
     if (customEpisodes) {
-      navigate(`/player/tv/${id}?e=${selectedEpisode}`);
+      const serverKey = playerServers[sourceIndex]?.server_key || "vidrift";
+      navigate(`/player/tv/${id}?e=${selectedEpisode}&server=${encodeURIComponent(serverKey)}`);
       return;
     }
     const sp = new URLSearchParams(window.location.search);
-    sp.set("src", `S${sourceIndex + 1}`);
+    sp.set("server", playerServers[sourceIndex]?.server_key || "vidrift");
+    sp.delete("src");
     navigate(`/player/movie/${id}?${sp.toString()}`);
   };
 
@@ -376,7 +381,12 @@ const Movie = () => {
           </div>
 
           {/* Compact Server Switcher */}
-          <ServerSwitcher sourceIndex={sourceIndex} onSelect={setSourceIndex} lang={lang} />
+          <ServerSwitcher
+            sourceIndex={sourceIndex}
+            onSelect={setSourceIndex}
+            lang={lang}
+            servers={playerServers}
+          />
         </div>
         </div>
       </section>
