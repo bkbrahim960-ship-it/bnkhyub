@@ -14,6 +14,14 @@ interface DownloadLink {
   active: boolean;
 }
 
+/**
+ * قيود sandbox المفروضة على مشغّل CinemaOS فقط.
+ * تُبقي التشغيل والترجمة والحفظ تعمل، وتمنع النوافذ المنبثقة وتوجيه الصفحة.
+ * (مفروضة مع حجب popups → لا allow-popups، ومع حجب التنقل الأعلى → لا allow-top-navigation)
+ */
+const CINEMAOS_SANDBOX =
+  "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-pointer-lock allow-downloads";
+
 interface Props {
   imdb_id: string;
   tmdb_id: number | string;
@@ -190,6 +198,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
             title="BNKHUB"
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
+            sandbox={sourceIndex === 0 && !effectiveCustomUrl ? CINEMAOS_SANDBOX : undefined}
             frameBorder="0"
             scrolling="no"
             onLoad={() => setLoading(false)}
