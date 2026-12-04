@@ -1,10 +1,12 @@
 /**
  * BNKhub — Carte d'installation PWA.
  * Apparaît à l'entrée du site : un bouton « Télécharger » installe l'app
- * directement (desktop / Android via beforeinstallprompt, iOS via instructions).
+ * directement (desktop / Android via beforeinstallprompt).
+ * Sur iOS, Apple interdit l'installation automatique : un guide compact
+ * s'affiche donc directement, avec une flèche vers le bouton Partager.
  */
 import { useEffect, useState } from "react";
-import { Share, Plus, Download, X } from "lucide-react";
+import { Share, Plus, Download, X, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useInstallPWA } from "@/hooks/useInstallPWA";
 
@@ -14,7 +16,9 @@ export const InstallCard = () => {
   const { t } = useLanguage();
   const { platform, installed, canInstallNative, triggerInstall } = useInstallPWA();
   const [open, setOpen] = useState(false);
-  const [showSteps, setShowSteps] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  const isIOS = platform === "ios";
 
   useEffect(() => {
     if (installed || sessionStorage.getItem(SESSION_KEY)) return;
@@ -42,14 +46,11 @@ export const InstallCard = () => {
       if (accepted) dismiss();
       return;
     }
-    // Pas de prompt natif → afficher les instructions adaptées à la plateforme.
-    setShowSteps(true);
+    // Pas de prompt natif → afficher le repli (menu du navigateur).
+    setShowHint(true);
   };
 
   if (!open || installed) return null;
-
-  const isIOS = platform === "ios";
-  const buttonLabel = platform === "desktop" ? t("install_desktop") : t("install_android");
 
   return (
     <div className="fixed z-[95] inset-x-3 bottom-24 md:inset-x-auto md:end-6 md:bottom-6 md:w-[22rem] animate-fade-in">
@@ -76,37 +77,39 @@ export const InstallCard = () => {
           </div>
         </div>
 
-        <button
-          onClick={onDownload}
-          className="mt-3 w-full bg-gradient-accent text-accent-foreground font-semibold py-2.5 rounded-xl shadow-accent hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 ease-luxe"
-        >
-          {buttonLabel}
-        </button>
+        {isIOS ? (
+          <>
+            <div className="mt-3 rounded-xl bg-surface-card border border-border px-3 py-2.5 space-y-1.5">
+              <p className="flex items-center gap-2 text-[11px] text-foreground/90">
+                <Share className="w-3.5 h-3.5 text-accent shrink-0" />
+                {t("install_ios_step1")}
+              </p>
+              <p className="flex items-center gap-2 text-[11px] text-foreground/90">
+                <Plus className="w-3.5 h-3.5 text-accent shrink-0" />
+                {t("install_ios_step2")}
+              </p>
+            </div>
+            <div className="flex justify-center mt-1.5">
+              <ArrowDown className="w-5 h-5 text-accent animate-bounce" />
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={onDownload}
+              className="mt-3 w-full bg-gradient-accent text-accent-foreground font-semibold py-2.5 rounded-xl shadow-accent hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 ease-luxe"
+            >
+              {platform === "desktop" ? t("install_desktop") : t("install_android")}
+            </button>
 
-        {showSteps && (
-          isIOS ? (
-            <ol className="mt-3 space-y-2">
-              <Step num={1} icon={<Share className="w-4 h-4" />} text={t("install_ios_step1")} />
-              <Step num={2} icon={<Plus className="w-4 h-4" />} text={t("install_ios_step2")} />
-              <Step num={3} icon={<span className="text-accent">✓</span>} text={t("install_ios_step3")} />
-            </ol>
-          ) : (
-            <p className="mt-3 text-[11px] text-muted-foreground text-center leading-snug">
-              {t("install_manual")}
-            </p>
-          )
+            {showHint && !canInstallNative && (
+              <p className="mt-3 text-[11px] text-muted-foreground text-center leading-snug">
+                {t("install_manual")}
+              </p>
+            )}
+          </>
         )}
       </div>
     </div>
   );
 };
-
-const Step = ({ num, icon, text }: { num: number; icon: React.ReactNode; text: string }) => (
-  <li className="flex items-center gap-3 bg-surface-card rounded-xl px-3 py-2 border border-border">
-    <span className="w-6 h-6 rounded-full bg-gradient-accent text-accent-foreground font-display text-xs flex items-center justify-center shrink-0">
-      {num}
-    </span>
-    <span className="text-foreground/90 text-[11px] flex-1 leading-snug">{text}</span>
-    <span className="text-accent shrink-0">{icon}</span>
-  </li>
-);
