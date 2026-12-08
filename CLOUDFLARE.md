@@ -4,9 +4,6 @@ This config deploys the Vite/React frontend as a static Cloudflare Pages site.
 The Node.js services in `server/` and `backend/` are separate and are not
 deployed by Pages.
 
-Cloudflare installs dependencies with npm using `package-lock.json`. The stale
-Bun lockfile was removed so Pages does not select Bun's frozen install.
-
 ## Git integration
 
 1. Import the repository as a Cloudflare Pages project.
