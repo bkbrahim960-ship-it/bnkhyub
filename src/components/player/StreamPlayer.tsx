@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { MovieLogo } from "@/components/ui/MovieLogo";
+import { IMG } from "@/services/tmdb";
 import type { PlayerServer } from "@/services/playerServers";
 import {
   getPlayableStreamUrl,
@@ -47,6 +48,7 @@ import { fetchWyzieSubtitles, parseVtt, type VttCue } from "./subtitleUtils";
 export interface EpisodeSummary {
   episode_number: number;
   name?: string;
+  overview?: string;
   still_path?: string | null;
   runtime?: number;
 }
@@ -57,6 +59,7 @@ interface StreamPlayerProps {
   season?: number;
   episode?: number;
   title?: string;
+  poster?: string;
   customUrl?: string;
   fallbackServers?: PlayerServer[];
   episodes?: EpisodeSummary[];
@@ -229,6 +232,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
   season = 1,
   episode = 1,
   title = "",
+  poster,
   customUrl,
   fallbackServers = [],
   episodes = [],
@@ -348,6 +352,12 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       setActiveSubId(preferred.id);
     }
   }, [allSubtitles, activeSubId, lang]);
+
+  useEffect(() => {
+    setActiveSubId("off");
+    setSubCues([]);
+    setWyzieSubs([]);
+  }, [tmdbId, type, season, episode]);
 
   // Fetch Wyzie subtitles in background for numeric TMDB IDs
   useEffect(() => {
@@ -892,7 +902,11 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       {/* Start control for explicitly paused entry points */}
       {!started && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
+          {poster && (
+            <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/65" />
+          <div className="relative z-10 flex flex-col items-center gap-4">
             <button
               onClick={() => setStarted(true)}
               className="flex items-center justify-center p-4 text-white hover:text-accent active:scale-95 transition-all"
@@ -925,7 +939,15 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
 
         return (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-3 sm:p-8 overflow-hidden">
-            <div className="w-full max-w-2xl flex flex-col items-center text-center gap-4 sm:gap-7">
+            {poster && (
+              <img
+                src={poster}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover opacity-35"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/65" />
+            <div className="relative z-10 w-full max-w-2xl flex flex-col items-center text-center gap-4 sm:gap-7">
               {/* TMDB Movie / Series Logo */}
               <div className="w-full flex flex-col items-center gap-3">
                 {numericTmdbId > 0 ? (
@@ -1438,7 +1460,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       {/* Playback option panels */}
       {activePanel !== "none" && (
         <div
-          className={`absolute inset-y-0 ${isRtl ? "left-0" : "right-0"} z-50 w-full sm:w-96 flex flex-col animate-in fade-in duration-200 overflow-hidden`}
+          className={`absolute inset-y-0 ${isRtl ? "left-0" : "right-0"} z-50 w-full sm:w-96 flex flex-col bg-black/85 backdrop-blur-xl border border-white/15 sm:rounded-s-2xl shadow-xl animate-in fade-in duration-200 overflow-hidden`}
         >
           <div className="flex items-center justify-between p-3 sm:p-4">
             <h3 className="text-sm font-display font-bold text-white flex items-center gap-2">
@@ -1743,9 +1765,10 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
 
             {/* EPISODES DRAWER */}
             {activePanel === "episodes" && (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {episodes.map((ep) => {
                   const active = ep.episode_number === episode;
+                  const stillUrl = IMG.backdrop(ep.still_path, "w780");
                   return (
                     <button
                       key={ep.episode_number}
@@ -1753,20 +1776,36 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                         onSelectEpisode?.(ep.episode_number);
                         setActivePanel("none");
                       }}
-                      className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-start transition-all ${
+                      className={`w-full flex items-stretch gap-3 p-2 rounded-xl border text-start transition-colors ${
                         active
                           ? "bg-accent/20 border-accent text-white"
                           : "bg-white/5 border-white/10 text-white/80 hover:border-accent/40"
                       }`}
                     >
-                      <div className="w-8 h-8 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center text-xs font-black text-accent-light shrink-0">
-                        {ep.episode_number}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold truncate">
-                          {ep.name || `${L.episodePrefix} ${ep.episode_number}`}
+                      {stillUrl ? (
+                        <img
+                          src={stillUrl}
+                          alt=""
+                          loading="lazy"
+                          className="w-24 sm:w-32 aspect-video rounded-lg object-cover bg-white/5 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-24 sm:w-32 aspect-video rounded-lg flex items-center justify-center bg-white/5 text-lg font-black text-accent-light shrink-0">
+                          {ep.episode_number}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1 self-center">
+                        <p className="text-xs font-bold">
+                          {L.episodePrefix} {ep.episode_number}: {ep.name || ""}
                         </p>
-                        {ep.runtime ? <p className="text-[10px] text-white/50">{ep.runtime} min</p> : null}
+                        {ep.overview && (
+                          <p className="mt-1 text-[10px] text-white/55 line-clamp-2">
+                            {ep.overview}
+                          </p>
+                        )}
+                        {ep.runtime ? (
+                          <p className="mt-1 text-[10px] text-white/50">{ep.runtime} min</p>
+                        ) : null}
                       </div>
                       {active && <Play className="w-3.5 h-3.5 text-accent fill-current shrink-0" />}
                     </button>

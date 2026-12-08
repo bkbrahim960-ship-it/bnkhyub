@@ -204,6 +204,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
           season={season}
           episode={episode}
           title={title}
+          poster={poster}
           customUrl={isDirectCustomMedia ? effectiveCustomUrl : undefined}
           fallbackServers={playerServers}
           episodes={episodes}
