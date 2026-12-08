@@ -1,0 +1,2 @@
+/*
+  Content-Security-Policy: frame-src *; child-src 'self'; navigate-to 'self';
