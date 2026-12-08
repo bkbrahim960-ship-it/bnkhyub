@@ -1,0 +1,106 @@
+{
+  "name": "CinemaOS Sources",
+  "version": "1.1.0",
+  "description": "CinemaOS on-device scrapers ported from the CinemaOS phone app",
+  "author": "CinemaOS",
+  "scrapers": [
+    {
+      "id": "cinemaos-megaplay",
+      "name": "CinemaOS \u00b7 MegaPlay",
+      "description": "MegaPlay anime HLS (SUB / DUB) for Kitsu, AniList, MAL and TMDB ids",
+      "version": "1.1.0",
+      "filename": "cinemaos-megaplay.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cinemaos-anikoto",
+      "name": "CinemaOS \u00b7 Anikoto",
+      "description": "Anikoto anime multi-server HLS (SUB / DUB / hard-sub)",
+      "version": "1.0.0",
+      "filename": "cinemaos-anikoto.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cinemaos-animesalt",
+      "name": "CinemaOS \u00b7 AnimeSalt",
+      "description": "AnimeSalt anime HLS (multi-audio)",
+      "version": "1.0.1",
+      "filename": "cinemaos-animesalt.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cinemaos-animeworld",
+      "name": "CinemaOS \u00b7 AnimeWorld",
+      "description": "AnimeWorld anime (Hindi / multi-audio)",
+      "version": "1.0.1",
+      "filename": "cinemaos-animeworld.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cinemaos-kickassanime",
+      "name": "CinemaOS \u00b7 KickAssAnime",
+      "description": "KickAssAnime HLS with soft subs",
+      "version": "1.0.1",
+      "filename": "cinemaos-kickassanime.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cinemaos-anizone",
+      "name": "CinemaOS \u00b7 AniZone",
+      "description": "AniZone anime HLS (multi-audio: Japanese / English / German)",
+      "version": "1.0.0",
+      "filename": "cinemaos-anizone.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cinemaos-reanime",
+      "name": "CinemaOS \u00b7 Reanime",
+      "description": "Reanime dual-audio MKV (Sub / Dub)",
+      "version": "1.0.0",
+      "filename": "cinemaos-reanime.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series",
+        "anime"
+      ],
+      "enabled": true
+    }
+  ]
+}
