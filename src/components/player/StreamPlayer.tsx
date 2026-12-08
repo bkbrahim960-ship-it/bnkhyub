@@ -57,7 +57,6 @@ interface StreamPlayerProps {
   season?: number;
   episode?: number;
   title?: string;
-  poster?: string;
   customUrl?: string;
   fallbackServers?: PlayerServer[];
   episodes?: EpisodeSummary[];
@@ -230,7 +229,6 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
   season = 1,
   episode = 1,
   title = "",
-  poster,
   customUrl,
   fallbackServers = [],
   episodes = [],
@@ -288,6 +286,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
   const [statusNotice, setStatusNotice] = useState<string>("");
   const [scrapeEpoch, setScrapeEpoch] = useState(0);
   const hasPlayedRef = useRef(false);
+  const firstSourceChosenRef = useRef(false);
 
   // Playback state
   const [started, setStarted] = useState(autoStart);
@@ -321,6 +320,11 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
   const [subOffsetSec, setSubOffsetSec] = useState(0);
 
   const activeStream = streams[activeIndex] || null;
+  const activeIndexRef = useRef(activeIndex);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
   const allSubtitles = useMemo(() => {
     const streamSubs = activeStream?.subtitles || [];
@@ -423,6 +427,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
     setProviderStates([]);
     setHasFirstFrame(false);
     hasPlayedRef.current = false;
+    firstSourceChosenRef.current = false;
     setStatusNotice("");
     resumeAppliedRef.current = false;
 
@@ -453,6 +458,10 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
           }
         },
         onProvider: (chunk) => {
+          if (chunk.streams?.length && !firstSourceChosenRef.current) {
+            firstSourceChosenRef.current = true;
+            setActiveIndex(0);
+          }
           if (typeof chunk.stagePercent === "number") {
             setScrapePercent((p) => Math.max(p, chunk.stagePercent!));
           }
@@ -489,7 +498,9 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                 merged.push(s);
               }
             }
-            return hasPlayedRef.current ? merged : sortBrowserFriendlyStreams(merged);
+            return hasPlayedRef.current || firstSourceChosenRef.current
+              ? merged
+              : sortBrowserFriendlyStreams(merged);
           });
         },
         onDone: (result) => {
@@ -501,9 +512,9 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
           );
           if (Array.isArray(result?.streams) && result.streams.length > 0) {
             setStreams((prev) => {
-              const currentUrl = prev[activeIndex]?.url;
+              const currentUrl = prev[activeIndexRef.current]?.url;
               const next = sortBrowserFriendlyStreams(result.streams);
-              if (currentUrl && hasPlayedRef.current) {
+              if (currentUrl && (hasPlayedRef.current || firstSourceChosenRef.current)) {
                 const newIdx = next.findIndex((s) => s.url === currentUrl);
                 if (newIdx >= 0) setActiveIndex(newIdx);
               }
@@ -810,8 +821,8 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
   }, [activeStream, currentTime, L.skipIntro, L.skipOutro]);
 
   const outerClass = fullscreen
-    ? "fixed inset-0 bg-black select-none overflow-hidden"
-    : "relative w-full aspect-video rounded-2xl bg-black border border-white/10 shadow-2xl select-none overflow-hidden";
+    ? "fixed inset-0 bg-transparent select-none overflow-hidden"
+    : "relative w-full aspect-video select-none overflow-hidden";
 
   const showNoSources = scrapeDone && streams.length === 0;
 
@@ -878,20 +889,17 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
         }}
       />
 
-      {/* Cinematic Backdrop Start Screen (if autoStart=false) */}
+      {/* Start control for explicitly paused entry points */}
       {!started && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/80">
-          {poster && (
-            <img src={poster} alt={title} className="absolute inset-0 w-full h-full object-cover opacity-35 blur-sm" />
-          )}
-          <div className="relative z-10 flex flex-col items-center gap-4">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
             <button
               onClick={() => setStarted(true)}
-              className="w-24 h-24 rounded-full bg-gradient-to-br from-accent to-accent-dark flex items-center justify-center shadow-[0_0_60px_hsl(var(--accent)/0.55)] hover:scale-105 active:scale-95 transition-all"
+              className="flex items-center justify-center p-4 text-white hover:text-accent active:scale-95 transition-all"
             >
-              <Play className="w-10 h-10 text-white fill-current ms-1" />
+              <Play className="w-10 h-10 fill-current ms-1" />
             </button>
-            {title && <h2 className="text-lg sm:text-2xl font-display font-bold text-white">{title}</h2>}
+            {title && <h2 className="text-lg sm:text-2xl font-display font-bold text-white drop-shadow-lg">{title}</h2>}
           </div>
         </div>
       )}
@@ -916,20 +924,8 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
         ];
 
         return (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8 overflow-hidden bg-black">
-            {/* Movie / Series Backdrop Image */}
-            {poster && (
-              <img
-                src={poster}
-                alt={title}
-                className="absolute inset-0 w-full h-full object-cover opacity-40 scale-105 transition-transform duration-1000"
-              />
-            )}
-            {/* Cinematic Gradient & Accent Radial Glow */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/85" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--accent)/0.22)_0%,transparent_65%)]" />
-
-            <div className="relative z-10 w-full max-w-2xl flex flex-col items-center text-center gap-6 sm:gap-7">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-3 sm:p-8 overflow-hidden">
+            <div className="w-full max-w-2xl flex flex-col items-center text-center gap-4 sm:gap-7">
               {/* TMDB Movie / Series Logo */}
               <div className="w-full flex flex-col items-center gap-3">
                 {numericTmdbId > 0 ? (
@@ -948,14 +944,14 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                   </h2>
                 )}
                 {type !== "movie" && (
-                  <span className="px-3 py-1 rounded-full bg-accent/20 border border-accent/40 text-xs font-bold text-accent-light backdrop-blur-md">
+                  <span className="text-xs font-bold text-accent-light drop-shadow">
                     S{season} · E{episode}
                   </span>
                 )}
               </div>
 
               {/* Stage Progress Line & Milestones */}
-              <div className="w-full max-w-lg rounded-2xl bg-black/55 border border-white/10 backdrop-blur-2xl p-4 sm:p-5 space-y-3.5 shadow-[0_20px_60px_-15px_hsl(var(--accent)/0.35)]">
+              <div className="w-full max-w-lg space-y-3.5">
                 <div className="flex items-center justify-between gap-3 text-xs sm:text-sm">
                   <div className="flex items-center gap-2 font-bold text-white">
                     <Sparkles className="w-4 h-4 text-accent animate-pulse shrink-0" />
@@ -973,7 +969,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                 </div>
 
                 {/* Stage Milestones */}
-                <div className="grid grid-cols-4 gap-2 pt-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                   {milestones.map((m, i) => {
                     const reached = displayPct >= m.threshold;
                     return (
@@ -1000,16 +996,16 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
 
               {/* Live Scraper / Server Names */}
               {providerStates.length > 0 && (
-                <div className="w-full flex flex-wrap items-center justify-center gap-2">
+                <div className="w-full flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                   {providerStates.map((p) => (
                     <div
                       key={p.id}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold backdrop-blur-xl transition-all duration-300 ${
+                      className={`inline-flex items-center gap-1.5 py-1 text-[11px] font-bold transition-colors ${
                         p.status === "found"
-                          ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                          ? "text-emerald-200"
                           : p.status === "scanning"
-                            ? "bg-accent/15 border-accent/40 text-white"
-                            : "bg-white/[0.04] border-white/10 text-white/40"
+                            ? "text-white"
+                            : "text-white/45"
                       }`}
                     >
                       {p.status === "scanning" && (
@@ -1023,7 +1019,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                       )}
                       <span>{p.provider}</span>
                       {p.status === "found" && p.count > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-emerald-500/25 text-emerald-200 text-[10px] font-black">
+                        <span className="text-emerald-200 text-[10px] font-black">
                           {p.count}
                         </span>
                       )}
@@ -1045,7 +1041,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       {/* Mid-Playback Buffering Indicator */}
       {started && !showNoSources && hasFirstFrame && isBuffering && (
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-          <div className="px-5 py-3 rounded-2xl bg-black/70 border border-accent/30 backdrop-blur-2xl flex items-center gap-3 shadow-[0_0_30px_hsl(var(--accent)/0.35)]">
+          <div className="flex items-center gap-3 text-white drop-shadow">
             <Loader2 className="w-5 h-5 text-accent animate-spin" />
             <span className="text-xs font-bold text-white">{L.buffering}</span>
           </div>
@@ -1054,9 +1050,9 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
 
       {/* No Sources Fallback Card */}
       {started && showNoSources && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-black/85 backdrop-blur-xl">
-          <div className="max-w-lg w-full rounded-3xl bg-surface-card/95 border border-white/10 p-6 sm:p-8 text-center space-y-5 shadow-[0_30px_90px_-20px_hsl(var(--accent)/0.35)]">
-            <div className="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto">
+        <div className="absolute inset-0 z-30 flex items-center justify-center p-4 sm:p-6">
+          <div className="max-w-lg w-full p-2 sm:p-8 text-center space-y-5">
+            <div className="flex items-center justify-center mx-auto text-accent">
               <AlertCircle className="w-7 h-7 text-accent" />
             </div>
             <div className="space-y-2">
@@ -1439,12 +1435,12 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
         </div>
       )}
 
-      {/* Slide-over Floating Glassmorphic Drawers */}
+      {/* Playback option panels */}
       {activePanel !== "none" && (
         <div
-          className={`absolute top-0 bottom-0 sm:top-4 sm:bottom-4 ${isRtl ? "left-0 sm:left-4" : "right-0 sm:right-4"} z-50 w-full sm:w-96 bg-black/85 backdrop-blur-2xl border border-white/15 sm:rounded-3xl flex flex-col shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)] animate-in fade-in duration-200 overflow-hidden`}
+          className={`absolute inset-y-0 ${isRtl ? "left-0" : "right-0"} z-50 w-full sm:w-96 flex flex-col animate-in fade-in duration-200 overflow-hidden`}
         >
-          <div className="flex items-center justify-between p-4 border-b border-white/10">
+          <div className="flex items-center justify-between p-3 sm:p-4">
             <h3 className="text-sm font-display font-bold text-white flex items-center gap-2">
               {activePanel === "sources" && <Server className="w-4 h-4 text-accent" />}
               {activePanel === "subtitles" && <Captions className="w-4 h-4 text-accent" />}
@@ -1462,36 +1458,34 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
             </h3>
             <button
               onClick={() => setActivePanel("none")}
-              className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white"
+              className="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
             {/* SOURCES DRAWER */}
             {activePanel === "sources" && (
               <>
                 {!customUrl && (
                   <button
                     onClick={() => setScrapeEpoch((n) => n + 1)}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/5 hover:bg-accent/20 border border-white/10 hover:border-accent/40 text-xs font-bold text-white transition-all"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-bold text-white/75 hover:text-accent transition-colors"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${scraping ? "animate-spin text-accent" : ""}`} />
                     {L.refreshSources}
                   </button>
                 )}
 
-                <div className="space-y-2">
+                <div>
                   {streams.map((st, idx) => {
                     const active = idx === activeIndex;
                     return (
                       <div
                         key={`${st.provider}-${st.url}-${idx}`}
-                        className={`rounded-2xl border p-3 transition-all ${
-                          active
-                            ? "bg-accent/15 border-accent shadow-[0_0_20px_hsl(var(--accent)/0.25)]"
-                            : "bg-white/[0.03] border-white/10 hover:border-accent/40"
+                        className={`border-b border-white/10 py-3 ${
+                          active ? "text-accent-light" : "text-white/75"
                         }`}
                       >
                         <button
@@ -1502,14 +1496,14 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                           className="w-full text-start flex items-start justify-between gap-2"
                         >
                           <div className="min-w-0 space-y-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-2 py-0.5 rounded-md bg-accent/20 text-accent-light text-[10px] font-black uppercase">
+                            <div className="flex items-center gap-x-2 gap-y-1 flex-wrap text-[10px] font-bold">
+                              <span className="text-accent-light uppercase">
                                 {st.provider}
                               </span>
-                              <span className="px-2 py-0.5 rounded-md bg-white/10 text-white text-[10px] font-bold">
+                              <span className="text-white">
                                 {st.quality}
                               </span>
-                              <span className="px-1.5 py-0.5 rounded-md bg-white/5 text-white/60 text-[10px] uppercase">
+                              <span className="text-white/50 uppercase">
                                 {st.type}
                               </span>
                               {st.size && <span className="text-[10px] text-white/50">{st.size}</span>}
@@ -1537,16 +1531,16 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                 </div>
 
                 {fallbackServers.filter((s) => s.server_key !== "bnkhub").length > 0 && (
-                  <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="pt-3 space-y-2">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-white/50">{L.fallbackServers}</p>
-                    <div className="grid grid-cols-1 gap-2">
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
                       {fallbackServers
                         .filter((s) => s.server_key !== "bnkhub")
                         .map((srv) => (
                           <button
                             key={srv.server_key}
                             onClick={() => onSwitchToIframeServer?.(srv.server_key)}
-                            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-accent/20 border border-white/10 hover:border-accent/40 text-xs font-bold text-white transition-all"
+                            className="inline-flex items-center gap-2 py-2 text-xs font-bold text-white/75 hover:text-accent transition-colors"
                           >
                             <span>{srv.name}</span>
                             <ExternalLink className="w-3.5 h-3.5 text-accent-light" />

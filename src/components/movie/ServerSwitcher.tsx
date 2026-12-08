@@ -28,10 +28,10 @@ export const ServerSwitcher = ({ sourceIndex, onSelect, lang, servers }: ServerS
               key={srv.server_key}
               type="button"
               onClick={() => onSelect(i)}
-              className={`group inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[11px] sm:text-xs font-bold transition-all duration-200 whitespace-nowrap ${
+              className={`group inline-flex min-h-10 items-center gap-1.5 px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-bold transition-colors duration-200 whitespace-nowrap ${
                 active
-                  ? "bg-accent/20 border-accent text-white shadow-[0_0_18px_hsl(var(--accent)/0.3)]"
-                  : "bg-black/30 border-white/10 text-white/60 hover:border-accent/40 hover:text-white/90 active:scale-95"
+                  ? "text-accent-light"
+                  : "text-white/60 hover:text-white/90 active:scale-95"
               }`}
             >
               {active ? (

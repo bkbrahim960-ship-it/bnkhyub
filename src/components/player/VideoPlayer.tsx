@@ -167,11 +167,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
 
   const outerClass = fullscreen ? "w-full h-full relative" : "w-full max-w-5xl mx-auto";
   const inactivePlayerClass = fullscreen
-    ? "absolute inset-0 bg-black flex items-center justify-center bg-gradient-to-b from-black/30 via-black/60 to-black"
-    : "relative w-full aspect-video bg-black overflow-hidden flex items-center justify-center bg-gradient-to-b from-black/30 via-black/60 to-black";
+    ? `absolute inset-0 flex items-center justify-center ${useStreamPlayer ? "" : "bg-black bg-gradient-to-b from-black/30 via-black/60 to-black"}`
+    : `relative w-full aspect-video overflow-hidden flex items-center justify-center ${useStreamPlayer ? "" : "bg-black bg-gradient-to-b from-black/30 via-black/60 to-black"}`;
   const activePlayerClass = fullscreen
-    ? "absolute inset-0 bg-black"
-    : "relative w-full aspect-video bg-black overflow-hidden";
+    ? `absolute inset-0 ${useStreamPlayer ? "" : "bg-black"}`
+    : `relative w-full aspect-video overflow-hidden ${useStreamPlayer ? "" : "bg-black"}`;
   return (
     <div className={outerClass}>
       <ResumeModal
@@ -186,7 +186,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
         <div className={inactivePlayerClass}>
           <button
             onClick={activatePlayer}
-            className="w-28 h-28 rounded-full bg-gradient-to-br from-accent to-accent-dark flex items-center justify-center shadow-[0_0_60px_hsl(var(--accent)/0.5)] hover:scale-105 active:scale-95 transition-all"
+            className={`flex items-center justify-center transition-all hover:scale-105 active:scale-95 ${
+              useStreamPlayer
+                ? "p-4 text-white hover:text-accent"
+                : "w-28 h-28 rounded-full bg-gradient-to-br from-accent to-accent-dark shadow-[0_0_60px_hsl(var(--accent)/0.5)]"
+            }`}
           >
             <Play className="w-12 h-12 fill-current ml-1.5" />
           </button>
@@ -200,7 +204,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
           season={season}
           episode={episode}
           title={title}
-          poster={poster}
           customUrl={isDirectCustomMedia ? effectiveCustomUrl : undefined}
           fallbackServers={playerServers}
           episodes={episodes}
