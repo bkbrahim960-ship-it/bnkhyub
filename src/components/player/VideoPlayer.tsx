@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "re
 import { Play, Loader2, Download, Monitor, X } from "lucide-react";
 
 import { ResumeModal } from "./ResumeModal";
+import { StreamPlayer, type EpisodeSummary } from "./StreamPlayer";
 import { useAuth } from "@/context/AuthContext";
 import { getRecentHistory } from "@/services/watchHistory";
 import { usePlayerServers } from "@/hooks/usePlayerServers";
-import { buildPlayerServerUrl } from "@/services/playerServers";
+import { buildPlayerServerUrl, isPrivateStreamServer } from "@/services/playerServers";
 
 interface DownloadLink {
   url: string;
@@ -27,6 +28,12 @@ interface Props {
   onSourceChange?: (index: number, label: string) => void;
   onPlayStart?: (index: number, label: string) => void;
   customUrl?: string;
+  episodes?: EpisodeSummary[];
+  onSelectEpisode?: (epNum: number) => void;
+  onPrevEpisode?: () => void;
+  onNextEpisode?: () => void;
+  hasPrevEpisode?: boolean;
+  hasNextEpisode?: boolean;
   onProgress?: (seconds: number, duration?: number) => void;
   onCompleted?: () => void;
   onExit?: () => void;
@@ -41,13 +48,15 @@ export interface VideoPlayerRef {
 
 export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
   imdb_id, tmdb_id, type, season, episode, title, poster, initialSourceIndex = 0,
-  onSourceChange, onPlayStart, customUrl, onProgress, onCompleted, onExit, autoStart = false, fullscreen = false,
+  onSourceChange, onPlayStart, customUrl, episodes, onSelectEpisode, onPrevEpisode, onNextEpisode, hasPrevEpisode, hasNextEpisode,
+  onProgress, onCompleted, onExit, autoStart = false, fullscreen = false,
 }, ref) => {
   const [sourceIndex, setSourceIndex] = useState(initialSourceIndex);
   const [loading, setLoading] = useState(true);
   const [playerActive, setPlayerActive] = useState(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [historyProgress, setHistoryProgress] = useState(0);
+  const [resumeSeekSeconds, setResumeSeekSeconds] = useState(0);
   const [hasResumed, setHasResumed] = useState(false);
   const [downloadModal, setDownloadModal] = useState(false);
   const [downloads, setDownloads] = useState<DownloadLink[]>([]);
@@ -157,6 +166,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
     }
   };
 
+  const activeServer = playerServers[sourceIndex];
+  const isDirectCustomMedia = Boolean(
+    effectiveCustomUrl && !/youtube\.com|youtu\.be|vimeo\.com/i.test(effectiveCustomUrl)
+  );
+  const useStreamPlayer = isDirectCustomMedia || (!effectiveCustomUrl && isPrivateStreamServer(activeServer));
+
   const outerClass = fullscreen ? "w-full h-full relative" : "w-full max-w-5xl mx-auto";
   const inactivePlayerClass = fullscreen
     ? "absolute inset-0 bg-black flex items-center justify-center bg-gradient-to-b from-black/30 via-black/60 to-black"
@@ -170,8 +185,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
         open={resumeModalOpen}
         progressSeconds={historyProgress}
         onClose={() => setResumeModalOpen(false)}
-        onResume={() => { setHasResumed(true); setResumeModalOpen(false); }}
-        onRestart={() => { setHasResumed(true); setResumeModalOpen(false); }}
+        onResume={() => { setHasResumed(true); setResumeSeekSeconds(historyProgress); setResumeModalOpen(false); }}
+        onRestart={() => { setHasResumed(true); setResumeSeekSeconds(0); setResumeModalOpen(false); }}
       />
 
       {!playerActive && (
@@ -185,7 +200,36 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
         </div>
       )}
 
-      {playerActive && (
+      {playerActive && useStreamPlayer && (
+        <StreamPlayer
+          tmdbId={tmdb_id}
+          type={type}
+          season={season}
+          episode={episode}
+          title={title}
+          poster={poster}
+          customUrl={isDirectCustomMedia ? effectiveCustomUrl : undefined}
+          fallbackServers={playerServers}
+          episodes={episodes}
+          onSelectEpisode={onSelectEpisode}
+          onPrevEpisode={onPrevEpisode}
+          onNextEpisode={onNextEpisode}
+          hasPrevEpisode={hasPrevEpisode}
+          hasNextEpisode={hasNextEpisode}
+          onSwitchToIframeServer={(serverKey) => {
+            const idx = playerServers.findIndex((s) => s.server_key === serverKey);
+            if (idx >= 0) switchSource(idx);
+          }}
+          onProgress={onProgress}
+          onCompleted={onCompleted}
+          onExit={onExit}
+          resumeSeconds={resumeSeekSeconds}
+          autoStart={true}
+          fullscreen={fullscreen}
+        />
+      )}
+
+      {playerActive && !useStreamPlayer && (
         <div className={activePlayerClass}>
           <iframe
             key={`${sourceIndex}-${sources[sourceIndex]}`}

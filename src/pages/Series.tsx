@@ -151,7 +151,7 @@ const Series = () => {
     const sp = new URLSearchParams(window.location.search);
     sp.set("s", String(season));
     sp.set("e", String(epNum));
-    sp.set("server", playerServers[sourceIndex]?.server_key || "vidrift");
+    sp.set("server", playerServers[sourceIndex]?.server_key || playerServers[0]?.server_key || "bnkhub");
     sp.delete("src");
     navigate(`/player/tv/${id}?${sp.toString()}`);
   };

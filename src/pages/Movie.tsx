@@ -185,12 +185,12 @@ const Movie = () => {
 
   const goToPlayer = () => {
     if (customEpisodes) {
-      const serverKey = playerServers[sourceIndex]?.server_key || "vidrift";
+      const serverKey = playerServers[sourceIndex]?.server_key || playerServers[0]?.server_key || "bnkhub";
       navigate(`/player/tv/${id}?e=${selectedEpisode}&server=${encodeURIComponent(serverKey)}`);
       return;
     }
     const sp = new URLSearchParams(window.location.search);
-    sp.set("server", playerServers[sourceIndex]?.server_key || "vidrift");
+    sp.set("server", playerServers[sourceIndex]?.server_key || playerServers[0]?.server_key || "bnkhub");
     sp.delete("src");
     navigate(`/player/movie/${id}?${sp.toString()}`);
   };

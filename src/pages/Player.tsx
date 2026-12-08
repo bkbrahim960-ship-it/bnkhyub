@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { VideoPlayer, VideoPlayerRef } from "@/components/player/VideoPlayer";
+import { NextEpisodeOverlay } from "@/components/player/NextEpisodeOverlay";
 import { IMG, getMovieDetails, getSeriesDetails, getSeasonDetails, TMDBMovie, TMDBSeries, TMDBSeason } from "@/services/tmdb";
 import { useLanguage } from "@/context/LanguageContext";
 import { tmdbLang } from "@/services/i18n";
@@ -10,7 +11,7 @@ import { ensureKabyleFilms, ensureKabyleSeries, getKabyleEntry } from "@/service
 import { useAuth } from "@/context/AuthContext";
 import { upsertWatchEntry } from "@/services/watchHistory";
 import { usePlayerServers } from "@/hooks/usePlayerServers";
-import { getPlayerSourceIndex } from "@/services/playerServers";
+import { getPlayerSourceIndex, isPrivateStreamServer } from "@/services/playerServers";
 
 export default function Player() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -27,6 +28,7 @@ export default function Player() {
   const [seasonData, setSeasonData] = useState<TMDBSeason | null>(null);
   const [showControls, setShowControls] = useState(true);
   const [kabyleReady, setKabyleReady] = useState(false);
+  const [showNextOverlay, setShowNextOverlay] = useState(false);
 
   const season = params.get("s") ? Number(params.get("s")) : undefined;
   const episode = params.get("e") ? Number(params.get("e")) : undefined;
@@ -60,6 +62,11 @@ export default function Player() {
     if (customUrl) return 0;
     return getPlayerSourceIndex(playerServers, params);
   }, [params, customUrl, playerServers]);
+  const [activeSourceIndex, setActiveSourceIndex] = useState(initialSourceIndex);
+
+  useEffect(() => {
+    setActiveSourceIndex(initialSourceIndex);
+  }, [initialSourceIndex]);
 
   useEffect(() => {
     if (!id) return;
@@ -121,7 +128,8 @@ export default function Player() {
   }, []);
 
   const goToEpisode_ = (s: number, e: number) => {
-    const serverKey = playerServers[initialSourceIndex]?.server_key || "vidrift";
+    setShowNextOverlay(false);
+    const serverKey = playerServers[activeSourceIndex]?.server_key || playerServers[0]?.server_key || "bnkhub";
     navigate(`/player/tv/${id}?s=${s}&e=${e}&server=${encodeURIComponent(serverKey)}`);
   };
 
@@ -167,10 +175,21 @@ export default function Player() {
     }
   };
 
+  const activeServer = playerServers[activeSourceIndex];
+  const isPrivateStreamActive = Boolean(
+    (customUrl && !/youtube\.com|youtu\.be|vimeo\.com/i.test(customUrl)) ||
+      (!customUrl && isPrivateStreamServer(activeServer))
+  );
+  const nextEpisodeObj =
+    !isMovie && hasNext && seasonData?.episodes
+      ? seasonData.episodes.find((ep) => ep.episode_number === (episode || 1) + 1)
+      : undefined;
+
   return (
     <>
       <SEO title={meta?.title || "Player"} />
       <div className="fixed inset-0 bg-black z-50 flex flex-col">
+        {!isPrivateStreamActive && (
         <div className={`absolute top-0 left-0 right-0 z-40 flex items-center gap-3 p-3 bg-gradient-to-b from-black/80 to-transparent transition-opacity duration-500 ${showControls ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
           <button
             onClick={() => navigate(isMovie ? `/movie/${id}` : `/series/${id}`)}
@@ -213,6 +232,7 @@ export default function Player() {
             <span className="hidden sm:inline">AdGuard</span>
           </a>
         </div>
+        )}
 
         <div className="flex-1 relative overflow-hidden">
           <VideoPlayer
@@ -223,21 +243,54 @@ export default function Player() {
             season={season}
             episode={episode}
             title={meta?.title}
-            poster={meta?.backdrop ? IMG.backdrop(meta.backdrop, "w780") : undefined}
+            poster={
+              meta?.backdrop
+                ? IMG.backdrop(meta.backdrop, "w1280") || undefined
+                : meta?.poster
+                  ? IMG.poster(meta.poster, "w780") || undefined
+                  : undefined
+            }
             customUrl={customUrl}
             initialSourceIndex={initialSourceIndex}
+            episodes={seasonData?.episodes}
+            onSelectEpisode={(ep) => goToEpisode_(season || 1, ep)}
+            onPrevEpisode={goBack}
+            onNextEpisode={goForward}
+            hasPrevEpisode={hasPrev}
+            hasNextEpisode={hasNext}
             autoStart={true}
             fullscreen={true}
             onExit={() => navigate(isMovie ? `/movie/${id}` : `/series/${id}`)}
-            onPlayStart={(_i, label) => saveHistory(label)}
-            onSourceChange={(_i, label) => saveHistory(label)}
+            onPlayStart={(i, label) => {
+              setActiveSourceIndex(i);
+              saveHistory(label);
+            }}
+            onSourceChange={(i, label) => {
+              setActiveSourceIndex(i);
+              saveHistory(label);
+            }}
+            onCompleted={() => {
+              if (hasNext) setShowNextOverlay(true);
+            }}
             onProgress={(seconds, duration) => {
-              const server = playerServers[initialSourceIndex];
-              const label = server ? `S${initialSourceIndex + 1} · ${server.name}` : "S1";
+              const server = playerServers[activeSourceIndex];
+              const label = server ? `S${activeSourceIndex + 1} · ${server.name}` : "S1";
               saveHistory(label, seconds, duration);
             }}
           />
         </div>
+
+        {showNextOverlay && nextEpisodeObj && season !== undefined && (
+          <NextEpisodeOverlay
+            nextEpisodeTitle={nextEpisodeObj.name || `Episode ${nextEpisodeObj.episode_number}`}
+            nextEpisodeNumber={nextEpisodeObj.episode_number}
+            seasonNumber={season}
+            seriesName={meta?.title || ""}
+            stillPath={nextEpisodeObj.still_path ? IMG.backdrop(nextEpisodeObj.still_path, "w780") : undefined}
+            onPlay={goForward}
+            onCancel={() => setShowNextOverlay(false)}
+          />
+        )}
 
       </div>
     </>

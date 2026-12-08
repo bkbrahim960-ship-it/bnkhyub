@@ -17,6 +17,16 @@ export interface PlayerServer {
 
 export const DEFAULT_PLAYER_SERVERS: PlayerServer[] = [
   {
+    id: "bnkhub",
+    server_key: "bnkhub",
+    name: "BNKhub Pro",
+    movie_url: "bnkhub://movie/{tmdb_id}",
+    tv_url: "bnkhub://tv/{tmdb_id}/{season}/{episode}",
+    type: "both",
+    priority: 0,
+    is_active: true,
+  },
+  {
     id: "vidrift",
     server_key: "vidrift",
     name: "VIDRIFT",
@@ -77,11 +87,20 @@ export const isValidPlayerServerTemplate = (template: string): boolean => {
 
   try {
     const sampleUrl = template.replace(/\{([a-z_]+)\}/gi, "1");
-    return new URL(sampleUrl).protocol === "https:";
+    const proto = new URL(sampleUrl).protocol;
+    return proto === "https:" || proto === "bnkhub:";
   } catch {
     return false;
   }
 };
+
+export const isPrivateStreamServer = (server?: PlayerServer | null): boolean =>
+  Boolean(
+    server &&
+      (server.server_key === "bnkhub" ||
+        server.movie_url?.startsWith("bnkhub://") ||
+        server.tv_url?.startsWith("bnkhub://"))
+  );
 
 let serverRequest: Promise<PlayerServer[]> | null = null;
 
@@ -259,7 +278,9 @@ export const buildPlayerServerUrl = (
 
   try {
     const parsed = new URL(resolvedUrl);
-    return parsed.protocol === "https:" && !/[{}]/.test(resolvedUrl) ? parsed.href : "";
+    return (parsed.protocol === "https:" || parsed.protocol === "bnkhub:") && !/[{}]/.test(resolvedUrl)
+      ? parsed.href
+      : "";
   } catch {
     return "";
   }

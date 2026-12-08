@@ -7,18 +7,32 @@ interface Props {
   title: string;
   className?: string;
   textClassName?: string;
+  centered?: boolean;
+  eager?: boolean;
 }
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY || "b4324b67a08420e0a1d85a6c90314211";
 
-export const MovieLogo = ({ id, type, title, className = "h-8 sm:h-16 md:h-24 lg:h-32", textClassName = "text-base sm:text-2xl md:text-4xl lg:text-6xl" }: Props) => {
+export const MovieLogo = ({
+  id,
+  type,
+  title,
+  className = "h-8 sm:h-16 md:h-24 lg:h-32",
+  textClassName = "text-base sm:text-2xl md:text-4xl lg:text-6xl",
+  centered = false,
+  eager = false,
+}: Props) => {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(eager);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (eager) {
+      setIsVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -34,7 +48,7 @@ export const MovieLogo = ({ id, type, title, className = "h-8 sm:h-16 md:h-24 lg
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [eager]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -68,13 +82,13 @@ export const MovieLogo = ({ id, type, title, className = "h-8 sm:h-16 md:h-24 lg
   }, [id, type, isVisible]);
 
   return (
-    <div ref={containerRef} className={`flex items-center w-full ${className}`}>
+    <div ref={containerRef} className={`flex items-center w-full ${centered ? "justify-center text-center" : ""} ${className}`}>
       {logoUrl ? (
         <img 
           src={logoUrl} 
           alt={title} 
-          className="max-w-full max-h-full object-contain object-left drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] filter brightness-110 contrast-125 transition-all duration-700"
-          loading="lazy"
+          className={`max-w-full max-h-full object-contain ${centered ? "object-center" : "object-left"} drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] filter brightness-110 contrast-125 transition-all duration-700`}
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
         />
       ) : (

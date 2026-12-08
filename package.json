@@ -16,6 +16,8 @@
     "server": "cd server && npm run dev",
     "server:start": "cd server && npm start",
     "server:prod": "cd server && npm run prod",
+    "stream:server": "cd backend && npm start",
+    "stream:dev": "cd backend && npm run dev",
     "import:all": "cd server && npm run import:all"
   },
   "dependencies": {
