@@ -139,13 +139,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
         } else if (e.data.type === "vidrift:exit") {
           onExit?.();
         }
-      } else if (e.origin === "https://vidly.pro" && e.data?.type === "VIDLY_PLAYER_EVENT") {
-        const payload = e.data.data;
-        if (payload?.event === "timeupdate" && typeof payload.currentTime === "number") {
-          onProgress?.(payload.currentTime, payload.duration);
-        } else if (payload?.event === "ended") {
-          onCompleted?.();
-        }
       }
     };
     window.addEventListener("message", handleMessage);

@@ -189,42 +189,6 @@ export const getVidRiftEmbedUrl = (
 };
 
 /**
- * Vidly Pro (S3) embed URL builder — aurora theme synced with site accent color
- */
-export const getVidlyEmbedUrl = (
-  type: "movie" | "tv",
-  tmdb_id: number | string,
-  season?: number,
-  episode?: number,
-  options?: { resumeAt?: number }
-): string => {
-  const theme = getPlayerTheme();
-  const base =
-    type === "movie"
-      ? `https://vidly.pro/movie/${tmdb_id}`
-      : `https://vidly.pro/tv/${tmdb_id}/${season}/${episode}`;
-
-  const params = new URLSearchParams({
-    theme: "aurora",
-    color: theme.primary.replace("#", ""),
-    autoplay: "1",
-    audioPicker: "1",
-    sub: "ar",
-    subtitle: "ar",
-    lang: "ar",
-  });
-
-  if (type === "tv") {
-    params.set("nextEpisode", "1");
-  }
-  if (options?.resumeAt && options.resumeAt > 0) {
-    params.set("t", String(Math.floor(options.resumeAt)));
-  }
-
-  return `${base}?${params.toString()}`;
-};
-
-/**
  * Main Source Fetchers
  */
 export const getMovieSources = (imdb_id: string, tmdb_id: number | string, resumeAt?: number): string[] => {
@@ -238,7 +202,6 @@ export const getMovieSources = (imdb_id: string, tmdb_id: number | string, resum
   return [
     getVidRiftEmbedUrl('movie', tmdb_id),
     `https://cinemaos.tech/player/${tmdb_id}?language=ar&theme=${hexNoHash}&subtitle=ar&sub=ar&noads=1`,
-    getVidlyEmbedUrl('movie', tmdb_id, undefined, undefined, { resumeAt }),
   ];
 };
 
@@ -255,12 +218,10 @@ export const getTVSources = (
   return [
     getVidRiftEmbedUrl('tv', tmdb_id, season, episode),
     `https://cinemaos.tech/player/${tmdb_id}/${season}/${episode}?language=ar&theme=${hexNoHash}&subtitle=ar&sub=ar&noads=1`,
-    getVidlyEmbedUrl('tv', tmdb_id, season, episode, { resumeAt }),
   ];
 };
 
 export const SOURCE_LABELS = [
   "S1 · VIDRIFT",
   "S2 · CINEMAOS",
-  "S3 · Vidly Pro",
 ];

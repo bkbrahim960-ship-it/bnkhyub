@@ -17,16 +17,6 @@ export interface PlayerServer {
 
 export const DEFAULT_PLAYER_SERVERS: PlayerServer[] = [
   {
-    id: "bnkhub",
-    server_key: "bnkhub",
-    name: "BNKhub Pro",
-    movie_url: "bnkhub://movie/{tmdb_id}",
-    tv_url: "bnkhub://tv/{tmdb_id}/{season}/{episode}",
-    type: "both",
-    priority: 0,
-    is_active: true,
-  },
-  {
     id: "vidrift",
     server_key: "vidrift",
     name: "VIDRIFT",
@@ -51,13 +41,11 @@ export const DEFAULT_PLAYER_SERVERS: PlayerServer[] = [
     is_active: true,
   },
   {
-    id: "vidly",
-    server_key: "vidly",
-    name: "Vidly Pro",
-    movie_url:
-      "https://vidly.pro/movie/{tmdb_id}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar",
-    tv_url:
-      "https://vidly.pro/tv/{tmdb_id}/{season}/{episode}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar&nextEpisode=1",
+    id: "bnkhub",
+    server_key: "bnkhub",
+    name: "BNKhub Pro",
+    movie_url: "bnkhub://movie/{tmdb_id}",
+    tv_url: "bnkhub://tv/{tmdb_id}/{season}/{episode}",
     type: "both",
     priority: 3,
     is_active: true,
@@ -117,11 +105,19 @@ export const normalizePlayerServer = (row: any): PlayerServer => ({
 });
 
 export const mergePlayerServersWithDefaults = (rows: PlayerServer[]): PlayerServer[] => {
-  const byKey = new Map(rows.map((server) => [server.server_key, server]));
+  const byKey = new Map(
+    rows
+      .filter((server) => server.server_key.toLowerCase() !== "vidly")
+      .map((server) => [server.server_key, server])
+  );
   DEFAULT_PLAYER_SERVERS.forEach((server) => {
     if (!byKey.has(server.server_key)) byKey.set(server.server_key, server);
   });
-  return [...byKey.values()].sort(
+  return [...byKey.values()]
+    .map((server) =>
+      server.server_key === "bnkhub" ? { ...server, priority: 3 } : server
+    )
+    .sort(
     (a, b) => a.priority - b.priority || a.server_key.localeCompare(b.server_key)
   );
 };

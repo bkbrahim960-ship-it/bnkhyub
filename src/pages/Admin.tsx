@@ -47,6 +47,7 @@ import {
   DEFAULT_PLAYER_SERVERS,
   deletePlayerServer,
   isValidPlayerServerTemplate,
+  mergePlayerServersWithDefaults,
   normalizePlayerServer,
   savePlayerServer,
   savePlayerServers,
@@ -177,11 +178,10 @@ const Admin = () => {
         }
       } else {
         const rows = (data || []).map(normalizePlayerServer) as CustomServer[];
-        const serverMap = new Map(rows.map((server) => [server.server_key, server]));
-        DEFAULT_PLAYER_SERVERS.forEach((server) => {
-          if (!serverMap.has(server.server_key)) serverMap.set(server.server_key, server);
-        });
-        setServers([...serverMap.values()].sort((a, b) => a.priority - b.priority));
+        if (rows.some((server) => server.server_key.toLowerCase() === "vidly")) {
+          await deletePlayerServer("vidly");
+        }
+        setServers(mergePlayerServersWithDefaults(rows));
         setShowSql(false);
       }
     } catch (err: any) {
@@ -922,12 +922,14 @@ VALUES
    'https://cinemaos.tech/player/{tmdb_id}?language=ar&theme={theme}&subtitle=ar&sub=ar&noads=1',
    'https://cinemaos.tech/player/{tmdb_id}/{season}/{episode}?language=ar&theme={theme}&subtitle=ar&sub=ar&noads=1',
    'both', 2, TRUE),
-  ('vidly', 'Vidly Pro',
-   'https://vidly.pro/movie/{tmdb_id}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar',
-   'https://vidly.pro/movie/{tmdb_id}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar',
-   'https://vidly.pro/tv/{tmdb_id}/{season}/{episode}?theme=aurora&color={theme}&autoplay=1&audioPicker=1&sub=ar&subtitle=ar&lang=ar&nextEpisode=1',
+  ('bnkhub', 'BNKhub Pro',
+   'bnkhub://movie/{tmdb_id}',
+   'bnkhub://movie/{tmdb_id}',
+   'bnkhub://tv/{tmdb_id}/{season}/{episode}',
    'both', 3, TRUE)
 ON CONFLICT (server_key) DO NOTHING;
+
+DELETE FROM public.custom_servers WHERE server_key = 'vidly';
 
 -- ═══════════════════════════════════════
 -- TABLE FAVORIS (Ma Liste)
@@ -1453,7 +1455,7 @@ WITH CHECK (auth.email() = 'bkbrahim960@gmail.com');
             </button>
           </div>
           <p className="text-xs text-muted-foreground mb-5">
-            الترتيب الحالي يبدأ بـ VIDRIFT ثم CINEMAOS ثم Vidly. استخدم الأسهم لتغيير الأولوية؛ التغييرات المحفوظة تُطبّق على جميع المستخدمين.
+            الترتيب الحالي يبدأ بـ VIDRIFT ثم CINEMAOS ثم BNKhub Pro. استخدم الأسهم لتغيير الأولوية؛ التغييرات المحفوظة تُطبّق على جميع المستخدمين.
           </p>
 
           {loading ? (

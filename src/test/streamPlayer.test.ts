@@ -4,21 +4,39 @@ import {
   buildPlayerServerUrl,
   isPrivateStreamServer,
   isValidPlayerServerTemplate,
+  mergePlayerServersWithDefaults,
 } from "@/services/playerServers";
 import { parseVtt } from "@/components/player/subtitleUtils";
 import { getPlayableStreamUrl, getPlayableSubtitleUrl } from "@/services/streamServer";
 
 describe("BNKhub Private Server & Player Integration", () => {
-  it("registers BNKhub Pro as the primary default player server", () => {
-    expect(DEFAULT_PLAYER_SERVERS[0].server_key).toBe("bnkhub");
-    expect(isPrivateStreamServer(DEFAULT_PLAYER_SERVERS[0])).toBe(true);
-    expect(isValidPlayerServerTemplate(DEFAULT_PLAYER_SERVERS[0].movie_url)).toBe(true);
-    expect(isValidPlayerServerTemplate(DEFAULT_PLAYER_SERVERS[0].tv_url)).toBe(true);
+  it("places BNKhub Pro third and excludes the retired Vidly server", () => {
+    const savedRows = DEFAULT_PLAYER_SERVERS.map((server) =>
+      server.server_key === "bnkhub" ? { ...server, priority: 0 } : server
+    );
+    const legacyVidly = {
+      ...DEFAULT_PLAYER_SERVERS[0],
+      id: "legacy-vidly",
+      server_key: "vidly",
+      name: "Vidly Pro",
+      priority: 3,
+    };
+    const servers = mergePlayerServersWithDefaults([...savedRows, legacyVidly]);
+
+    expect(servers.map((server) => server.server_key)).toEqual([
+      "vidrift",
+      "cinemaos",
+      "bnkhub",
+    ]);
+    expect(servers[2].priority).toBe(3);
+    expect(isPrivateStreamServer(servers[2])).toBe(true);
+    expect(isValidPlayerServerTemplate(servers[2].movie_url)).toBe(true);
+    expect(isValidPlayerServerTemplate(servers[2].tv_url)).toBe(true);
     expect(
-      buildPlayerServerUrl(DEFAULT_PLAYER_SERVERS[0], "movie", { tmdbId: 550 })
+      buildPlayerServerUrl(servers[2], "movie", { tmdbId: 550 })
     ).toBe("bnkhub://movie/550");
     expect(
-      buildPlayerServerUrl(DEFAULT_PLAYER_SERVERS[0], "tv", { tmdbId: 1396, season: 1, episode: 2 })
+      buildPlayerServerUrl(servers[2], "tv", { tmdbId: 1396, season: 1, episode: 2 })
     ).toBe("bnkhub://tv/1396/1/2");
   });
 
