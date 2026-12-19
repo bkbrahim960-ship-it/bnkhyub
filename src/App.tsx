@@ -214,6 +214,8 @@ const AppContent = () => {
                           <Route path="/terms" element={<Terms />} />
                           <Route path="/faq" element={<Faq />} />
                           <Route path="/download" element={<Download />} />
+                          <Route path="/tv" element={<Download />} />
+                          <Route path="/dl" element={<Download />} />
 
                           <Route path="/remote" element={<Remote />} />
                           <Route path="/person/:id" element={<Person />} />

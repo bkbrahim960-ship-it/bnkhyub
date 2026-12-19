@@ -1,13 +1,18 @@
+import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/context/LanguageContext";
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Cpu,
   Download as DownloadIcon,
   HardDrive,
   Info,
   Layers,
+  QrCode,
   ShieldCheck,
   Smartphone,
   Tablet,
@@ -16,6 +21,7 @@ import {
 
 const RELEASE_BASE =
   "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.5";
+const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 
 interface ApkVariant {
   id: string;
@@ -70,6 +76,17 @@ const TV_VARIANTS: ApkVariant[] = [
 export default function Download() {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
+  const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
+
+  const copyUrl = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedTarget(key);
+      setTimeout(() => setCopiedTarget((prev) => (prev === key ? null : prev)), 2200);
+    } catch {
+      // Ignore clipboard errors in restricted browsers
+    }
+  };
 
   return (
     <Layout>
@@ -427,6 +444,67 @@ export default function Download() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Downloader (AFTVnews) + QR Code Section */}
+        <section className="rounded-2xl border border-accent/30 bg-gradient-to-br from-[#130816] via-[#0c0a10] to-[#09090d] p-6 md:p-8">
+          <div className="grid gap-8 md:grid-cols-[1fr_auto] items-center">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent text-xs font-bold">
+                <QrCode className="w-3.5 h-3.5" />
+                <span>{isAr ? "تطبيق Downloader على التلفاز" : "Via l'application Downloader (TV)"}</span>
+              </div>
+
+              <h2 className="font-display text-xl md:text-2xl font-bold text-white">
+                {isAr
+                  ? "التثبيت السريع عبر Downloader"
+                  : "Installation rapide avec Downloader"}
+              </h2>
+
+              <p className="text-xs md:text-sm text-white/70 leading-relaxed max-w-2xl">
+                {isAr
+                  ? "افتح تطبيق Downloader على جهاز Android TV أو Fire TV، ثم اكتب الرابط المختصر التالي أو امسح رمز QR لفتح صفحة التحميل مباشرة:"
+                  : "Ouvrez l'application Downloader sur votre Android TV ou Fire TV, puis saisissez le lien court ci-dessous ou scannez le QR code :"}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 font-mono text-xs md:text-sm text-white select-all">
+                  <span>{DOWNLOAD_SHORT_URL}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyUrl("short", DOWNLOAD_SHORT_URL)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-accent text-white text-xs font-bold hover:opacity-90 transition-all"
+                >
+                  {copiedTarget === "short" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  <span>
+                    {copiedTarget === "short"
+                      ? isAr
+                        ? "تم النسخ"
+                        : "Copié"
+                      : isAr
+                        ? "نسخ الرابط"
+                        : "Copier le lien"}
+                  </span>
+                </button>
+              </div>
+
+              <p className="text-[11px] text-white/50">
+                {isAr
+                  ? "لإنشاء كود رقمي قصير خاص بـ Downloader: الصق هذا الرابط في go.aftvnews.com واحفظ الرقم الناتج."
+                  : "Pour obtenir un code numérique Downloader : collez ce lien sur go.aftvnews.com."}
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center gap-2 justify-self-center">
+              <div className="p-3 rounded-2xl bg-white shadow-lg">
+                <QRCodeSVG value={DOWNLOAD_SHORT_URL} size={136} level="M" />
+              </div>
+              <span className="text-[11px] text-white/60 font-medium">
+                {isAr ? "امسح الرمز بهاتفك" : "Scanner avec votre téléphone"}
+              </span>
+            </div>
           </div>
         </section>
 
