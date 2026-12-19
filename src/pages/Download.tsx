@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 const RELEASE_BASE =
-  "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.5";
+  "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.6";
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "7052962";
 
@@ -48,7 +48,7 @@ const TV_VARIANTS: ApkVariant[] = [
     descFr: "La plus rapide et légère pour la majorité des Android TV, TV Box et Fire TV récents.",
     size: "69.1 MB",
     arch: "ARM64 · 64-bit",
-    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.5-arm64-v8a.apk`,
+    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.6-arm64-v8a.apk`,
     recommended: true,
   },
   {
@@ -59,7 +59,7 @@ const TV_VARIANTS: ApkVariant[] = [
     descFr: "Conçue pour les anciens téléviseurs et boîtiers TV en architecture 32-bit.",
     size: "65.8 MB",
     arch: "ARMv7 · 32-bit",
-    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.5-armeabi-v7a.apk`,
+    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.6-armeabi-v7a.apk`,
   },
   {
     id: "universal",
@@ -99,7 +99,7 @@ export default function Download() {
             <div className="lg:col-span-6 space-y-6 text-center lg:text-start">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-semibold text-foreground/80">
                 <Tv className="w-3.5 h-3.5 text-accent" />
-                <span>{isAr ? "الإصدار الرسمي 1.1.5 · Android TV" : "Version officielle 1.1.5 · Android TV"}</span>
+                <span>{isAr ? "الإصدار الرسمي 1.1.6 · Android TV" : "Version officielle 1.1.6 · Android TV"}</span>
               </div>
 
               <h1 className="font-display text-3xl md:text-5xl font-black tracking-tight text-foreground leading-[1.15]">
@@ -220,8 +220,8 @@ export default function Download() {
             <h2 className="font-display text-base font-bold text-foreground">Android TV &amp; TV Box</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "النسخة الرسمية 1.1.5 جاهزة للتثبيت على التلفاز وأجهزة البث."
-                : "Version officielle 1.1.5 prête pour TV et boîtiers Android."}
+                ? "النسخة الرسمية 1.1.6 جاهزة للتثبيت على التلفاز وأجهزة البث."
+                : "Version officielle 1.1.6 prête pour TV et boîtiers Android."}
             </p>
           </div>
 
@@ -274,8 +274,8 @@ export default function Download() {
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
               {isAr
-                ? "جميع النسخ رسمية وموقّعة (v1.1.5)."
-                : "Toutes les versions sont officielles et signées (v1.1.5)."}
+                ? "جميع النسخ رسمية وموقّعة (v1.1.6)."
+                : "Toutes les versions sont officielles et signées (v1.1.6)."}
             </p>
           </div>
 
