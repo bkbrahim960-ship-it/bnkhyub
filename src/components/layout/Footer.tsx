@@ -5,11 +5,6 @@ import { Link } from "react-router-dom";
 import { Download, Smartphone, Tv } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
-const TV_APK_ARM64_URL =
-  "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.5/BNKHUB-TV-1.1.5-arm64-v8a.apk";
-const TV_APK_UNIVERSAL_URL =
-  "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/latest/download/BNKHUB-TV-Universal.apk";
-
 export const Footer = () => {
   const { lang, t } = useLanguage();
   const isAr = lang === "ar";
@@ -69,24 +64,13 @@ export const Footer = () => {
                 : "Profitez des films, séries et animés sur votre téléviseur avec navigation télécommande et synchronisation de compte."}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <a
-                href={TV_APK_ARM64_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-accent text-white hover:opacity-90 transition-all duration-200 text-sm font-bold shadow-accent"
+              <Link
+                to="/download"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-white hover:opacity-90 transition-all duration-200 text-sm font-bold shadow-accent"
               >
                 <Download className="w-4 h-4" />
-                <span>{isAr ? "تحميل للتلفاز (arm64-v8a · 69 MB)" : "Télécharger TV (arm64-v8a · 69 MB)"}</span>
-              </a>
-              <a
-                href={TV_APK_UNIVERSAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/5 border border-white/15 text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all duration-200 text-sm font-semibold"
-              >
-                <Download className="w-4 h-4 text-accent" />
-                <span>{isAr ? "النسخة الشاملة (Universal APK)" : "Version Universelle (Universal APK)"}</span>
-              </a>
+                <span>{isAr ? "الانتقال لصفحة التحميل (جميع النسخ)" : "Ouvrir la page de téléchargement"}</span>
+              </Link>
             </div>
             <p className="text-xs text-muted-foreground/80 flex items-center justify-center gap-1.5 pt-1">
               <Smartphone className="w-3.5 h-3.5 text-accent/80" />

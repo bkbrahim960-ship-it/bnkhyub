@@ -184,20 +184,24 @@ export const Sidebar = () => {
           </p>
         )}
 
-        <a
-          href="https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.5/BNKHUB-TV-1.1.5-arm64-v8a.apk"
-          target="_blank"
-          rel="noopener noreferrer"
-          title={!isExpanded ? (lang === "ar" ? "تطبيق التلفاز (Android TV)" : "App Android TV") : undefined}
-          className={`group ${navItemClass(false)}`}
+        <NavLink
+          to="/download"
+          data-tv-nav="main"
+          tabIndex={0}
+          title={!isExpanded ? (lang === "ar" ? "تحميل التطبيق (TV)" : "Télécharger l'app") : undefined}
+          className={({ isActive }) => `group ${navItemClass(isActive)}`}
         >
-          <Download className={iconClass(false)} />
-          {isExpanded && (
-            <span className="truncate">
-              {lang === "ar" ? "تطبيق التلفاز (TV)" : "App Android TV"}
-            </span>
+          {({ isActive }) => (
+            <>
+              <Download className={iconClass(isActive)} />
+              {isExpanded && (
+                <span className="truncate">
+                  {lang === "ar" ? "تحميل التطبيق (TV)" : "Télécharger App"}
+                </span>
+              )}
+            </>
           )}
-        </a>
+        </NavLink>
 
         <button
           type="button"
