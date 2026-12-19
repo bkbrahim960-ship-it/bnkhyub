@@ -15,6 +15,7 @@ import {
   Baby,
   LogIn,
   Tv,
+  Download,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
@@ -182,6 +183,21 @@ export const Sidebar = () => {
             {lang === "ar" ? "الحساب" : "Compte"}
           </p>
         )}
+
+        <a
+          href="https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.5/BNKHUB-TV-1.1.5-arm64-v8a.apk"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={!isExpanded ? (lang === "ar" ? "تطبيق التلفاز (Android TV)" : "App Android TV") : undefined}
+          className={`group ${navItemClass(false)}`}
+        >
+          <Download className={iconClass(false)} />
+          {isExpanded && (
+            <span className="truncate">
+              {lang === "ar" ? "تطبيق التلفاز (TV)" : "App Android TV"}
+            </span>
+          )}
+        </a>
 
         <button
           type="button"
