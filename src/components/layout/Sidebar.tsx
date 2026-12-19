@@ -1,7 +1,7 @@
 /**
- * BNKhub — Sidebar professionnel pour desktop/TV uniquement.
+ * BNKhub — Floating TV-style glass sidebar (collapsed pill + animated frosted panel).
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   Home,
@@ -28,57 +28,33 @@ export const Sidebar = () => {
   const { kidsMode, toggleKidsMode } = useSettings();
   const location = useLocation();
   const { isCollapsed, setIsCollapsed, isHovered, setIsHovered } = useSidebar();
+  const [iconOnlyPill, setIconOnlyPill] = useState(false);
 
+  // Brief label preview on route change, then tuck pill to icon-only like the TV app
   useEffect(() => {
-    if (isCollapsed) {
-      setIsHovered(true);
-      const timer = setTimeout(() => setIsHovered(false), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [location.pathname, isCollapsed, setIsHovered]);
+    setIconOnlyPill(false);
+    const timer = setTimeout(() => setIconOnlyPill(true), 2200);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle sidebar navigation if not typing in input
-      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) {
-        return;
-      }
-
-      // Right arrow: expand sidebar when collapsed
-      if (e.key === "ArrowRight" && isCollapsed && !isHovered) {
-        e.preventDefault();
-        setIsHovered(true);
-        return;
-      }
-
-      // Left arrow: collapse sidebar when expanded
-      if (e.key === "ArrowLeft" && !isCollapsed) {
-        e.preventDefault();
-        setIsCollapsed(true);
-        return;
-      }
-
-      // Escape: collapse sidebar smoothly
-      if (e.key === "Escape" && !isCollapsed) {
-        e.preventDefault();
-        setIsCollapsed(true);
-        setIsHovered(false);
-        return;
-      }
-
-      // Home: collapse sidebar and go to home
-      if (e.key === "Home") {
-        e.preventDefault();
-        setIsCollapsed(true);
-        setIsHovered(false);
-        window.location.href = "/";
-        return;
+      if (e.key === "m" || e.key === "M" || e.key === "Escape") {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+          return;
+        }
+        if (e.key === "Escape") {
+          setIsCollapsed(true);
+          setIsHovered(false);
+        } else {
+          setIsCollapsed(!isCollapsed);
+          setIsHovered(false);
+        }
       }
     };
-    
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, [isCollapsed, isHovered, setIsCollapsed, setIsHovered]);
+  }, [isCollapsed, setIsCollapsed, setIsHovered]);
 
   const navLinks = [
     { to: "/", label: t("nav_home"), icon: Home },
@@ -95,122 +71,151 @@ export const Sidebar = () => {
   }
 
   const isExpanded = !isCollapsed || isHovered;
+  const activeItem =
+    navLinks.find((l) => (l.to === "/" ? location.pathname === "/" : location.pathname.startsWith(l.to))) ||
+    (location.pathname.startsWith("/download") || location.pathname.startsWith("/tv")
+      ? { to: "/download", label: lang === "ar" ? "تحميل التطبيق" : "Télécharger", icon: Download }
+      : location.pathname.startsWith("/profile")
+        ? { to: "/profile", label: t("nav_profile"), icon: User }
+        : navLinks[0]);
+  const ActiveIcon = activeItem.icon;
 
   const navItemClass = (isActive: boolean) => {
     const base =
-      "relative flex items-center gap-3 rounded-xl font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
-    const size = isExpanded ? "px-4 py-3 text-base" : "justify-center p-3 mx-auto w-14 h-14";
-
+      "relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 origin-center hover:scale-[1.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
     if (isActive) {
       return kidsMode
-        ? `${base} ${size} bg-sky-500/15 text-sky-300 shadow-[inset_0_0_0_1px_rgba(56,189,248,0.25)]`
-        : `${base} ${size} bg-accent/15 text-accent shadow-[inset_0_0_0_1px_rgba(var(--accent-rgb),0.3)]`;
+        ? `${base} bg-sky-500/20 text-sky-300 shadow-[inset_0_0_0_1px_rgba(56,189,248,0.3)]`
+        : `${base} bg-accent/20 text-accent shadow-[inset_0_0_0_1px_rgba(var(--accent-rgb),0.35)]`;
     }
-    return `${base} ${size} text-foreground/55 hover:text-foreground hover:bg-white/[0.06]`;
+    return `${base} text-white/75 hover:text-white hover:bg-white/[0.08]`;
   };
 
   const iconClass = (isActive: boolean) =>
-    `w-[24px] h-[24px] shrink-0 ${
+    `w-[20px] h-[20px] shrink-0 transition-colors ${
       isActive
         ? kidsMode
           ? "text-sky-300"
           : "text-accent"
-        : "text-foreground/45 group-hover:text-foreground/80"
+        : "text-white/65 group-hover:text-white"
     }`;
 
   return (
-    <aside
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`hidden md:flex fixed left-0 top-0 bottom-0 z-[40] flex-col border-r transition-all duration-300 ease-out ${
-        kidsMode
-          ? "bg-[#0c1520]/30 border-sky-500/10"
-          : "bg-[#08080c]/30 border-white/[0.06]"
-      } backdrop-blur-3xl ${isExpanded ? "w-[240px] lg:w-[260px]" : "w-[72px]"}`}
-      role="navigation"
-      aria-label="Main navigation"
+    <div
+      className="hidden md:block"
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setIsCollapsed(true);
+      }}
     >
-      {/* Logo */}
-      <div className={`shrink-0 flex items-center border-b border-white/[0.06] ${isExpanded ? "px-5 h-[72px]" : "justify-center h-[72px]"}`}>
-        <Link to="/" className="flex items-center group overflow-hidden">
-          <img
-            src="/logo.png"
-            alt="BNKhub"
-            className={`object-contain transition-all duration-300 group-hover:scale-105 drop-shadow-[0_0_20px_rgba(var(--accent-rgb),0.35)] ${
-              isExpanded ? "h-16 lg:h-20 w-auto" : "h-10 w-10"
-            }`}
-          />
-        </Link>
-      </div>
-
-      {/* Navigation */}
-      <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden py-4 px-3 gap-1">
-        {isExpanded && (
-          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/25">
-            {lang === "ar" ? "التصفح" : "Navigation"}
-          </p>
-        )}
-
-        <nav className="flex flex-col gap-0.5">
-          {navLinks.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.to === "/"}
-              data-tv-nav="main"
-              tabIndex={0}
-              title={!isExpanded ? l.label : undefined}
-              className={({ isActive }) => `group ${navItemClass(isActive)}`}
-            >
-              {({ isActive }) => (
-                <>
-                  <l.icon className={iconClass(isActive)} />
-                  {isExpanded && <span className="truncate">{l.label}</span>}
-                  {isActive && !isExpanded && (
-                    <span className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full ${kidsMode ? "bg-sky-400" : "bg-accent"}`} />
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
-
-      {/* Bottom section */}
-      <div className="shrink-0 px-3 pb-4 pt-2 border-t border-white/[0.06] flex flex-col gap-0.5">
-        {isExpanded && (
-          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/25">
-            {lang === "ar" ? "الحساب" : "Compte"}
-          </p>
-        )}
-
-        <NavLink
-          to="/download"
-          data-tv-nav="main"
-          tabIndex={0}
-          title={!isExpanded ? (lang === "ar" ? "تحميل التطبيق (TV)" : "Télécharger l'app") : undefined}
-          className={({ isActive }) => `group ${navItemClass(isActive)}`}
+      {/* Collapsed Floating Pill (Top-Left, matches CollapsedSidebarPill in TV app) */}
+      <button
+        type="button"
+        onMouseEnter={() => setIsHovered(true)}
+        onClick={() => setIsCollapsed(false)}
+        aria-label={activeItem.label}
+        className={`fixed top-5 left-5 z-40 h-11 flex items-center rounded-full backdrop-blur-2xl transition-all duration-300 ease-out origin-top-left ${
+          kidsMode
+            ? "bg-[#0c1520]/80 border border-sky-400/30"
+            : "bg-[#111116]/75 border border-accent/25 shadow-[0_8px_30px_rgba(0,0,0,0.65)]"
+        } ${
+          isExpanded
+            ? "opacity-0 scale-90 pointer-events-none"
+            : "opacity-100 scale-100 hover:border-accent/50"
+        } ${iconOnlyPill ? "px-3" : "px-3.5 gap-2.5"}`}
+      >
+        <ActiveIcon className="w-5 h-5 text-white shrink-0" />
+        <span
+          className={`overflow-hidden whitespace-nowrap text-sm font-medium text-white transition-all duration-300 ${
+            iconOnlyPill ? "max-w-0 opacity-0" : "max-w-[140px] opacity-100"
+          }`}
         >
-          {({ isActive }) => (
-            <>
-              <Download className={iconClass(isActive)} />
-              {isExpanded && (
+          {activeItem.label}
+        </span>
+      </button>
+
+      {/* Expanded Floating Frosted-Glass Panel (matches ModernSidebarBlurPanel in TV app) */}
+      <aside
+        onMouseEnter={() => setIsHovered(true)}
+        role="navigation"
+        aria-label="Main navigation"
+        className={`fixed top-5 left-5 bottom-5 z-50 w-[252px] flex flex-col rounded-2xl backdrop-blur-3xl transition-all duration-300 ease-out origin-top-left ${
+          kidsMode
+            ? "bg-[#0c1520]/85 border border-sky-400/25"
+            : "bg-gradient-to-b from-[#14141a]/88 to-[#0b0b10]/92 border border-accent/25 shadow-[0_24px_70px_rgba(0,0,0,0.8)]"
+        } ${
+          isExpanded
+            ? "opacity-100 scale-100 translate-x-0 pointer-events-auto"
+            : "opacity-0 scale-95 -translate-x-2 pointer-events-none"
+        }`}
+      >
+        {/* Brand Wordmark */}
+        <div className="shrink-0 flex items-center justify-center pt-5 pb-3 px-5">
+          <Link to="/" className="flex items-center group" onClick={() => setIsHovered(false)}>
+            <img
+              src="/logo.png"
+              alt="BNKhub"
+              className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_20px_rgba(var(--accent-rgb),0.35)]"
+            />
+          </Link>
+        </div>
+
+        {/* Navigation Items */}
+        <div className="flex-1 flex flex-col justify-center overflow-y-auto overflow-x-hidden px-3.5 py-2">
+          <nav className="flex flex-col gap-1">
+            {navLinks.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.to === "/"}
+                data-tv-nav="main"
+                tabIndex={isExpanded ? 0 : -1}
+                onClick={() => {
+                  setIsHovered(false);
+                  setIsCollapsed(true);
+                }}
+                className={({ isActive }) => `group ${navItemClass(isActive)}`}
+              >
+                {({ isActive }) => (
+                  <>
+                    <l.icon className={iconClass(isActive)} />
+                    <span className="truncate">{l.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        {/* Bottom Actions */}
+        <div className="shrink-0 px-3.5 pb-4 pt-2 border-t border-white/[0.06] flex flex-col gap-1">
+          <NavLink
+            to="/download"
+            data-tv-nav="main"
+            tabIndex={isExpanded ? 0 : -1}
+            onClick={() => {
+              setIsHovered(false);
+              setIsCollapsed(true);
+            }}
+            className={({ isActive }) => `group ${navItemClass(isActive)}`}
+          >
+            {({ isActive }) => (
+              <>
+                <Download className={iconClass(isActive)} />
                 <span className="truncate">
                   {lang === "ar" ? "تحميل التطبيق (TV)" : "Télécharger App"}
                 </span>
-              )}
-            </>
-          )}
-        </NavLink>
+              </>
+            )}
+          </NavLink>
 
-        <button
-          type="button"
-          onClick={toggleKidsMode}
-          title={!isExpanded ? (kidsMode ? "Kids" : "Kids Mode") : undefined}
-          className={`group ${navItemClass(kidsMode)}`}
-        >
-          <Baby className={iconClass(kidsMode)} />
-          {isExpanded && (
+          <button
+            type="button"
+            tabIndex={isExpanded ? 0 : -1}
+            onClick={toggleKidsMode}
+            className={`group ${navItemClass(kidsMode)}`}
+          >
+            <Baby className={iconClass(kidsMode)} />
             <span className="truncate">
               {kidsMode
                 ? lang === "ar"
@@ -220,40 +225,47 @@ export const Sidebar = () => {
                   ? "وضع الأطفال"
                   : "Mode Enfants"}
             </span>
-          )}
-        </button>
+          </button>
 
-        {!user && (
+          {!user && (
+            <NavLink
+              to="/auth-desktop"
+              tabIndex={isExpanded ? 0 : -1}
+              onClick={() => {
+                setIsHovered(false);
+                setIsCollapsed(true);
+              }}
+              className={({ isActive }) => `group ${navItemClass(isActive)}`}
+            >
+              {({ isActive }) => (
+                <>
+                  <LogIn className={iconClass(isActive)} />
+                  <span className="truncate">{t("auth_signin")}</span>
+                </>
+              )}
+            </NavLink>
+          )}
+
           <NavLink
-            to="/auth-desktop"
-            title={!isExpanded ? t("auth_signin") : undefined}
+            to="/profile"
+            end
+            data-tv-nav="main"
+            tabIndex={isExpanded ? 0 : -1}
+            onClick={() => {
+              setIsHovered(false);
+              setIsCollapsed(true);
+            }}
             className={({ isActive }) => `group ${navItemClass(isActive)}`}
           >
             {({ isActive }) => (
               <>
-                <LogIn className={iconClass(isActive)} />
-                {isExpanded && <span className="truncate">{t("auth_signin")}</span>}
+                <User className={iconClass(isActive)} />
+                <span className="truncate">{t("nav_profile")}</span>
               </>
             )}
           </NavLink>
-        )}
-
-        <NavLink
-          to="/profile"
-          end
-          data-tv-nav="main"
-          tabIndex={0}
-          title={!isExpanded ? t("nav_profile") : undefined}
-          className={({ isActive }) => `group ${navItemClass(isActive)}`}
-        >
-          {({ isActive }) => (
-            <>
-              <User className={iconClass(isActive)} />
-              {isExpanded && <span className="truncate">{t("nav_profile")}</span>}
-            </>
-          )}
-        </NavLink>
-      </div>
-    </aside>
+        </div>
+      </aside>
+    </div>
   );
 };

@@ -6,7 +6,7 @@ import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
 import { Sidebar } from "./Sidebar";
 import { InstallCard } from "@/components/pwa/InstallCard";
-import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
+import { SidebarProvider } from "@/context/SidebarContext";
 
 const Footer = () => (
   <footer className="w-full py-6 text-center text-white/50 text-xs sm:text-sm mt-auto border-t border-white/5">
@@ -24,21 +24,12 @@ const Footer = () => (
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const mainPadding = "md:pb-8";
-  const { isCollapsed, isHovered } = useSidebar();
-  
-  const isExpanded = !isCollapsed || isHovered;
-  const sidebarWidth = isExpanded ? 240 : 72;
 
   return (
     <>
       <Sidebar />
-      {/* Desktop Layout - with sidebar offset using padding */}
-      <div 
-        className="hidden md:flex md:flex-col min-h-screen bg-surface-primary transition-all duration-300 ease-out"
-        style={{
-          paddingLeft: `${sidebarWidth}px`
-        }}
-      >
+      {/* Desktop Layout - full width with floating TV-style sidebar overlay */}
+      <div className="hidden md:flex md:flex-col min-h-screen bg-surface-primary">
         <Header />
         <main className={`flex-1 flex flex-col pb-24 ${mainPadding}`}>
           {children}
