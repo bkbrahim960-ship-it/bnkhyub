@@ -1,10 +1,8 @@
-import { useState, useEffect, useRef } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { Baby } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-import { useImmersiveMode } from "@/hooks/useImmersiveMode";
 
 /** Inline smiley SVG — avoids static-importing Profile.tsx so it can be lazy-loaded */
 const SmileSVG = () => (
@@ -18,38 +16,12 @@ const SmileSVG = () => (
 export const BottomNav = () => {
   const { user } = useAuth();
   const { kidsMode, toggleKidsMode } = useSettings();
-  const [isVisible, setIsVisible] = useState(true);
-  const lastScrollY = useRef(0);
-  const immersiveHidden = useImmersiveMode();
 
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-          if (currentScrollY > lastScrollY.current && currentScrollY > 50) {
-            setIsVisible(false);
-          } else {
-            setIsVisible(true);
-          }
-          lastScrollY.current = currentScrollY;
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
   return (
     <div 
-      className={`md:hidden fixed bottom-4 inset-x-4 z-50 pointer-events-none transition-all duration-500 ease-out transform-gpu will-change-transform ${
-        (isVisible && !immersiveHidden) ? "translate-y-0 opacity-100" : "translate-y-28 opacity-0 pointer-events-none"
-      }`}
+      className="md:hidden fixed bottom-4 inset-x-4 z-50 pointer-events-none transition-all duration-300"
     >
-      <div className="mx-auto flex items-center justify-around gap-4 sm:gap-8 p-1.5 rounded-full bg-black/60 backdrop-blur-3xl border border-white/10 shadow-2xl w-fit px-6 sm:px-10 pointer-events-auto">
+      <div className="mx-auto flex items-center justify-around gap-4 sm:gap-8 p-1.5 rounded-full bg-[#121218]/45 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] w-fit px-6 sm:px-10 pointer-events-auto">
         
         {/* Profile Avatar Button */}
         <NavLink

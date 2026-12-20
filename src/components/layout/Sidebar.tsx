@@ -1,8 +1,7 @@
 /**
- * BNKhub — Top floating frosted-glass navigation (TV-app style collapsed pill + expanded animated bar).
+ * BNKhub — Persistent top floating frosted-glass navigation bar.
  */
-import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   Home,
   Clapperboard,
@@ -20,41 +19,11 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
-import { useSidebar } from "@/context/SidebarContext";
 
 export const Sidebar = () => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
   const { kidsMode, toggleKidsMode } = useSettings();
-  const location = useLocation();
-  const { isCollapsed, setIsCollapsed, isHovered, setIsHovered } = useSidebar();
-  const [iconOnlyPill, setIconOnlyPill] = useState(false);
-
-  // Show active route label briefly on route change, then tuck pill to icon-only like TV app
-  useEffect(() => {
-    setIconOnlyPill(false);
-    const timer = setTimeout(() => setIconOnlyPill(true), 2200);
-    return () => clearTimeout(timer);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "m" || e.key === "M" || e.key === "Escape") {
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-          return;
-        }
-        if (e.key === "Escape") {
-          setIsCollapsed(true);
-          setIsHovered(false);
-        } else {
-          setIsCollapsed(!isCollapsed);
-          setIsHovered(false);
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
-    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, [isCollapsed, setIsCollapsed, setIsHovered]);
 
   const navLinks = [
     { to: "/", label: t("nav_home"), icon: Home },
@@ -70,14 +39,6 @@ export const Sidebar = () => {
   if (user?.email === "bkbrahim960@gmail.com") {
     navLinks.push({ to: "/admin", label: t("nav_admin"), icon: Settings });
   }
-
-  const isExpanded = !isCollapsed || isHovered;
-  const activeItem =
-    navLinks.find((l) => (l.to === "/" ? location.pathname === "/" : location.pathname.startsWith(l.to))) ||
-    (location.pathname.startsWith("/profile")
-      ? { to: "/profile", label: t("nav_profile"), icon: User }
-      : navLinks[0]);
-  const ActiveIcon = activeItem.icon;
 
   const navItemClass = (isActive: boolean) => {
     const base =
@@ -100,57 +61,18 @@ export const Sidebar = () => {
     }`;
 
   return (
-    <div
-      className="hidden md:block"
-      onMouseLeave={() => {
-        setIsHovered(false);
-        setIsCollapsed(true);
-      }}
-    >
-      {/* 1. Collapsed Top-Center Floating Pill (matches CollapsedSidebarPill in TV app) */}
-      <div className="fixed top-4 inset-x-0 z-40 flex justify-center pointer-events-none">
-        <button
-          type="button"
-          onMouseEnter={() => setIsHovered(true)}
-          onClick={() => setIsCollapsed(false)}
-          aria-label={activeItem.label}
-          className={`pointer-events-auto h-12 flex items-center rounded-full backdrop-blur-2xl transition-all duration-300 ease-out origin-top ${
-            kidsMode
-              ? "bg-[#0c1520]/85 border border-sky-400/30"
-              : "bg-[#111116]/80 border border-accent/30 shadow-[0_10px_35px_rgba(0,0,0,0.7)]"
-          } ${
-            isExpanded
-              ? "opacity-0 scale-90 -translate-y-1 pointer-events-none"
-              : "opacity-100 scale-100 translate-y-0 hover:border-accent/60 hover:scale-105"
-          } ${iconOnlyPill ? "px-3.5" : "px-4 gap-3"}`}
-        >
-          <ActiveIcon className="w-5 h-5 text-accent shrink-0" />
-          <span
-            className={`overflow-hidden whitespace-nowrap text-sm font-semibold text-white transition-all duration-300 ${
-              iconOnlyPill ? "max-w-0 opacity-0" : "max-w-[160px] opacity-100"
-            }`}
-          >
-            {activeItem.label}
-          </span>
-        </button>
-      </div>
-
-      {/* 2. Expanded Top Floating Frosted-Glass Bar (matches ModernSidebarBlurPanel design & motion) */}
+    <div className="hidden md:block">
+      {/* Persistent Top Floating Frosted-Glass Bar */}
       <header
         role="navigation"
         aria-label="Main navigation"
         className="fixed top-4 inset-x-4 z-50 flex justify-center pointer-events-none"
       >
         <div
-          onMouseEnter={() => setIsHovered(true)}
-          className={`max-w-[97vw] flex items-center gap-3 px-5 py-2.5 rounded-3xl backdrop-blur-3xl transition-all duration-300 ease-out origin-top ${
+          className={`pointer-events-auto max-w-[97vw] flex items-center gap-3 px-5 py-2.5 rounded-3xl backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 ${
             kidsMode
-              ? "bg-[#0c1520]/90 border border-sky-400/30 shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
-              : "bg-gradient-to-b from-[#16161d]/92 to-[#0b0b10]/94 border border-accent/30 shadow-[0_24px_75px_rgba(0,0,0,0.85)]"
-          } ${
-            isExpanded
-              ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
-              : "opacity-0 scale-95 -translate-y-3 pointer-events-none"
+              ? "bg-[#0c1520]/45 border border-sky-400/30 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(125,211,252,0.18)]"
+              : "bg-[#121218]/45 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]"
           }`}
         >
           {/* Brand Logo */}
@@ -158,10 +80,6 @@ export const Sidebar = () => {
             to="/"
             className="shrink-0 flex items-center px-2 py-1 group"
             aria-label="BNKhub"
-            onClick={() => {
-              setIsHovered(false);
-              setIsCollapsed(true);
-            }}
           >
             <img
               src="/logo.png"
@@ -170,7 +88,7 @@ export const Sidebar = () => {
             />
           </Link>
 
-          <div className="h-7 w-px bg-white/10 shrink-0" />
+          <div className="h-7 w-px bg-white/15 shrink-0" />
 
           {/* Navigation Links */}
           <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -180,11 +98,6 @@ export const Sidebar = () => {
                 to={l.to}
                 end={l.to === "/"}
                 data-tv-nav="main"
-                tabIndex={isExpanded ? 0 : -1}
-                onClick={() => {
-                  setIsHovered(false);
-                  setIsCollapsed(true);
-                }}
                 className={({ isActive }) => `group ${navItemClass(isActive)}`}
               >
                 {({ isActive }) => (
@@ -197,13 +110,12 @@ export const Sidebar = () => {
             ))}
           </nav>
 
-          <div className="h-7 w-px bg-white/10 shrink-0" />
+          <div className="h-7 w-px bg-white/15 shrink-0" />
 
           {/* Right Actions: Kids + Sign In + Profile */}
           <div className="shrink-0 flex items-center gap-1.5">
             <button
               type="button"
-              tabIndex={isExpanded ? 0 : -1}
               onClick={toggleKidsMode}
               title={
                 kidsMode
@@ -223,11 +135,6 @@ export const Sidebar = () => {
             {!user && (
               <NavLink
                 to="/auth-desktop"
-                tabIndex={isExpanded ? 0 : -1}
-                onClick={() => {
-                  setIsHovered(false);
-                  setIsCollapsed(true);
-                }}
                 className={({ isActive }) => `group ${navItemClass(isActive)}`}
               >
                 {({ isActive }) => (
@@ -243,11 +150,6 @@ export const Sidebar = () => {
               to="/profile"
               end
               data-tv-nav="main"
-              tabIndex={isExpanded ? 0 : -1}
-              onClick={() => {
-                setIsHovered(false);
-                setIsCollapsed(true);
-              }}
               className={({ isActive }) => `group ${navItemClass(isActive)}`}
             >
               {({ isActive }) => (

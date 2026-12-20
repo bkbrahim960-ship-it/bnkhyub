@@ -7,13 +7,11 @@ import { useState } from "react";
 import { Search, Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
-import { useImmersiveMode } from "@/hooks/useImmersiveMode";
 
 export const Header = () => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const immersiveHidden = useImmersiveMode();
 
   const navLinks = [
     { to: "/", label: t("nav_home") },
@@ -31,9 +29,7 @@ export const Header = () => {
 
   return (
     <header
-      className={`md:hidden fixed top-0 inset-x-0 z-[100] pt-safe bg-gradient-to-b from-black/80 to-transparent transition-all duration-500 ${
-        immersiveHidden ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
-      }`}
+      className="md:hidden fixed top-0 inset-x-0 z-[100] pt-safe bg-[#121218]/45 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)] transition-all duration-300"
     >
       <div className="w-full px-4 flex items-center justify-between h-16">
         <Link to="/" className="flex items-center group shrink-0">
