@@ -94,16 +94,20 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
     >
       <Link
         to={finalPath}
-        className="relative block"
+        className="group relative block focus:outline-none"
         onMouseDown={handlePressStart}
         onMouseUp={handlePressEnd}
         onMouseLeave={handlePressEnd}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
       >
-        {/* Poster Container */}
-        <div className={`relative aspect-[2/3] rounded-lg overflow-hidden bg-gradient-to-br from-[#141414] via-[#1f1f1f] to-[#141414] transition-all duration-300 group ${isPressed ? 'scale-95' : ''}`}>
-          {!loaded && <div className="absolute inset-0 shimmer-gold" />}
+        {/* Poster Container (TV-app style: clean rounded-xl, crisp accent focus ring, subtle scale) */}
+        <div
+          className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.07] transition-all duration-300 ease-out group group-hover:scale-[1.045] group-hover:border-accent/80 group-hover:ring-2 group-hover:ring-accent/70 group-hover:shadow-[0_14px_34px_-10px_hsl(var(--accent)/0.45)] group-focus-visible:scale-[1.045] group-focus-visible:ring-2 group-focus-visible:ring-accent ${
+            isPressed ? "scale-95" : ""
+          }`}
+        >
+          {!loaded && <div className="absolute inset-0 bg-white/[0.05] animate-pulse" />}
 
           {poster ? (
             <img
@@ -114,74 +118,46 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
               loading="lazy"
               decoding="async"
               onLoad={() => setLoaded(true)}
-              className={`w-full h-full object-cover transition-transform duration-500 ${
+              className={`w-full h-full object-cover transition-all duration-500 ${
                 loaded ? "opacity-100" : "opacity-0"
-              } group-hover:scale-110`}
+              } group-hover:scale-105`}
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-white/5 text-muted-foreground text-[10px] p-2 text-center font-display italic">
+            <div className="w-full h-full flex items-center justify-center bg-white/5 text-muted-foreground text-[10px] p-2 text-center font-display">
               {title}
             </div>
           )}
 
-          {/* Site Logo (Top Right - Raised Up) */}
-          <div className="absolute -top-0.5 right-0.5 z-10 pointer-events-none">
-            <img
-              src="/logo.png"
-              alt="BNK"
-              className="h-5 sm:h-6 md:h-7 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
-            />
-          </div>
+          {/* Subtle bottom scrim */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/75 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
 
-          {/* Rating Badge (Top Left - Inline TMDB SVG) */}
+          {/* Clean Rating Pill (Top Left, TV-app style) */}
           {typeof rating === "number" && rating > 0 && (
-            <div className="absolute top-1 left-1 z-10 flex items-center gap-1 bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded-md border border-white/10">
-              <svg viewBox="0 0 48 20" className="w-7 h-3 shrink-0" aria-label="TMDB">
-                <defs>
-                  <linearGradient id="tmdb-card-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#90CEA1" />
-                    <stop offset="100%" stopColor="#01B4E4" />
-                  </linearGradient>
-                </defs>
-                <rect width="48" height="20" rx="4" fill="#0d253f" />
-                <text x="24" y="13.5" textAnchor="middle" fill="url(#tmdb-card-grad)" fontSize="10.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.5">TMDB</text>
-              </svg>
-              <span className="text-[10px] sm:text-[11px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+            <div className="absolute top-2 left-2 z-10 flex items-center gap-1 bg-black/65 backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/10">
+              <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
+              <span className="text-[10px] font-bold text-white">
                 {rating.toFixed(1)}
               </span>
             </div>
           )}
 
-          {/* Quality Badge (Bottom Right - No Background) */}
-          <div className="absolute bottom-1 right-1 z-10">
-            <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-accent drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-              {type === "movie" ? "4K UHD" : "SÉRIE"}
-            </span>
-          </div>
-
-          {/* Hover Overlay */}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-black shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-              <Play className="w-4 h-4 fill-current" />
+          {/* Hover Play Overlay (TV-app frosted glass button) */}
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+            <div className="w-11 h-11 rounded-full bg-accent/90 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-[0_0_24px_hsl(var(--accent)/0.6)] scale-90 group-hover:scale-100 transition-transform duration-300">
+              <Play className="w-4 h-4 fill-current ms-0.5" />
             </div>
           </div>
         </div>
 
-        {/* Title and Info Below the Card */}
-        <div className="mt-2 px-0.5">
-          <h3 className="font-body font-bold text-[10px] sm:text-[11px] md:text-[12px] text-foreground line-clamp-2 mb-0.5
-            transition-all duration-300 group-hover:text-accent group-hover:drop-shadow-[0_0_10px_rgba(255,0,200,0.3)]">
+        {/* Title and Info Below the Card (TV-app clean metadata) */}
+        <div className="mt-2.5 px-0.5">
+          <h3 className="font-body font-semibold text-[11px] sm:text-xs text-foreground/95 line-clamp-1 mb-0.5 transition-colors duration-200 group-hover:text-accent">
             {title}
           </h3>
-          <div className="flex items-center gap-1.5">
-            {year && (
-              <span className="text-[9px] sm:text-[10px] text-muted-foreground font-medium
-                transition-all duration-300 group-hover:text-white/80">
-                {year}
-              </span>
-            )}
-            <span className="text-[8px] sm:text-[9px] text-accent font-black uppercase tracking-widest
-              transition-all duration-300 group-hover:drop-shadow-[0_0_8px_rgba(255,0,200,0.5)]">
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            {year && <span>{year}</span>}
+            {year && <span className="opacity-40">·</span>}
+            <span className="text-accent/90 font-semibold">
               {type === "movie" ? t("card_type_movie") : t("card_type_series")}
             </span>
           </div>

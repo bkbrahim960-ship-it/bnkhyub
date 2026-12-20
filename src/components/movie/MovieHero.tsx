@@ -103,9 +103,9 @@ export const MovieHero = ({ items }: Props) => {
 
 
 
-      {/* Overlays */}
-      <div className="absolute inset-0 z-[2] grain opacity-20" />
-      <div className={`absolute inset-0 z-[3] bg-gradient-to-t ${kidsMode ? 'from-background via-background/40' : 'from-surface-primary via-surface-primary/50'} to-transparent`} />
+      {/* Overlays (TV-app style clean side & bottom scrims) */}
+      <div className={`absolute inset-0 z-[3] bg-gradient-to-t ${kidsMode ? 'from-background via-background/45' : 'from-surface-primary via-surface-primary/45'} to-transparent`} />
+      <div className={`absolute inset-0 z-[3] bg-gradient-to-r ${kidsMode ? 'from-background/85 via-background/30' : 'from-surface-primary/85 via-surface-primary/25'} to-transparent`} />
       
 
 
@@ -144,7 +144,7 @@ export const MovieHero = ({ items }: Props) => {
               to={infoPath}
               data-tv-nav="main"
               tabIndex={0}
-              className="inline-flex items-center gap-3 px-6 md:px-8 py-3.5 md:py-5 rounded-full border border-border bg-surface-elevated/60 backdrop-blur hover:bg-surface-elevated transition-all text-sm md:text-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex items-center gap-3 px-6 md:px-8 py-3.5 md:py-5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-2xl hover:bg-white/[0.15] hover:border-accent/60 hover:scale-[1.03] transition-all duration-300 text-sm md:text-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Info className="w-5 h-5 md:w-6 md:h-6" />
               {t("hero_info")}
