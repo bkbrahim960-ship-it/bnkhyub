@@ -21,7 +21,7 @@ import {
 const RELEASE_BASE =
   "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.6";
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
-const DOWNLOADER_CODE = "7052962";
+const DOWNLOADER_CODE = "6697345";
 
 interface ApkVariant {
   id: string;
@@ -339,7 +339,7 @@ export default function Download() {
           </div>
         </section>
 
-        {/* Downloader Code (7052962) + QR + Steps */}
+        {/* Downloader Code (6697345) + QR + Steps */}
         <section className="rounded-3xl border border-border bg-card/70 backdrop-blur-2xl p-6 md:p-8 space-y-8">
           <div className="grid gap-8 md:grid-cols-[1fr_auto] items-center">
             <div className="space-y-4">
