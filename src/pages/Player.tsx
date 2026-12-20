@@ -176,10 +176,10 @@ export default function Player() {
   };
 
   const activeServer = playerServers[activeSourceIndex];
-  const isPrivateStreamActive = Boolean(
-    (customUrl && !/youtube\.com|youtu\.be|vimeo\.com/i.test(customUrl)) ||
-      (!customUrl && isPrivateStreamServer(activeServer))
+  const isDirectCustomMedia = Boolean(
+    customUrl && /\.(mp4|mkv|webm|mov|m4v|m3u8)(?:[?#].*)?$/i.test(customUrl)
   );
+  const isPrivateStreamActive = isDirectCustomMedia || (!customUrl && isPrivateStreamServer(activeServer));
   const nextEpisodeObj =
     !isMovie && hasNext && seasonData?.episodes
       ? seasonData.episodes.find((ep) => ep.episode_number === (episode || 1) + 1)

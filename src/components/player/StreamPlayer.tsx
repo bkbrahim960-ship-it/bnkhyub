@@ -1089,7 +1089,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                 <RefreshCw className="w-4 h-4" />
                 {L.retry}
               </button>
-              {fallbackServers
+              {!customUrl && fallbackServers
                 .filter((s) => s.server_key !== "bnkhub")
                 .map((srv) => (
                   <button
@@ -1552,7 +1552,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                   })}
                 </div>
 
-                {fallbackServers.filter((s) => s.server_key !== "bnkhub").length > 0 && (
+                {!customUrl && fallbackServers.filter((s) => s.server_key !== "bnkhub").length > 0 && (
                   <div className="pt-3 space-y-2">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-white/50">{L.fallbackServers}</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-2">

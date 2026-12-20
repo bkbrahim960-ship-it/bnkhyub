@@ -161,7 +161,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, Props>(({
 
   const activeServer = playerServers[sourceIndex];
   const isDirectCustomMedia = Boolean(
-    effectiveCustomUrl && !/youtube\.com|youtu\.be|vimeo\.com/i.test(effectiveCustomUrl)
+    effectiveCustomUrl && /\.(mp4|mkv|webm|mov|m4v|m3u8)(?:[?#].*)?$/i.test(effectiveCustomUrl)
   );
   const useStreamPlayer = isDirectCustomMedia || (!effectiveCustomUrl && isPrivateStreamServer(activeServer));
 

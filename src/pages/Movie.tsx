@@ -45,6 +45,7 @@ const Movie = () => {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   const [selectedEpisode, setSelectedEpisode] = useState<number>(1);
+  const [isKabyle, setIsKabyle] = useState(false);
   const navigate = useNavigate();
   const authPath = useAuthPath();
   const resumeRequested = params.get("resume") === "1";
@@ -78,6 +79,7 @@ const Movie = () => {
     if (!id) return;
     let canceled = false;
     setLoading(true);
+    setIsKabyle(false);
 
     const videoUrl = params.get("video_url");
 
@@ -87,6 +89,7 @@ const Movie = () => {
       const custom = getKabyleEntry(id);
 
       if (custom) {
+        setIsKabyle(true);
         setMovie({
           ...custom,
           title: custom.title,
@@ -381,12 +384,14 @@ const Movie = () => {
           </div>
 
           {/* Compact Server Switcher */}
-          <ServerSwitcher
-            sourceIndex={sourceIndex}
-            onSelect={setSourceIndex}
-            lang={lang}
-            servers={playerServers}
-          />
+          {!isKabyle && (
+            <ServerSwitcher
+              sourceIndex={sourceIndex}
+              onSelect={setSourceIndex}
+              lang={lang}
+              servers={playerServers}
+            />
+          )}
         </div>
         </div>
       </section>
