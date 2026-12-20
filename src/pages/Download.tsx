@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 const RELEASE_BASE =
-  "https://github.com/bkbrahim960-ship-it/bnkhyub/releases/download/tv-v1.1.6";
+  "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.7";
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "6697345";
 
@@ -48,7 +48,7 @@ const TV_VARIANTS: ApkVariant[] = [
     descFr: "La plus rapide et légère pour la majorité des Android TV, TV Box et Fire TV récents.",
     size: "69.1 MB",
     arch: "ARM64 · 64-bit",
-    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.6-arm64-v8a.apk`,
+    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.7-arm64-v8a.apk`,
     recommended: true,
   },
   {
@@ -59,7 +59,7 @@ const TV_VARIANTS: ApkVariant[] = [
     descFr: "Conçue pour les anciens téléviseurs et boîtiers TV en architecture 32-bit.",
     size: "65.8 MB",
     arch: "ARMv7 · 32-bit",
-    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.6-armeabi-v7a.apk`,
+    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.7-armeabi-v7a.apk`,
   },
   {
     id: "universal",
