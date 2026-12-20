@@ -2,6 +2,7 @@
  * BNKhub — Layout commun (Header + Sidebar (desktop) + BottomNav (mobile) + <main>).
  */
 import { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
 import { Sidebar } from "./Sidebar";
@@ -24,12 +25,14 @@ const Footer = () => (
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const mainPadding = "md:pb-8";
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
 
   return (
     <>
       <Sidebar />
-      {/* Desktop Layout - full width with top floating glass bar */}
-      <div className="hidden md:flex md:flex-col min-h-screen bg-surface-primary md:pt-16">
+      {/* Desktop Layout - full-bleed Hero on Home behind floating glass bar, padded on sub-pages */}
+      <div className={`hidden md:flex md:flex-col min-h-screen bg-surface-primary ${isHome ? "" : "md:pt-24"}`}>
         <Header />
         <main className={`flex-1 flex flex-col pb-24 ${mainPadding}`}>
           {children}

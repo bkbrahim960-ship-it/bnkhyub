@@ -299,12 +299,22 @@ const Home = () => {
         title={lang === "ar" ? "أحدث الأفلام والمسلسلات مجاناً" : "Derniers Films & Séries gratuits"} 
         description={lang === "ar" ? "شاهد وحمل أحدث الأفلام والمسلسلات بجودة عالية ومترجمة حصرياً على BNK HUB مجاناً." : "Regardez et téléchargez les derniers films et séries en HD exclusivement sur BNK HUB."}
       />
-      <MovieHero items={hero} />
+      <div className="relative">
+        <MovieHero items={hero} />
+        {/* Persistent top-right BNKHUB logo on desktop matching the TV app */}
+        <div className="hidden md:block pointer-events-none absolute top-24 right-8 z-20">
+          <img
+            src="/logo.png"
+            alt="BNKHUB"
+            className="h-10 w-auto object-contain opacity-90 drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)]"
+          />
+        </div>
+      </div>
 
-      <div className="relative z-30 -mt-6 sm:-mt-10 pb-12">
-        {/* Personal Hub Zone */}
-        <div className="relative rounded-t-[2rem] sm:rounded-t-[2.5rem] bg-gradient-to-b from-accent/[0.06] via-white/[0.015] to-transparent pt-4 sm:pt-6">
-          <div className="min-w-0 space-y-2 sm:space-y-4">
+      <div className="relative z-30 -mt-6 sm:-mt-10 md:-mt-20 pb-12">
+        {/* Seamless TV-app row flow */}
+        <div className="relative rounded-t-[2rem] md:rounded-none bg-gradient-to-b from-accent/[0.06] via-white/[0.015] to-transparent md:bg-none pt-4 sm:pt-6 md:pt-0">
+          <div className="min-w-0 space-y-2 sm:space-y-4 md:space-y-5">
         <SectionErrorBoundary>
         <SmartPickButton />
         </SectionErrorBoundary>
@@ -381,8 +391,8 @@ const Home = () => {
             )}
 
             {/* International Spotlight Band */}
-            <div className="relative bg-gradient-to-br from-white/[0.03] via-surface-elevated/30 to-accent/[0.04] py-8 my-6 backdrop-blur-md">
-              <div className="container mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent-light">
+            <div className="relative bg-gradient-to-br from-white/[0.03] via-surface-elevated/30 to-accent/[0.04] md:bg-none py-8 md:py-2 my-6 md:my-2 backdrop-blur-md md:backdrop-blur-none">
+              <div className="container md:max-w-none md:px-7 mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent-light">
                 <Globe2 className="w-4 h-4" />
                 <span>{lang === "ar" ? "سينما ودراما عالمية" : "Cinéma & Séries du Monde"}</span>
               </div>
@@ -393,7 +403,7 @@ const Home = () => {
             <MovieRow title={t("section_top_rated")} items={topRated} loading={loading} />
 
             {/* Arabic Spotlight Band */}
-            <div className="relative bg-gradient-to-br from-accent/[0.04] via-transparent to-white/[0.02] py-6 my-4">
+            <div className="relative bg-gradient-to-br from-accent/[0.04] via-transparent to-white/[0.02] md:bg-none py-6 md:py-2 my-4 md:my-2">
               <DiscoverRow title={lang === "ar" ? "🇸🇦 أقوى الأفلام العربية" : "🇸🇦 Films Arabes"} originalLanguage="ar" type="movie" icon="🌟" />
               <DiscoverRow title={lang === "ar" ? "🇸🇦 المسلسلات العربية" : "🇸🇦 Séries Arabes"} originalLanguage="ar" type="tv" icon="📺" />
             </div>

@@ -73,7 +73,7 @@ export const MovieHero = ({ items }: Props) => {
 
   return (
     <section 
-      className="relative h-[65vh] md:h-[92vh] min-h-[400px] md:min-h-[560px] w-full overflow-hidden group"
+      className="relative h-[65vh] md:h-[90vh] lg:h-[94vh] min-h-[400px] md:min-h-[600px] w-full overflow-hidden group"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
