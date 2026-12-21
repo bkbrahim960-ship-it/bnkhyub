@@ -40,7 +40,24 @@ export const Header = () => {
           />
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <NavLink
+            to="/download"
+            className={({ isActive }) =>
+              `nav-download-cta group inline-flex items-center gap-1.5 rounded-full bg-white text-[#0b0b10] px-3 py-1.5 text-xs font-extrabold whitespace-nowrap transition-all duration-300 border border-white/90 active:scale-95 ${
+                isActive
+                  ? "ring-2 ring-accent/80 shadow-[0_0_22px_rgba(255,255,255,0.55),0_0_14px_hsl(var(--accent)/0.45)]"
+                  : "shadow-[0_0_18px_rgba(255,255,255,0.34),0_6px_18px_rgba(0,0,0,0.45)]"
+              }`
+            }
+            aria-label={lang === "ar" ? "تحميل التطبيق" : "Télécharger"}
+          >
+            <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+              <Download className="w-3 h-3 stroke-[2.6]" />
+              <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent ring-[1.5px] ring-white animate-pulse" />
+            </span>
+            <span>{lang === "ar" ? "تحميل" : "App"}</span>
+          </NavLink>
           <NavLink
             to="/search"
             className={({ isActive }) =>
@@ -94,7 +111,15 @@ export const Header = () => {
                 {l.label}
               </NavLink>
             ))}
-            <div className="mt-3 pt-3 border-t border-border">
+            <div className="mt-3 pt-3 border-t border-border space-y-1">
+              <NavLink
+                to="/download"
+                onClick={() => setMobileOpen(false)}
+                className="nav-download-cta flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-white text-[#0b0b10] text-sm font-extrabold shadow-[0_0_20px_rgba(255,255,255,0.3),0_8px_20px_rgba(0,0,0,0.4)] mb-2"
+              >
+                <Download className="w-4 h-4 text-accent stroke-[2.5]" />
+                <span>{lang === "ar" ? "تحميل التطبيق (هاتف وتلفاز)" : "Télécharger l'application"}</span>
+              </NavLink>
               <NavLink
                 to="/search"
                 onClick={() => setMobileOpen(false)}

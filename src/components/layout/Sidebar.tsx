@@ -33,7 +33,6 @@ export const Sidebar = () => {
     { to: "/coming-soon", label: lang === "ar" ? "قريباً" : "Bientôt", icon: CalendarClock },
     { to: "/matches", label: lang === "ar" ? "مباريات" : "Matches", icon: Tv },
     { to: "/search", label: t("nav_search"), icon: Search },
-    { to: "/download", label: lang === "ar" ? "التطبيق" : "App TV", icon: Download },
   ];
 
   if (user?.email === "bkbrahim960@gmail.com") {
@@ -112,8 +111,28 @@ export const Sidebar = () => {
 
           <div className="h-7 w-px bg-white/15 shrink-0" />
 
-          {/* Right Actions: Kids + Sign In + Profile */}
-          <div className="shrink-0 flex items-center gap-1.5">
+          {/* Right Actions: Download CTA + Kids + Sign In + Profile */}
+          <div className="shrink-0 flex items-center gap-2">
+            <NavLink
+              to="/download"
+              data-tv-nav="main"
+              className={({ isActive }) =>
+                `nav-download-cta group inline-flex items-center gap-2 rounded-full bg-white text-[#0b0b10] px-4 lg:px-5 py-2 lg:py-2.5 text-sm font-extrabold whitespace-nowrap transition-all duration-300 border border-white/90 hover:scale-[1.06] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  isActive
+                    ? "ring-2 ring-accent/80 shadow-[0_0_28px_rgba(255,255,255,0.55),0_0_18px_hsl(var(--accent)/0.45)]"
+                    : "shadow-[0_0_22px_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] hover:shadow-[0_0_32px_rgba(255,255,255,0.58),0_0_20px_hsl(var(--accent)/0.35)]"
+                }`
+              }
+            >
+              <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent transition-transform duration-300 group-hover:translate-y-0.5">
+                <Download className="w-3.5 h-3.5 stroke-[2.6]" />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white animate-pulse" />
+              </span>
+              <span className="tracking-tight">
+                {lang === "ar" ? "تحميل التطبيق" : "Télécharger"}
+              </span>
+            </NavLink>
+
             <button
               type="button"
               onClick={toggleKidsMode}

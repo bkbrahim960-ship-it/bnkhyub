@@ -53,10 +53,10 @@ export const Footer = () => {
           <div className="max-w-3xl mx-auto rounded-2xl bg-white/[0.03] border border-accent/25 p-6 md:p-8 text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/15 text-accent text-xs font-semibold">
               <Tv className="w-4 h-4" />
-              <span>{isAr ? "تطبيق التلفاز الرسمي" : "Application Officielle Android TV"}</span>
+              <span>{isAr ? "تطبيق BNKHUB الرسمي — هواتف وتابلت وتلفاز" : "Application officielle BNKHUB — mobile, tablette et TV"}</span>
             </div>
             <h4 className="font-display text-foreground text-xl md:text-2xl font-bold tracking-wide">
-              {isAr ? "حمّل تطبيق BNKHUB على Android TV" : "Télécharger BNKHUB sur Android TV"}
+              {isAr ? "حمّل تطبيق BNKHUB على هاتفك أو تلفازك" : "Télécharger BNKHUB sur votre téléphone ou téléviseur"}
             </h4>
             <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
               {isAr
@@ -76,8 +76,8 @@ export const Footer = () => {
               <Smartphone className="w-3.5 h-3.5 text-accent/80" />
               <span>
                 {isAr
-                  ? "نسخة الهاتف غير متوفرة بعد — قريبًا إن شاء الله"
-                  : "Version mobile bientôt disponible — Actuellement pour Android TV"}
+                  ? "متوفر الآن للهواتف والتابلت (Universal APK) ولأجهزة Android TV و Fire TV و TV Box"
+                  : "Disponible pour mobile et tablette (Universal APK) ainsi que Android TV, Fire TV et TV Box"}
               </span>
             </p>
           </div>

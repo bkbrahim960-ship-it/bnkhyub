@@ -523,6 +523,38 @@ html {
   animation-play-state: paused;
 }
 
+/* White eye-catching top-bar download CTA sheen */
+@keyframes navCtaSheen {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  55%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+.nav-download-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.nav-download-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.9) 50%,
+    transparent 100%
+  );
+  opacity: 0.7;
+  pointer-events: none;
+  animation: navCtaSheen 3.6s ease-in-out infinite;
+}
+
+.nav-download-cta:hover::after {
+  animation-duration: 1.8s;
+}
+
 /* Rotate device prompt */
 @keyframes rotate-phone {
   0% { transform: rotate(0deg); }
