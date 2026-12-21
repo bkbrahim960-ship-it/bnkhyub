@@ -18,8 +18,10 @@ import {
   Tv,
 } from "lucide-react";
 
-const RELEASE_BASE =
-  "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.13";
+const APP_VERSION = "1.1.20";
+// Always resolves to the newest release's universal APK, so the site needs no edit on each release.
+const UNIVERSAL_APK_URL =
+  "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/latest/download/BNKHUB-TV-Universal.apk";
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "6697345";
 
@@ -39,37 +41,17 @@ interface ApkVariant {
 
 const TV_VARIANTS: ApkVariant[] = [
   {
-    id: "arm64",
-    titleAr: "النسخة الحديثة (arm64-v8a)",
-    titleFr: "Version Moderne (arm64-v8a)",
-    badgeAr: "موصى به",
-    badgeFr: "Recommandé",
-    descAr: "الأخف والأسرع لمعظم أجهزة Android TV وTV Box وMi Box وFire TV الحديثة.",
-    descFr: "La plus rapide et légère pour la majorité des Android TV, TV Box et Fire TV récents.",
-    size: "69.1 MB",
-    arch: "ARM64 · 64-bit",
-    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.13-arm64-v8a.apk`,
-    recommended: true,
-  },
-  {
-    id: "armv7",
-    titleAr: "النسخة القديمة (armeabi-v7a)",
-    titleFr: "Version Classique (armeabi-v7a)",
-    descAr: "مخصّصة لأجهزة التلفاز وTV Box الأقدم التي تعمل بمعمارية 32-bit.",
-    descFr: "Conçue pour les anciens téléviseurs et boîtiers TV en architecture 32-bit.",
-    size: "65.8 MB",
-    arch: "ARMv7 · 32-bit",
-    url: `${RELEASE_BASE}/BNKHUB-TV-1.1.13-armeabi-v7a.apk`,
-  },
-  {
     id: "universal",
     titleAr: "النسخة الشاملة (Universal APK)",
     titleFr: "Version Universelle (Universal APK)",
-    descAr: "تعمل على جميع الأجهزة بدون استثناء — مناسبة إذا لم تعرف نوع معالج جهازك.",
-    descFr: "Compatible avec tous les appareils — idéale si vous ne connaissez pas votre processeur.",
-    size: "186.2 MB",
+    badgeAr: "موصى به",
+    badgeFr: "Recommandé",
+    descAr: "تعمل على جميع أجهزة Android TV وTV Box وFire TV بدون استثناء — مناسبة إذا لم تعرف نوع معالج جهازك.",
+    descFr: "Compatible avec tous les appareils Android TV, TV Box et Fire TV — idéale si vous ne connaissez pas votre processeur.",
+    size: "184.8 MB",
     arch: "Universal · All ABIs",
-    url: `${RELEASE_BASE}/BNKHUB-TV-Universal.apk`,
+    url: UNIVERSAL_APK_URL,
+    recommended: true,
   },
 ];
 
@@ -99,7 +81,7 @@ export default function Download() {
             <div className="lg:col-span-6 space-y-6 text-center lg:text-start">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-semibold text-foreground/80">
                 <Tv className="w-3.5 h-3.5 text-accent" />
-                <span>{isAr ? "الإصدار الرسمي 1.1.6 · Android TV" : "Version officielle 1.1.6 · Android TV"}</span>
+                <span>{isAr ? `الإصدار الرسمي ${APP_VERSION} · Android TV` : `Version officielle ${APP_VERSION} · Android TV`}</span>
               </div>
 
               <h1 className="font-display text-3xl md:text-5xl font-black tracking-tight text-foreground leading-[1.15]">
@@ -220,8 +202,8 @@ export default function Download() {
             <h2 className="font-display text-base font-bold text-foreground">Android TV &amp; TV Box</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "النسخة الرسمية 1.1.6 جاهزة للتثبيت على التلفاز وأجهزة البث."
-                : "Version officielle 1.1.6 prête pour TV et boîtiers Android."}
+                ? `النسخة الرسمية ${APP_VERSION} جاهزة للتثبيت على التلفاز وأجهزة البث.`
+                : `Version officielle ${APP_VERSION} prête pour TV et boîtiers Android.`}
             </p>
           </div>
 
@@ -274,12 +256,12 @@ export default function Download() {
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
               {isAr
-                ? "جميع النسخ رسمية وموقّعة (v1.1.6)."
-                : "Toutes les versions sont officielles et signées (v1.1.6)."}
+                ? `جميع النسخ رسمية وموقّعة (v${APP_VERSION}).`
+                : `Toutes les versions sont officielles et signées (v${APP_VERSION}).`}
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 max-w-xl mx-auto">
             {TV_VARIANTS.map((v) => (
               <div
                 key={v.id}
@@ -420,12 +402,12 @@ export default function Download() {
               <div className="rounded-xl bg-background/50 border border-border p-4 space-y-1">
                 <span className="text-xs font-bold text-accent">02</span>
                 <p className="font-semibold text-foreground">
-                  {isAr ? "حمّل arm64-v8a أو Universal" : "Téléchargez arm64-v8a ou Universal"}
+                  {isAr ? "حمّل النسخة الشاملة Universal" : "Téléchargez la version Universelle"}
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {isAr
-                    ? "ابدأ بنسخة arm64-v8a، وإذا لم تتوافق مع جهازك اختر النسخة الشاملة Universal."
-                    : "Commencez par arm64-v8a, sinon choisissez la version Universelle."}
+                    ? "اختر النسخة الشاملة Universal — تعمل على جميع الأجهزة."
+                    : "Choisissez la version Universelle — compatible avec tous les appareils."}
                 </p>
               </div>
               <div className="rounded-xl bg-background/50 border border-border p-4 space-y-1">
