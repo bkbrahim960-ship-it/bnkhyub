@@ -30,7 +30,7 @@ const LABELS: Record<Lang, { profile: string; matches: string; lang: string; kid
 };
 
 const ITEM_CLASS =
-  "group relative z-10 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl py-1.5 transition-transform duration-200 active:scale-95 focus:outline-none";
+  "group relative z-10 flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1 transition-transform duration-200 active:scale-95 focus:outline-none";
 
 const stripVariants: Variants = {
   hidden: { y: 110 },
@@ -144,16 +144,16 @@ export const BottomNav = () => {
       <>
         <span
           style={active ? { backgroundImage: "var(--gradient-accent)" } : undefined}
-          className={`grid h-10 w-10 place-items-center rounded-full transition-all duration-300 ${
+          className={`grid h-9 w-9 place-items-center rounded-full transition-all duration-300 ${
             active
-              ? "scale-105 text-white shadow-[0_8px_22px_-6px_hsl(var(--accent)/0.85)]"
+              ? "scale-105 text-white shadow-[0_6px_18px_-6px_hsl(var(--accent)/0.85)]"
               : "text-white/55 group-hover:text-white"
           }`}
         >
-          <Icon className="h-[22px] w-[22px]" strokeWidth={2.3} />
+          <Icon className="h-5 w-5" strokeWidth={2.3} />
         </span>
         <span
-          className={`text-[11px] font-semibold leading-none transition-colors duration-300 ${
+          className={`text-[10px] font-semibold leading-none transition-colors duration-300 ${
             active ? "text-white" : "text-white/45 group-hover:text-white/70"
           }`}
         >
@@ -173,7 +173,7 @@ export const BottomNav = () => {
       <div
         onPointerDown={onPointerDown}
         onClickCapture={onClickCapture}
-        className="pointer-events-auto flex w-full max-w-md touch-pan-y select-none items-stretch gap-1 rounded-3xl border border-white/15 bg-white/[0.07] p-1.5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]"
+        className="pointer-events-auto flex w-full max-w-md touch-pan-y select-none items-stretch gap-1 rounded-[20px] border border-white/15 bg-white/[0.07] p-1 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_14px_36px_-14px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]"
       >
         {/* Profil */}
         <NavLink
