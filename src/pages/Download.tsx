@@ -109,6 +109,21 @@ export default function Download() {
                   : `Version officielle ${APP_VERSION} · Android TV`}
               </span>
 
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3.5 py-1.5 text-xs font-medium text-foreground/80">
+                  <Tv className="h-4 w-4 text-accent" />
+                  {isAr ? "Android TV · Fire TV · TV Box" : "Android TV · Fire TV · TV Box"}
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3.5 py-1.5 text-xs font-medium text-foreground/80">
+                  <Smartphone className="h-4 w-4 text-accent" />
+                  {isAr ? "هاتف" : "Smartphone"}
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3.5 py-1.5 text-xs font-medium text-foreground/80">
+                  <Tablet className="h-4 w-4 text-accent" />
+                  {isAr ? "جهاز لوحي" : "Tablet"}
+                </span>
+              </div>
+
               <h1 className="font-display text-3xl font-black leading-[1.15] tracking-tight text-foreground md:text-5xl">
                 {isAr ? (
                   <>
@@ -172,105 +187,105 @@ export default function Download() {
             </div>
           </section>
 
-          {/* Main download card */}
-          <section className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent md:p-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
-                  <img src="/logo.png" alt="BNKHUB" className="h-8 w-auto object-contain" />
-                </div>
+          {/* Vos appareils / Your devices */}
+          <section className="space-y-6">
+            <div className="mx-auto max-w-md space-y-1 text-center">
+              <h2 className="font-display text-2xl font-bold text-foreground">
+                {isAr ? "اختر جهازك" : "Choose your device"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {isAr
+                  ? "واحدة نسخة Universal تعمل على جميع الأجهزة."
+                  : "One universal APK version that works on every device."}
+              </p>
+            </div>
 
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-xl font-bold text-foreground">
-                      {isAr
-                        ? "النسخة الشاملة (Universal APK) — لـ Android TV · Fire TV · TV Box"
-                        : "Version Universelle (Universal APK) — Android TV · Fire TV · TV Box"}
-                    </h2>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent">
+                <div className="flex items-start gap-4">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
+                    <Tv className="h-7 w-7 text-accent" />
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <h3 className="font-display text-xl font-bold text-foreground">
+                      {isAr ? "Android TV · Fire TV · TV Box" : "Android TV · Fire TV · TV Box"}
+                    </h3>
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
-                      {isAr ? "موصى به" : "Recommandé"}
+                      {isAr ? "الإصدار الرسمي" : "Official version"}
                     </span>
-                  </div>
-
-                  <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-                    {isAr
-                      ? "تعمل على جميع الأجهزة: Android TV وFire TV وTV Box و الهواتف والأجهزة اللوحية — مناسبة إذا لم تعرف نوع معالج جهازك."
-                      : "Compatible with all devices: Android TV, Fire TV, TV Box and phones & tablets — idéale si vous ne connaissez pas votre processeur."}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                      <Cpu className="h-3.5 w-3.5 text-accent" />
-                      {APK_ABI}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                      <HardDrive className="h-3.5 w-3.5 text-accent" />
-                      {APK_SIZE}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                      v{APP_VERSION}
-                    </span>
+                    <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                      {isAr
+                        ? "النسخة الشاملة (Universal APK) تعمل على التلفاز والجهاز التلفازي."
+                        : "The universal APK version works on TV boxes and streaming devices."}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                        <Cpu className="h-3.5 w-3.5 text-accent" />
+                        {APK_ABI}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                        <HardDrive className="h-3.5 w-3.5 text-accent" />
+                        {APK_SIZE}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                        v{APP_VERSION}
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <a
+                  href={UNIVERSAL_APK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isAr ? "تحميل النسخة" : "Télécharger la version"}
+                </a>
               </div>
 
-              <a
-                href={UNIVERSAL_APK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
-              >
-                <DownloadIcon className="h-4 w-4" />
-                {isAr ? "تحميل APK" : "Télécharger APK"}
-              </a>
-            </div>
-          </section>
-
-          {/* Phones & Tablets — Universal APK only */}
-          <section className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent md:p-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
-                  <Smartphone className="h-7 w-7 text-accent" />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-xl font-bold text-foreground">
+              <div className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent">
+                <div className="flex items-start gap-4">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
+                    <Smartphone className="h-7 w-7 text-accent" />
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <h3 className="font-display text-xl font-bold text-foreground">
                       {isAr ? "النسخة للهواتف والتابلت" : "Version for phones & tablets"}
-                    </h2>
+                    </h3>
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
                       {isAr ? "النسخة الوحيدة" : "Only version"}
                     </span>
-                  </div>
-                  <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-                    {isAr
-                      ? "نسخة واحدة شاملة (Universal APK) تعمل على جميع الأجهزة الذكية والجهاز اللوحي بنظام Android."
-                      : "A single universal APK version that works on all smartphones and Android tablets."}
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                      <Cpu className="h-3.5 w-3.5 text-accent" />
-                      {APK_ABI}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                      <HardDrive className="h-3.5 w-3.5 text-accent" />
-                      {MOBILE_UNIVERSAL_SIZE}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                      v{MOBILE_APP_VERSION}
-                    </span>
+                    <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                      {isAr
+                        ? "نسخة واحدة شاملة (Universal APK) تعمل على الهاتف والأجهزة اللوحية."
+                        : "A single universal APK version that works on smartphones and Android tablets."}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                        <Cpu className="h-3.5 w-3.5 text-accent" />
+                        {APK_ABI}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                        <HardDrive className="h-3.5 w-3.5 text-accent" />
+                        {MOBILE_UNIVERSAL_SIZE}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                        v{MOBILE_APP_VERSION}
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <a
+                  href={MOBILE_UNIVERSAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isAr ? "تحميل النسخة للهواتف والتابلت" : "Télécharger la version mobile"}
+                </a>
               </div>
-              <a
-                href={MOBILE_UNIVERSAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
-              >
-                <DownloadIcon className="h-4 w-4" />
-                {isAr ? "تحميل النسخة للهواتف والتابلت" : "Télécharger la version mobile"}
-              </a>
             </div>
           </section>
 
@@ -350,34 +365,22 @@ export default function Download() {
             </div>
           </section>
 
-          {/* Platforms */}
-          <section className="grid gap-3 sm:grid-cols-3">
+          {/* Compatible devices / Compatible devices */}
+          <section className="flex flex-wrap items-center justify-center gap-2">
             {platforms.map((p) => (
-              <div
+              <span
                 key={p.title}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card/50 p-4 backdrop-blur-xl"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 text-xs font-medium text-foreground/80"
               >
-                <div
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${
-                    p.available
-                      ? "border-accent/25 bg-accent/15 text-accent"
-                      : "border-border bg-white/[0.05] text-muted-foreground"
-                  }`}
-                >
-                  <p.icon className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{p.title}</p>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {p.note}
-                  </span>
-                </div>
-              </div>
+                <p.icon className="h-4 w-4 text-accent" />
+                {p.title}
+              </span>
             ))}
           </section>
+
         </div>
       </div>
     </Layout>
   );
 }
+
