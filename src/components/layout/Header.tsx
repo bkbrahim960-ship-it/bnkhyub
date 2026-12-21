@@ -69,20 +69,6 @@ export const Header = () => {
           >
             <Search className="w-5 h-5" />
           </NavLink>
-          <NavLink
-            to="/download"
-            className={({ isActive }) =>
-              `flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                isActive
-                  ? "text-accent-foreground bg-accent"
-                  : "text-accent bg-accent/10 hover:bg-accent/20"
-              }`
-            }
-            aria-label={lang === "ar" ? "تحميل التطبيق" : "Télécharger l'application"}
-          >
-            <Download className="w-4 h-4" />
-            <span className="hidden min-[400px]:inline">{lang === "ar" ? "تحميل" : "Télécharger"}</span>
-          </NavLink>
           <button
             className="p-2 rounded-full hover:bg-surface-card focus:outline-none focus:ring-2 focus:ring-accent"
             onClick={() => setMobileOpen((v) => !v)}

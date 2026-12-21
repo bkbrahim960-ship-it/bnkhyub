@@ -5,7 +5,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import {
   Check,
   CheckCircle2,
-  Clock,
   Copy,
   Cpu,
   Download as DownloadIcon,
@@ -26,6 +25,13 @@ const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "6697345";
 const APK_SIZE = "184.8 MB";
 const APK_ABI = "Universal · All ABIs";
+// BNKHUB Mobile (phones & tablets) — only the UNIVERSAL APK is published.
+const MOBILE_APP_VERSION = "1.0.0.2";
+const MOBILE_UNIVERSAL_URL =
+  "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.2/BNKHUB-1.0.0.2-universal.apk";
+const MOBILE_UNIVERSAL_SIZE = "175.7 MB";
+// In-app download page URL.
+const SITE_DOWNLOAD_URL = "https://bnk-huub.vercel.app/download";
 
 export default function Download() {
   const { lang } = useLanguage();
@@ -69,21 +75,21 @@ export default function Download() {
   const platforms = [
     {
       icon: Tv,
-      title: isAr ? "Android TV & TV Box" : "Android TV & TV Box",
+      title: isAr ? "Android TV · Fire TV · TV Box" : "Android TV · Fire TV · TV Box",
       note: isAr ? `الإصدار ${APP_VERSION} متوفر` : `Version ${APP_VERSION} disponible`,
       available: true,
     },
     {
       icon: Smartphone,
-      title: isAr ? "الهاتف (Android / iOS)" : "Smartphone (Android / iOS)",
-      note: isAr ? "قريبًا" : "Bientôt",
-      available: false,
+      title: isAr ? "الهاتف (Android)" : "Smartphone (Android)",
+      note: isAr ? `الإصدار ${MOBILE_APP_VERSION} متوفر` : `Version ${MOBILE_APP_VERSION} disponible`,
+      available: true,
     },
     {
       icon: Tablet,
-      title: isAr ? "الجهاز اللوحي" : "Tablette",
-      note: isAr ? "قريبًا" : "Bientôt",
-      available: false,
+      title: isAr ? "الجهاز اللوحي (Android)" : "Tablette (Android)",
+      note: isAr ? `الإصدار ${MOBILE_APP_VERSION} متوفر` : `Version ${MOBILE_APP_VERSION} disponible`,
+      available: true,
     },
   ];
 
@@ -138,6 +144,15 @@ export default function Download() {
                   <QrCode className="h-4 w-4" />
                   {isAr ? "التحميل عبر Downloader" : "Via Downloader"}
                 </a>
+                <a
+                  href={SITE_DOWNLOAD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-white/[0.03] px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                >
+                  <Tv className="h-4 w-4" />
+                  {isAr ? "فتح الصفحة على الويب" : "Open the page on the web"}
+                </a>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-xs text-muted-foreground">
@@ -168,7 +183,9 @@ export default function Download() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-xl font-bold text-foreground">
-                      {isAr ? "النسخة الشاملة (Universal APK)" : "Version Universelle (Universal APK)"}
+                      {isAr
+                        ? "النسخة الشاملة (Universal APK) — لـ Android TV · Fire TV · TV Box"
+                        : "Version Universelle (Universal APK) — Android TV · Fire TV · TV Box"}
                     </h2>
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
                       {isAr ? "موصى به" : "Recommandé"}
@@ -177,8 +194,8 @@ export default function Download() {
 
                   <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
                     {isAr
-                      ? "تعمل على جميع أجهزة Android TV وTV Box وFire TV — مناسبة إذا لم تعرف نوع معالج جهازك."
-                      : "Compatible avec tous les appareils Android TV, TV Box et Fire TV — idéale si vous ne connaissez pas votre processeur."}
+                      ? "تعمل على جميع الأجهزة: Android TV وFire TV وTV Box و الهواتف والأجهزة اللوحية — مناسبة إذا لم تعرف نوع معالج جهازك."
+                      : "Compatible with all devices: Android TV, Fire TV, TV Box and phones & tablets — idéale si vous ne connaissez pas votre processeur."}
                   </p>
 
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -205,6 +222,54 @@ export default function Download() {
               >
                 <DownloadIcon className="h-4 w-4" />
                 {isAr ? "تحميل APK" : "Télécharger APK"}
+              </a>
+            </div>
+          </section>
+
+          {/* Phones & Tablets — Universal APK only */}
+          <section className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent md:p-8">
+            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="flex items-start gap-4">
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
+                  <Smartphone className="h-7 w-7 text-accent" />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-xl font-bold text-foreground">
+                      {isAr ? "النسخة للهواتف والتابلت" : "Version for phones & tablets"}
+                    </h2>
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+                      {isAr ? "النسخة الوحيدة" : "Only version"}
+                    </span>
+                  </div>
+                  <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                    {isAr
+                      ? "نسخة واحدة شاملة (Universal APK) تعمل على جميع الأجهزة الذكية والجهاز اللوحي بنظام Android."
+                      : "A single universal APK version that works on all smartphones and Android tablets."}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                      <Cpu className="h-3.5 w-3.5 text-accent" />
+                      {APK_ABI}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                      <HardDrive className="h-3.5 w-3.5 text-accent" />
+                      {MOBILE_UNIVERSAL_SIZE}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                      v{MOBILE_APP_VERSION}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <a
+                href={MOBILE_UNIVERSAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
+              >
+                <DownloadIcon className="h-4 w-4" />
+                {isAr ? "تحميل النسخة للهواتف والتابلت" : "Télécharger la version mobile"}
               </a>
             </div>
           </section>
@@ -303,12 +368,8 @@ export default function Download() {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground">{p.title}</p>
-                  <span
-                    className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                      p.available ? "text-emerald-400" : "text-amber-300"
-                    }`}
-                  >
-                    {p.available ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
+                    <CheckCircle2 className="h-3 w-3" />
                     {p.note}
                   </span>
                 </div>
