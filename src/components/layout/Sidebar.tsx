@@ -91,22 +91,37 @@ export const Sidebar = () => {
 
           {/* Navigation Links */}
           <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {navLinks.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.to === "/"}
-                data-tv-nav="main"
-                className={({ isActive }) => `group ${navItemClass(isActive)}`}
-              >
-                {({ isActive }) => (
-                  <>
-                    <l.icon className={iconClass(isActive)} />
-                    <span>{l.label}</span>
-                  </>
-                )}
-              </NavLink>
-            ))}
+            {navLinks.map((l) => {
+              const isDownload = l.to === "/download";
+              return (
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  end={l.to === "/"}
+                  data-tv-nav="main"
+                  className={({ isActive }) =>
+                    isDownload
+                      ? "group relative flex items-center gap-2.5 overflow-hidden rounded-full bg-white px-4 lg:px-5 py-2.5 lg:py-3 text-sm lg:text-base font-black text-black whitespace-nowrap shadow-[0_0_22px_rgba(255,255,255,0.5)] ring-1 ring-white/70 transition-all duration-300 origin-center hover:scale-[1.06] hover:shadow-[0_0_34px_rgba(255,255,255,0.75)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                      : `group ${navItemClass(isActive)}`
+                  }
+                >
+                  {({ isActive }) =>
+                    isDownload ? (
+                      <>
+                        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                        <l.icon className="relative w-5 h-5 shrink-0 text-black transition-transform duration-300 group-hover:-translate-y-0.5" />
+                        <span className="relative">{l.label}</span>
+                      </>
+                    ) : (
+                      <>
+                        <l.icon className={iconClass(isActive)} />
+                        <span>{l.label}</span>
+                      </>
+                    )
+                  }
+                </NavLink>
+              );
+            })}
           </nav>
 
           <div className="h-7 w-px bg-white/15 shrink-0" />

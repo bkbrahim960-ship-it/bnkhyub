@@ -147,9 +147,10 @@ export default function Download() {
                   href={UNIVERSAL_APK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200"
+                  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-white px-8 py-4 text-sm font-black text-black shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all duration-300 hover:scale-105 hover:bg-gray-100 hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] active:scale-95"
                 >
-                  <DownloadIcon className="h-4 w-4" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
+                  <DownloadIcon className="h-5 w-5 transition-transform group-hover:-translate-y-1" />
                   {isAr ? "تحميل APK مباشرة" : "Télécharger l'APK"}
                 </a>
                 <a
