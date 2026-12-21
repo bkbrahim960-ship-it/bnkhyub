@@ -339,7 +339,7 @@ const Movie = () => {
               data-tv-nav="primary"
               tabIndex={0}
               onClick={goToPlayer}
-              className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-accent via-accent-light to-accent bg-[length:200%_100%] hover:bg-right text-accent-foreground px-6 sm:px-9 lg:px-11 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold shadow-[0_0_35px_hsl(var(--accent)/0.45)] hover:shadow-[0_0_50px_hsl(var(--accent)/0.75)] hover:scale-[1.03] active:scale-95 transition-all duration-300 text-sm sm:text-base lg:text-lg w-full sm:w-auto focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
+              className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-white text-black px-6 sm:px-9 lg:px-11 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold shadow-[0_0_35px_rgba(255,255,255,0.25)] hover:bg-gray-200 hover:shadow-[0_0_50px_rgba(255,255,255,0.4)] hover:scale-[1.03] active:scale-95 transition-all duration-300 text-sm sm:text-base lg:text-lg w-full sm:w-auto focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
             >
               <Play className="w-5 h-5 fill-current transition-transform duration-300 group-hover:scale-110" />
               <span>{t("hero_watch")}</span>

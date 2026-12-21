@@ -97,7 +97,7 @@ export const InstallCard = () => {
           <>
             <button
               onClick={onDownload}
-              className="mt-3 w-full bg-gradient-accent text-accent-foreground font-semibold py-2.5 rounded-xl shadow-accent hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 ease-luxe"
+              className="mt-3 w-full bg-white text-black font-semibold py-2.5 rounded-xl shadow-lg hover:bg-gray-200 hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 ease-luxe"
             >
               {platform === "desktop" ? t("install_desktop") : t("install_android")}
             </button>

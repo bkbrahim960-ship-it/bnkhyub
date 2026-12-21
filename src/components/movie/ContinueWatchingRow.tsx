@@ -189,7 +189,7 @@ export const ContinueWatchingRow = () => {
                   <div className="absolute inset-0 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-all duration-500 bg-black/40 backdrop-blur-[3px]">
                     <Link 
                       to={to}
-                      className="w-14 h-14 rounded-full bg-accent text-accent-foreground flex items-center justify-center shadow-[0_0_30px_hsl(var(--accent)/0.5)] scale-75 group-hover:scale-100 transition-transform duration-500 hover:scale-110 active:scale-90"
+                      className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.4)] scale-75 group-hover:scale-100 transition-transform duration-500 hover:scale-110 active:scale-90"
                       title={lang === "ar" ? "استكمال" : "Reprendre"}
                     >
                       <Play className="w-7 h-7 fill-current" />

@@ -98,7 +98,7 @@ export const NextEpisodeOverlay = ({
             <div className="flex items-center gap-4">
               <button
                 onClick={onPlay}
-                className="flex-1 inline-flex items-center justify-center gap-3 bg-accent text-accent-foreground py-4 rounded-xl font-bold shadow-glow hover:scale-[1.02] active:scale-95 transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-3 bg-white text-black py-4 rounded-xl font-bold shadow-lg hover:bg-gray-200 hover:scale-[1.02] active:scale-95 transition-all"
               >
                 <Play className="w-5 h-5 fill-current" /> Lire maintenant
               </button>

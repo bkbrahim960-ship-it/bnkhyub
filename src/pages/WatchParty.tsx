@@ -143,7 +143,7 @@ const WatchParty = () => {
                 </button>
                 <Link
                   to={contentUrl}
-                  className="flex-1 flex items-center justify-center gap-2 bg-accent text-accent-foreground py-3 rounded-2xl font-bold hover:scale-[1.02] active:scale-95 transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 bg-white text-black py-3 rounded-2xl font-bold hover:bg-gray-200 hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   <Play className="w-5 h-5 fill-current" />
                   {lang === "ar" ? "بدء المشاهدة" : "Regarder"}

@@ -135,7 +135,7 @@ export const MovieHero = ({ items }: Props) => {
               to={watchPath}
               data-tv-nav="primary"
               tabIndex={0}
-              className="inline-flex items-center gap-3 bg-gradient-accent text-accent-foreground font-bold px-7 md:px-10 py-3.5 md:py-5 rounded-full shadow-accent hover:scale-[1.05] active:scale-[0.98] transition-all duration-300 text-sm md:text-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
+              className="inline-flex items-center gap-3 bg-white text-black font-bold px-7 md:px-10 py-3.5 md:py-5 rounded-full shadow-lg hover:bg-gray-200 hover:scale-[1.05] active:scale-[0.98] transition-all duration-300 text-sm md:text-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
             >
               <Play className="w-5 h-5 md:w-6 md:h-6 fill-current" />
               {t("hero_watch")}

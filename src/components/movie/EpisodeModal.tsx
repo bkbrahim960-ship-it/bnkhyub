@@ -68,7 +68,7 @@ export const EpisodeModal = ({
         <div className="p-6 md:p-8 bg-[#0a0a0a] flex flex-wrap items-center gap-4">
           <button
             onClick={onPlay}
-            className="flex-1 md:flex-none inline-flex items-center justify-center gap-3 bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold hover:scale-105 transition-all shadow-glow"
+            className="flex-1 md:flex-none inline-flex items-center justify-center gap-3 bg-white text-black px-8 py-4 rounded-xl font-bold hover:bg-gray-200 hover:scale-105 transition-all shadow-lg"
           >
             <Play className="w-5 h-5 fill-current" /> {lang === 'ar' ? 'مشاهدة الحلقة' : 'Regarder l\'épisode'}
           </button>

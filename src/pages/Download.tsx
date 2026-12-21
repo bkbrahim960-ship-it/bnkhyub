@@ -126,7 +126,7 @@ export default function Download() {
                   href={UNIVERSAL_APK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-accent transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200"
                 >
                   <DownloadIcon className="h-4 w-4" />
                   {isAr ? "تحميل APK مباشرة" : "Télécharger l'APK"}
@@ -201,7 +201,7 @@ export default function Download() {
                 href={UNIVERSAL_APK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-accent-foreground shadow-accent transition-opacity hover:opacity-90 md:w-auto"
+                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
               >
                 <DownloadIcon className="h-4 w-4" />
                 {isAr ? "تحميل APK" : "Télécharger APK"}
@@ -256,7 +256,7 @@ export default function Download() {
                   type="button"
                   onClick={() => copyText("code", DOWNLOADER_CODE)}
                   aria-label={isAr ? "نسخ الكود" : "Copier le code"}
-                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-bold text-accent-foreground transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-black transition-colors hover:bg-gray-200"
                 >
                   {copiedTarget === "code" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
