@@ -1,81 +1,133 @@
 import { NavLink } from "react-router-dom";
-import { Baby } from "lucide-react";
+import { motion } from "framer-motion";
+import { Baby, Globe, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useLanguage, LANGUAGES } from "@/context/LanguageContext";
+import { Lang } from "@/services/i18n";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-/** Inline smiley SVG — avoids static-importing Profile.tsx so it can be lazy-loaded */
-const SmileSVG = () => (
-  <svg viewBox="0 0 100 100" className="w-full h-full opacity-90 drop-shadow-sm" fill="none">
-    <path d="M 30 65 Q 50 80 70 65" stroke="white" strokeWidth="8" strokeLinecap="round" />
-    <circle cx="35" cy="40" r="7" fill="white" />
-    <circle cx="65" cy="40" r="7" fill="white" />
-  </svg>
+const SPRING = { type: "spring" as const, stiffness: 380, damping: 30 };
+
+const ITEM_BASE =
+  "group relative grid h-12 w-12 place-items-center rounded-2xl text-white/60 transition-colors duration-300 ease-luxe hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+
+const ICON_BASE =
+  "relative z-10 h-[22px] w-[22px] transition-transform duration-300 ease-luxe group-hover:-translate-y-0.5 group-active:scale-90";
+
+/** Capsule animée qui glisse d'un élément à l'autre partageant le même layoutId. */
+const ActiveCapsule = ({ layoutId, className = "" }: { layoutId: string; className?: string }) => (
+  <motion.span layoutId={layoutId} transition={SPRING} className={`absolute inset-0 rounded-2xl ${className}`} />
 );
 
 export const BottomNav = () => {
   const { user } = useAuth();
   const { kidsMode, toggleKidsMode } = useSettings();
+  const { lang, setLang } = useLanguage();
 
   return (
-    <div 
-      className="md:hidden fixed bottom-4 inset-x-4 z-50 pointer-events-none transition-all duration-300"
+    <motion.div
+      initial={{ y: 96, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 240, damping: 26, delay: 0.1 }}
+      className="md:hidden fixed bottom-3 inset-x-3 z-50 flex justify-center pointer-events-none"
     >
-      <div className="mx-auto flex items-center justify-around gap-4 sm:gap-8 p-1.5 rounded-full bg-[#121218]/45 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] w-fit px-6 sm:px-10 pointer-events-auto">
-        
-        {/* Profile Avatar Button */}
+      <div className="pointer-events-auto relative flex items-center gap-1 rounded-[28px] border border-white/15 bg-[#121218]/55 px-2 py-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.16)]">
+        {/* Liseré lumineux supérieur */}
+        <span className="pointer-events-none absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+
+        {/* Profil */}
         <NavLink
           to={user ? "/profile" : "/auth"}
-          className={({ isActive }) =>
-            `relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden transition-all duration-500 transform-gpu hover:scale-110 active:scale-95 border-2 border-white/10 bg-accent ${
-              isActive 
-                ? "ring-2 ring-accent ring-offset-1 ring-offset-black/60 shadow-glow" 
-                : "opacity-80 hover:opacity-100"
-            }`
-          }
+          aria-label="Profil"
+          className={({ isActive }) => `${ITEM_BASE} ${isActive ? "text-accent" : ""}`}
         >
-          <SmileSVG />
-          {user && (
-            <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-black/80 shadow-glow-sm animate-pulse" />
+          {({ isActive }) => (
+            <>
+              {isActive && (
+                <ActiveCapsule
+                  layoutId="dock-route-pill"
+                  className="bg-accent/15 shadow-[inset_0_0_0_1px_hsl(var(--accent)/0.5),0_0_18px_hsl(var(--accent)/0.35)]"
+                />
+              )}
+              <UserRound className={ICON_BASE} />
+              {user && (
+                <span className="absolute right-2.5 top-2.5 z-20 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#121218] animate-pulse" />
+              )}
+            </>
           )}
         </NavLink>
 
-        {/* Football Matches Button */}
+        {/* Matchs en direct */}
         <NavLink
           to="/matches"
-          className={({ isActive }) =>
-            `p-2 sm:p-3 rounded-full transition-all duration-500 transform-gpu hover:scale-110 active:scale-95 border ${
-              isActive
-                ? "text-accent bg-accent/20 border-accent/40 shadow-[0_0_20px_rgba(124,58,237,0.4)]"
-                : "text-white/60 hover:text-white hover:bg-white/5 border-transparent"
-            }`
-          }
-          aria-label="Live Matches"
+          aria-label="Matchs"
+          className={({ isActive }) => `${ITEM_BASE} ${isActive ? "text-accent" : ""}`}
         >
-          <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0" />
-            <path d="m12 7l4.76 3.45L15 16H9l-1.76-5.55zm0 0V3m3 13l2.5 3m-.74-8.55L20.5 9M9.06 16.05L6.5 19m.74-8.55L3.5 9" />
-          </svg>
+          {({ isActive }) => (
+            <>
+              {isActive && (
+                <ActiveCapsule
+                  layoutId="dock-route-pill"
+                  className="bg-accent/15 shadow-[inset_0_0_0_1px_hsl(var(--accent)/0.5),0_0_18px_hsl(var(--accent)/0.35)]"
+                />
+              )}
+              <Trophy className={ICON_BASE} />
+            </>
+          )}
         </NavLink>
 
-        {/* Language Switcher */}
-        <div className="scale-75 sm:scale-90 hover:scale-110 transition-transform duration-500 transform-gpu">
-          <LanguageSwitcher />
-        </div>
+        {/* Langue */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" aria-label="Langue" className={ITEM_BASE}>
+              <Globe className={ICON_BASE} />
+              <span className="absolute bottom-1 right-1 z-20 rounded-md bg-accent/90 px-1 text-[9px] font-black uppercase leading-tight text-accent-foreground">
+                {lang}
+              </span>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="center"
+            side="top"
+            className="mb-3 min-w-[180px] border-border bg-surface-elevated"
+          >
+            {(Object.entries(LANGUAGES) as [Lang, (typeof LANGUAGES)[Lang]][]).map(([code, info]) => (
+              <DropdownMenuItem
+                key={code}
+                onClick={() => setLang(code)}
+                className={`flex cursor-pointer items-center gap-3 ${lang === code ? "text-accent" : ""}`}
+              >
+                <span className="text-base">{info.flag}</span>
+                <span className="flex-1">{info.label}</span>
+                {lang === code && <span className="text-accent">●</span>}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-        {/* Kids Mode Toggle */}
+        {/* Mode enfants */}
         <button
+          type="button"
           onClick={toggleKidsMode}
-          className={`p-2 sm:p-3 rounded-full transition-all duration-500 transform-gpu hover:scale-110 active:scale-95 border ${
-            kidsMode 
-              ? "text-sky-400 bg-sky-400/20 shadow-[0_0_20px_rgba(56,189,248,0.4)] border-sky-400/40" 
-              : "text-white/60 hover:text-white hover:bg-white/5 border-transparent"
-          }`}
-          aria-label="Kids Mode"
+          aria-label="Mode enfants"
+          aria-pressed={kidsMode}
+          className={`${ITEM_BASE} ${kidsMode ? "text-sky-300" : ""}`}
         >
-          <Baby className="w-5 h-5 sm:w-6 sm:h-6" />
+          {kidsMode && (
+            <ActiveCapsule
+              layoutId="dock-kids-pill"
+              className="bg-sky-400/20 shadow-[inset_0_0_0_1px_hsl(199_89%_48%/0.55),0_0_18px_rgba(56,189,248,0.4)]"
+            />
+          )}
+          <Baby className={ICON_BASE} />
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
