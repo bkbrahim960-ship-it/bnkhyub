@@ -3,6 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/context/LanguageContext";
 import {
+  Apple,
   Check,
   CheckCircle2,
   Copy,
@@ -16,6 +17,7 @@ import {
   Tablet,
   Tv,
 } from "lucide-react";
+import { useDeviceType } from "@/hooks/useDeviceType";
 
 const APP_VERSION = "1.1.20";
 // Always resolves to the newest release's universal APK, so the site needs no edit on each release.
@@ -34,8 +36,18 @@ const MOBILE_UNIVERSAL_SIZE = "175.7 MB";
 const SITE_DOWNLOAD_URL = "https://bnk-huub.vercel.app/download";
 
 export default function Download() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const isAr = lang === "ar";
+  const device = useDeviceType();
+  const deviceLabel: Record<string, string> = {
+    tv: isAr ? "Android TV · Fire TV · TV Box" : "Android TV · Fire TV · TV Box",
+    ios: isAr ? "iPhone (iOS)" : "iPhone (iOS)",
+    tablet: isAr ? "Tablette" : "Tablette",
+    phone: isAr ? "Smartphone" : "Smartphone",
+    desktop: isAr ? "Desktop" : "Desktop",
+    unknown: isAr ? "جهاز غير معروف" : "Unknown",
+  };
+  const detectedLabel = deviceLabel[device] ?? (isAr ? "جهاز غير معروف" : "Unknown");
   const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
 
   const copyText = async (key: string, value: string) => {
@@ -89,6 +101,12 @@ export default function Download() {
       icon: Tablet,
       title: isAr ? "الجهاز اللوحي (Android)" : "Tablette (Android)",
       note: isAr ? `الإصدار ${MOBILE_APP_VERSION} متوفر` : `Version ${MOBILE_APP_VERSION} disponible`,
+      available: true,
+    },
+    {
+      icon: Apple,
+      title: isAr ? "iPhone (iOS)" : "iPhone (iOS)",
+      note: isAr ? "تثبيت PWA" : "PWA install",
       available: true,
     },
   ];
@@ -199,9 +217,14 @@ export default function Download() {
                   ? "واحدة نسخة Universal تعمل على جميع الأجهزة."
                   : "One universal APK version that works on every device."}
               </p>
+              <p className="text-xs text-muted-foreground/80">
+                {isAr
+                  ? `تم التعرف على جهازك كـ ${detectedLabel}`
+                  : `Detected device: ${detectedLabel}`}
+              </p>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               <div className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent">
                 <div className="flex items-start gap-4">
                   <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
@@ -286,6 +309,47 @@ export default function Download() {
                   <DownloadIcon className="h-4 w-4" />
                   {isAr ? "تحميل النسخة للهواتف والتابلت" : "Télécharger la version mobile"}
                 </a>
+              </div>
+
+              <div className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent">
+                <div className="flex items-start gap-4">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
+                    <Apple className="h-7 w-7 text-accent" />
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <h3 className="font-display text-xl font-bold text-foreground">
+                      {isAr ? "iPhone (iOS)" : "iPhone (iOS)"}
+                    </h3>
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+                      {isAr ? "تثبيت PWA" : "PWA install"}
+                    </span>
+                    <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                      {isAr
+                        ? "لا يوجد APK لأiOS — ثبّت التطبيق عبر إضافة إلى الشاشة الرئيسية (Add to Home Screen)."
+                        : "No APK for iOS — install the app via Add to Home Screen."}
+                    </p>
+                    <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                      {t("install_ios_howto")}
+                    </p>
+                    <ol className="space-y-1.5 pt-1">
+                      <li className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
+                        <span className="font-display text-[11px] font-bold text-accent">
+                          {t("install_ios_step1")}
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
+                        <span className="font-display text-[11px] font-bold text-accent">
+                          {t("install_ios_step2")}
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
+                        <span className="font-display text-[11px] font-bold text-accent">
+                          {t("install_ios_step3")}
+                        </span>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
