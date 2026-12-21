@@ -29,7 +29,7 @@ export const Header = () => {
 
   return (
     <header
-      className="md:hidden fixed top-0 inset-x-0 z-[100] pt-safe bg-[#121218]/45 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)] transition-all duration-300"
+      className="md:hidden fixed top-0 inset-x-0 z-[100] pt-safe bg-transparent transition-all duration-300"
     >
       <div className="w-full px-4 flex items-center justify-between h-16">
         <Link to="/" className="flex items-center group shrink-0">
