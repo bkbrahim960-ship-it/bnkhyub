@@ -321,33 +321,20 @@ export default function Download() {
                       {isAr ? "iPhone (iOS)" : "iPhone (iOS)"}
                     </h3>
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
-                      {isAr ? "تثبيت PWA" : "PWA install"}
+                      {isAr ? "تثبيت على الشاشة الرئيسية" : "Add to Home Screen"}
                     </span>
                     <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
                       {isAr
-                        ? "لا يوجد APK لأiOS — ثبّت التطبيق عبر إضافة إلى الشاشة الرئيسية (Add to Home Screen)."
-                        : "No APK for iOS — install the app via Add to Home Screen."}
+                        ? "لا يوجد APK لأiOS — ثبّت التطبيق عبر إضافة الموقع إلى الشاشة الرئيسية."
+                        : "No APK for iOS — install the app by adding the site to the home screen."}
                     </p>
-                    <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-                      {t("install_ios_howto")}
-                    </p>
-                    <ol className="space-y-1.5 pt-1">
-                      <li className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
-                        <span className="font-display text-[11px] font-bold text-accent">
-                          {t("install_ios_step1")}
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
-                        <span className="font-display text-[11px] font-bold text-accent">
-                          {t("install_ios_step2")}
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
-                        <span className="font-display text-[11px] font-bold text-accent">
-                          {t("install_ios_step3")}
-                        </span>
-                      </li>
-                    </ol>
+                    <a
+                      href="/ios"
+                      className="mt-3 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200 md:w-auto"
+                    >
+                      <DownloadIcon className="h-4 w-4" />
+                      {isAr ? "التثبيت على iPhone" : "Install on iPhone"}
+                    </a>
                   </div>
                 </div>
               </div>
