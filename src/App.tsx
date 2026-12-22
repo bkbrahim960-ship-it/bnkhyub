@@ -28,15 +28,35 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   }
   componentDidCatch(error: Error) {
     const msg = error?.message || "";
-    if (
-      (msg.includes("Failed to fetch dynamically imported module") ||
-        msg.includes("Importing a module script failed") ||
-        msg.includes("ChunkLoadError")) &&
-      !sessionStorage.getItem("bnkhub_chunk_reloaded")
-    ) {
-      sessionStorage.setItem("bnkhub_chunk_reloaded", "1");
-      window.location.reload();
-    }
+    const isChunkError =
+      msg.includes("Failed to fetch dynamically imported module") ||
+      msg.includes("Importing a module script failed") ||
+      msg.includes("ChunkLoadError");
+    if (!isChunkError) return;
+
+    // Allow at most one automatic recovery every 10s to avoid reload loops.
+    const now = Date.now();
+    const last = Number(sessionStorage.getItem("bnkhub_chunk_reload_ts") || 0);
+    if (now - last < 10000) return;
+    sessionStorage.setItem("bnkhub_chunk_reload_ts", String(now));
+
+    // A stale Service Worker / cache can keep serving an old index.html that points
+    // to chunks removed by a newer deploy. Drop them, then hard-reload with a
+    // cache-busting param so a fresh build is fetched.
+    const dropCaches =
+      "caches" in window
+        ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
+        : Promise.resolve();
+    const dropSw =
+      "serviceWorker" in navigator
+        ? navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))).catch(() => {})
+        : Promise.resolve();
+
+    Promise.all([dropCaches, dropSw]).finally(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("_r", String(now));
+      window.location.replace(url.toString());
+    });
   }
   render() {
     if (this.state.hasError) {

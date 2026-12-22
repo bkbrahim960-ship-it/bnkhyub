@@ -13,7 +13,6 @@ import {
   Download as DownloadIcon,
   HardDrive,
   Layers,
-  Monitor,
   QrCode,
   ShieldCheck,
   Smartphone,
@@ -24,12 +23,9 @@ import {
 /* ============================ Release data ============================ */
 const TV_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases";
 const MOBILE_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases";
-const DESKTOP_REPO = "https://github.com/cinema-os/CinemaOS-Desktop/releases";
 
 const TV_VERSION = "1.1.20";
 const MOBILE_VERSION = "1.0.0.2";
-const DESKTOP_VERSION = "1.0.20";
-const DESKTOP_APP = "CinemaOS";
 
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "6697345";
@@ -81,31 +77,6 @@ const MOBILE_ASSETS: Asset[] = [
   },
 ];
 
-/** Desktop — macOS (Apple silicon / Intel) and Windows. */
-const DESKTOP_ASSETS: Asset[] = [
-  {
-    key: "d-mac-arm",
-    abi: "macOS · Apple silicon",
-    size: "196.9 MB",
-    version: DESKTOP_VERSION,
-    url: `https://github.com/cinema-os/CinemaOS-Desktop/releases/download/v${DESKTOP_VERSION}/CinemaOS-macOS-arm64-${DESKTOP_VERSION}.dmg`,
-  },
-  {
-    key: "d-mac-x64",
-    abi: "macOS · Intel",
-    size: "202.4 MB",
-    version: DESKTOP_VERSION,
-    url: `https://github.com/cinema-os/CinemaOS-Desktop/releases/download/v${DESKTOP_VERSION}/CinemaOS-macOS-x86_64-${DESKTOP_VERSION}.dmg`,
-  },
-  {
-    key: "d-win",
-    abi: "Windows · x64",
-    size: "201.8 MB",
-    version: DESKTOP_VERSION,
-    url: `https://github.com/cinema-os/CinemaOS-Desktop/releases/download/v${DESKTOP_VERSION}/CinemaOS-Windows-x64-${DESKTOP_VERSION}.msi`,
-  },
-];
-
 export default function Download() {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
@@ -130,15 +101,7 @@ export default function Download() {
     if (arch.bitness === "32") return MOBILE_ASSETS[1];
     return MOBILE_ASSETS[2];
   };
-  const pickDesktop = (): Asset => {
-    const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
-    if (/Windows/i.test(ua)) return DESKTOP_ASSETS[2];
-    if (/Mac/i.test(ua)) return arch.architecture === "x86" ? DESKTOP_ASSETS[1] : DESKTOP_ASSETS[0];
-    return DESKTOP_ASSETS[2];
-  };
-
   const mobilePick = pickMobile();
-  const desktopPick = pickDesktop();
   const tvPick = TV_ASSETS[0];
 
   const detectedLabel: Record<string, string> = {
@@ -158,7 +121,7 @@ export default function Download() {
         ? { ...tvPick, cta: isAr ? `تحميل نسخة التلفاز v${TV_VERSION}` : `Télécharger TV v${TV_VERSION}` }
         : device === "phone" || device === "tablet"
           ? { ...mobilePick, cta: isAr ? `تحميل نسخة الهاتف · ${mobilePick.abi}` : `Télécharger mobile · ${mobilePick.abi}` }
-          : { ...desktopPick, cta: isAr ? `تحميل نسخة الحاسوب · ${desktopPick.abi}` : `Télécharger desktop · ${desktopPick.abi}` };
+          : { ...MOBILE_ASSETS[2], cta: isAr ? "تحميل النسخة الشاملة" : "Télécharger la version universelle" };
 
   const cards: {
     key: string;
@@ -206,18 +169,6 @@ export default function Download() {
       primary: { key: "ios", abi: "iOS", size: "PWA", version: "", url: "/ios" },
       cta: isAr ? "التثبيت على iPhone" : "Installer sur iPhone",
     },
-    {
-      key: "desktop",
-      icon: Monitor,
-      title: isAr ? `الحاسوب · ${DESKTOP_APP} (macOS · Windows)` : `Ordinateur · ${DESKTOP_APP} (macOS · Windows)`,
-      badge: `v${DESKTOP_VERSION}`,
-      desc: isAr
-        ? "تطبيق سطح المكتب — يتم اختيار النسخة المناسبة لنظامك تلقائياً."
-        : "Application desktop — la version de votre système est choisie automatiquement.",
-      assets: DESKTOP_ASSETS,
-      primary: desktopPick,
-      cta: isAr ? `تحميل · ${desktopPick.abi}` : `Télécharger · ${desktopPick.abi}`,
-    },
   ];
 
   const copyText = async (key: string, value: string) => {
@@ -264,10 +215,10 @@ export default function Download() {
 
             <div className="relative space-y-6">
               <span className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-foreground/80">
-                <Monitor className="h-3.5 w-3.5 text-accent" />
+                <DownloadIcon className="h-3.5 w-3.5 text-accent" />
                 {isAr
-                  ? `الإصدارات الرسمية · TV v${TV_VERSION} · Mobile v${MOBILE_VERSION} · ${DESKTOP_APP} v${DESKTOP_VERSION}`
-                  : `Versions officielles · TV v${TV_VERSION} · Mobile v${MOBILE_VERSION} · ${DESKTOP_APP} v${DESKTOP_VERSION}`}
+                  ? `الإصدارات الرسمية · TV v${TV_VERSION} · Mobile v${MOBILE_VERSION}`
+                  : `Versions officielles · TV v${TV_VERSION} · Mobile v${MOBILE_VERSION}`}
               </span>
 
               <h1 className="font-display text-3xl font-black leading-[1.15] tracking-tight text-foreground md:text-5xl">
@@ -284,8 +235,8 @@ export default function Download() {
 
               <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
                 {isAr
-                  ? "التلفاز، الهاتف، الجهاز اللوحي والحاسوب — كل النسخ في مكان واحد. زر واحد يتعرّف على جهازك ويحمّل النسخة المناسبة تلقائياً."
-                  : "TV, mobile, tablette et ordinateur — toutes les versions au même endroit. Un seul bouton détecte votre appareil et télécharge la bonne version."}
+                  ? "التلفاز، الهاتف والجهاز اللوحي — كل النسخ في مكان واحد. زر واحد يتعرّف على جهازك ويحمّل النسخة المناسبة تلقائياً."
+                  : "TV, mobile et tablette — toutes les versions au même endroit. Un seul bouton détecte votre appareil et télécharge la bonne version."}
               </p>
 
               <p className="text-xs text-muted-foreground/80">
@@ -402,7 +353,6 @@ export default function Download() {
             {[
               { label: isAr ? "كل إصدارات التلفاز" : "Toutes les versions TV", url: TV_REPO },
               { label: isAr ? "كل إصدارات الهاتف" : "Toutes les versions mobile", url: MOBILE_REPO },
-              { label: isAr ? `كل إصدارات ${DESKTOP_APP}` : `Toutes les versions ${DESKTOP_APP}`, url: DESKTOP_REPO },
             ].map((l) => (
               <a
                 key={l.url}
