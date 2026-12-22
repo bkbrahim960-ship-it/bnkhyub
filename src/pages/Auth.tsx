@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth, authErrorMessage } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User as UserIcon, X } from "lucide-react";
+import { Loader2, Mail, Lock, User as UserIcon, X, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { getTrendingMovies, TMDBMovie, IMG } from "@/services/tmdb";
 import {
   Accordion,
@@ -11,22 +11,27 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
-type Mode = "signin" | "signup";
+type Mode = "signin" | "signup" | "reset";
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { user, loading: authLoading, signIn, signUp } = useAuth();
-  const { lang, setLang, t } = useLanguage();
+  const location = useLocation();
+  const { user, loading: authLoading, signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
+  const { lang, setLang } = useLanguage();
   const isRTL = lang === "ar";
+
+  const from = (location.state as { from?: string } | null)?.from;
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [username, setUsername] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [trending, setTrending] = useState<TMDBMovie[]>([]);
 
   useEffect(() => {
@@ -34,46 +39,76 @@ export default function Auth() {
     setLang("fr");
   }, [setLang]);
 
+  // Redirige vers la page demandée après connexion réussie.
   useEffect(() => {
-    if (!authLoading && user) navigate("/", { replace: true });
-  }, [user, authLoading, navigate]);
+    if (!authLoading && user) {
+      navigate(from && from.startsWith("/") ? from : "/", { replace: true });
+    }
+  }, [user, authLoading, navigate, from]);
+
+  // Ouvre directement le formulaire quand l'utilisateur a été redirigé depuis une page protégée.
+  useEffect(() => {
+    if (from && !user) {
+      setMode("signup");
+      setShowModal(true);
+    }
+  }, [from, user]);
 
   useEffect(() => {
-    Promise.all([
-      getTrendingMovies("fr", 1),
-      getTrendingMovies("fr", 2)
-    ]).then(([page1, page2]) => {
-      const all = [...page1.results, ...page2.results];
-      console.log("Fetched", all.length, "trending movies");
-      setTrending(all);
-    }).catch((err) => console.error("Error fetching trending movies:", err));
+    Promise.all([getTrendingMovies("fr", 1), getTrendingMovies("fr", 2)])
+      .then(([page1, page2]) => {
+        setTrending([...page1.results, ...page2.results]);
+      })
+      .catch((err) => console.error("Error fetching trending movies:", err));
   }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (mode === "signup" && password !== confirm) {
+      toast.error("Les mots de passe ne correspondent pas.");
+      return;
+    }
+
     setBusy(true);
     try {
       if (mode === "signup") {
-        await signUp(email, password, username);
-        toast.success("Compte créé, vous êtes connecté !");
-        setShowModal(false);
+        const { needsConfirmation } = await signUp(email, password, username);
+        if (needsConfirmation) {
+          setConfirmationSent(true);
+          toast.success("Compte créé ! Vérifiez votre boîte e-mail pour confirmer.");
+        } else {
+          toast.success("Compte créé, vous êtes connecté !");
+          setShowModal(false);
+        }
+      } else if (mode === "reset") {
+        await resetPassword(email);
+        toast.success("Lien de réinitialisation envoyé par e-mail.");
+        setMode("signin");
       } else {
         await signIn(email, password);
         toast.success("Connexion réussie");
         setShowModal(false);
       }
-    } catch (err: any) {
-      toast.error(err?.message ?? "Erreur d'authentification");
+    } catch (err) {
+      toast.error(authErrorMessage(err instanceof Error ? err.message : undefined));
     } finally {
       setBusy(false);
     }
   };
 
   const google = async () => {
-    toast.error("Google Auth non supporté en mode local");
+    setBusy(true);
+    try {
+      await signInWithGoogle(`${window.location.origin}${from && from.startsWith("/") ? from : "/"}`);
+    } catch (err) {
+      toast.error(authErrorMessage(err instanceof Error ? err.message : undefined));
+      setBusy(false);
+    }
   };
 
   const openAuth = (selectedMode: Mode) => {
+    setConfirmationSent(false);
     setMode(selectedMode);
     setShowModal(true);
   };
@@ -104,6 +139,9 @@ export default function Auth() {
       a: "Pour toute question, vous pouvez nous contacter via les réseaux sociaux."
     }
   ];
+
+  const inputClass =
+    "w-full pl-12 pr-4 py-3.5 rounded-xl bg-[#1a1a1a] border border-white/10 focus:border-[#C124A0] focus:outline-none transition-colors text-white placeholder:text-gray-500";
 
   return (
     <div className={`min-h-screen bg-black text-white ${isRTL ? "font-arabic" : "font-body"}`} dir={isRTL ? "rtl" : "ltr"}>
@@ -171,13 +209,12 @@ export default function Auth() {
             >
               Commencer maintenant
             </button>
-            <Link
-              to="/"
-              onClick={() => localStorage.setItem("hasSeenLanding", "true")}
+            <button
+              onClick={() => openAuth("signin")}
               className="inline-flex items-center justify-center gap-3 px-10 py-4 rounded-full border-2 border-white/30 text-white font-bold text-lg hover:bg-white/10 hover:scale-105 transition-all duration-300"
             >
-              Parcourir gratuitement
-            </Link>
+              J'ai déjà un compte
+            </button>
           </div>
         </div>
       </section>
@@ -421,96 +458,174 @@ export default function Auth() {
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-6 right-6 p-2 text-gray-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10 transition-colors z-50"
+              aria-label="Fermer"
             >
               <X className="w-6 h-6" />
             </button>
 
-            <div className="flex flex-col items-center text-center mb-8">
-              <img src="/logo.png" alt="BNKhub" className="h-20 w-auto mb-6" />
-              <h2 className="font-bold text-3xl md:text-4xl tracking-tighter uppercase mb-2">
-                {mode === "signin" ? "Bon retour !" : "Créer un compte"}
-              </h2>
-              <p className="text-gray-400 text-sm md:text-base">
-                {mode === "signin"
-                  ? "Connectez-vous pour continuer votre expérience."
-                  : "Rejoignez-nous gratuitement et commencez à regarder."}
-              </p>
-            </div>
-
-            <button
-              onClick={google}
-              disabled={busy}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.67-2.26 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
-                <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.94l3.66-2.84Z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.07.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z" />
-              </svg>
-              Continuer avec Google
-            </button>
-
-            <div className="flex items-center gap-3 my-6">
-              <span className="flex-1 h-px bg-white/10" />
-              <span className="text-xs uppercase tracking-widest text-gray-500">ou</span>
-              <span className="flex-1 h-px bg-white/10" />
-            </div>
-
-            <form onSubmit={submit} className="space-y-4">
-              {mode === "signup" && (
-                <div className="relative">
-                  <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                  <input
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Nom d'utilisateur"
-                    className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-[#1a1a1a] border border-white/10 focus:border-[#C124A0] focus:outline-none transition-colors"
-                  />
+            {confirmationSent ? (
+              <div className="flex flex-col items-center text-center py-6">
+                <div className="w-16 h-16 rounded-full bg-[#C124A0]/15 flex items-center justify-center mb-6">
+                  <CheckCircle2 className="w-9 h-9 text-[#C124A0]" />
                 </div>
-              )}
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Adresse e-mail"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-[#1a1a1a] border border-white/10 focus:border-[#C124A0] focus:outline-none transition-colors"
-                />
+                <h2 className="font-bold text-3xl md:text-4xl tracking-tighter uppercase mb-3">
+                  Vérifiez votre e-mail
+                </h2>
+                <p className="text-gray-400 text-sm md:text-base mb-8">
+                  Nous avons envoyé un lien de confirmation à <span className="text-white font-semibold">{email}</span>.
+                  Cliquez dessus pour activer votre compte, puis connectez-vous.
+                </p>
+                <button
+                  onClick={() => {
+                    setConfirmationSent(false);
+                    setMode("signin");
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#C124A0] text-white font-bold py-3.5 rounded-xl hover:bg-[#D93AB0] transition-all"
+                >
+                  Aller à la connexion
+                </button>
               </div>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mot de passe"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-[#1a1a1a] border border-white/10 focus:border-[#C124A0] focus:outline-none transition-colors"
-                />
-              </div>
+            ) : (
+              <>
+                <div className="flex flex-col items-center text-center mb-8">
+                  <img src="/logo.png" alt="BNKhub" className="h-20 w-auto mb-6" />
+                  <h2 className="font-bold text-3xl md:text-4xl tracking-tighter uppercase mb-2">
+                    {mode === "signin" ? "Bon retour !" : mode === "signup" ? "Créer un compte" : "Mot de passe oublié"}
+                  </h2>
+                  <p className="text-gray-400 text-sm md:text-base">
+                    {mode === "signin"
+                      ? "Connectez-vous pour continuer votre expérience."
+                      : mode === "signup"
+                        ? "Rejoignez-nous gratuitement et commencez à regarder."
+                        : "Saisissez votre e-mail pour recevoir un lien de réinitialisation."}
+                  </p>
+                </div>
 
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#C124A0] text-white font-bold py-3.5 rounded-xl hover:bg-[#D93AB0] transition-all disabled:opacity-60 mt-2"
-              >
-                {busy && <Loader2 className="w-5 h-5 animate-spin" />}
-                {mode === "signin" ? "Se connecter" : "Créer un compte"}
-              </button>
-            </form>
+                {mode !== "reset" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={google}
+                      disabled={busy}
+                      className="w-full inline-flex items-center justify-center gap-3 bg-white text-black font-bold py-3.5 rounded-xl hover:bg-gray-200 transition-all disabled:opacity-60"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" />
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.67-2.26 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
+                        <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.94l3.66-2.84Z" />
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.07.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z" />
+                      </svg>
+                      Continuer avec Google
+                    </button>
 
-            <p className="mt-6 text-sm text-center text-gray-400">
-              {mode === "signin" ? "Vous n'avez pas de compte ?" : "Vous avez déjà un compte ?"}{" "}
-              <button
-                onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-                className="text-[#C124A0] hover:underline font-bold"
-              >
-                {mode === "signin" ? "Créer un compte" : "Se connecter"}
-              </button>
-            </p>
+                    <div className="flex items-center gap-3 my-6">
+                      <span className="flex-1 h-px bg-white/10" />
+                      <span className="text-xs uppercase tracking-widest text-gray-500">ou</span>
+                      <span className="flex-1 h-px bg-white/10" />
+                    </div>
+                  </>
+                )}
+
+                <form onSubmit={submit} className="space-y-4">
+                  {mode === "signup" && (
+                    <div className="relative">
+                      <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                      <input
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="Nom d'utilisateur"
+                        autoComplete="username"
+                        className={inputClass}
+                      />
+                    </div>
+                  )}
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Adresse e-mail"
+                      autoComplete="email"
+                      className={inputClass}
+                    />
+                  </div>
+                  {mode !== "reset" && (
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Mot de passe"
+                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                        className={`${inputClass} pr-12`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                        aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                      >
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      </button>
+                    </div>
+                  )}
+                  {mode === "signup" && (
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={confirm}
+                        onChange={(e) => setConfirm(e.target.value)}
+                        placeholder="Confirmer le mot de passe"
+                        autoComplete="new-password"
+                        className={inputClass}
+                      />
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#C124A0] text-white font-bold py-3.5 rounded-xl hover:bg-[#D93AB0] transition-all disabled:opacity-60 mt-2"
+                  >
+                    {busy && <Loader2 className="w-5 h-5 animate-spin" />}
+                    {mode === "signin" ? "Se connecter" : mode === "signup" ? "Créer un compte" : "Envoyer le lien"}
+                  </button>
+                </form>
+
+                {mode === "signin" && (
+                  <p className="mt-4 text-center">
+                    <button
+                      onClick={() => setMode("reset")}
+                      className="text-sm text-gray-400 hover:text-[#C124A0] transition-colors"
+                    >
+                      Mot de passe oublié ?
+                    </button>
+                  </p>
+                )}
+
+                <p className="mt-6 text-sm text-center text-gray-400">
+                  {mode === "signup"
+                    ? "Vous avez déjà un compte ?"
+                    : mode === "reset"
+                      ? "Vous vous souvenez de votre mot de passe ?"
+                      : "Vous n'avez pas de compte ?"}{" "}
+                  <button
+                    onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+                    className="text-[#C124A0] hover:underline font-bold"
+                  >
+                    {mode === "signin" ? "Créer un compte" : "Se connecter"}
+                  </button>
+                </p>
+              </>
+            )}
           </div>
         </div>
       )}
