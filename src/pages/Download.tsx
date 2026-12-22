@@ -24,7 +24,7 @@ import {
 const TV_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases";
 const MOBILE_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases";
 
-const TV_VERSION = "1.1.20";
+const TV_VERSION = "1.1.21";
 const MOBILE_VERSION = "1.0.0.2";
 
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";

@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/context/LanguageContext";
 import { X, Check, Share, Download as DownloadIcon, Apple, HardDrive } from "lucide-react";
 
-const APP_VERSION = "1.1.20";
+const APP_VERSION = "1.1.21";
 
 export default function IOSBookmark() {
   const { lang, t } = useLanguage();
