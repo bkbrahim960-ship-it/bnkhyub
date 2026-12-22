@@ -1,6 +1,6 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -105,29 +105,6 @@ const PageLoader = () => (
     <div className="w-10 h-10 rounded-full border-2 border-accent/20 border-t-accent animate-spin" />
   </div>
 );
-
-/**
- * Garde d'accès : tant qu'aucun utilisateur n'est authentifié, l'application
- * redirige systématiquement vers la page d'inscription/connexion (/auth).
- */
-const RequireAuth = () => {
-  const { user, loading } = useAuth();
-  const location = useLocation();
-
-  if (loading) return <PageLoader />;
-
-  if (!user) {
-    return (
-      <Navigate
-        to="/auth"
-        replace
-        state={{ from: `${location.pathname}${location.search}` }}
-      />
-    );
-  }
-
-  return <Outlet />;
-};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -254,8 +231,10 @@ const AppContent = () => {
                           <Route path="/dl" element={<Download />} />
                           <Route path="/landing" element={<Navigate to="/" replace />} />
 
-                          {/* Routes protégées : redirigent vers /auth si non connecté */}
-                          <Route element={<RequireAuth />}>
+                          {/* Routes applicatives : accessibles sans compte (connexion optionnelle).
+                              Les pages qui nécessitent un compte (profil, ma liste) affichent
+                              simplement une invitation à se connecter. */}
+                          <Route element={<Outlet />}>
                             <Route path="/" element={<Home />} />
                             <Route path="/movies" element={<Catalog mode="movies" />} />
                             <Route path="/series" element={<Catalog mode="series" />} />
