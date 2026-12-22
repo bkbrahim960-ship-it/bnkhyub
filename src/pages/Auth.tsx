@@ -5,7 +5,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User as UserIcon, X, Chrome } from "lucide-react";
 import { lovable } from "@/integrations/lovable";
-import { getTrendingMovies, TMDBMovie } from "@/services/tmdb";
+import { getTrendingMovies, TMDBMovie, IMG } from "@/services/tmdb";
 import {
   Accordion,
   AccordionContent,
