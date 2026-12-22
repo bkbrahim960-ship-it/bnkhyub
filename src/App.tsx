@@ -1,6 +1,6 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,15 +28,35 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   }
   componentDidCatch(error: Error) {
     const msg = error?.message || "";
-    if (
-      (msg.includes("Failed to fetch dynamically imported module") ||
-        msg.includes("Importing a module script failed") ||
-        msg.includes("ChunkLoadError")) &&
-      !sessionStorage.getItem("bnkhub_chunk_reloaded")
-    ) {
-      sessionStorage.setItem("bnkhub_chunk_reloaded", "1");
-      window.location.reload();
-    }
+    const isChunkError =
+      msg.includes("Failed to fetch dynamically imported module") ||
+      msg.includes("Importing a module script failed") ||
+      msg.includes("ChunkLoadError");
+    if (!isChunkError) return;
+
+    // Allow at most one automatic recovery every 10s to avoid reload loops.
+    const now = Date.now();
+    const last = Number(sessionStorage.getItem("bnkhub_chunk_reload_ts") || 0);
+    if (now - last < 10000) return;
+    sessionStorage.setItem("bnkhub_chunk_reload_ts", String(now));
+
+    // A stale Service Worker / cache can keep serving an old index.html that points
+    // to chunks removed by a newer deploy. Drop them, then hard-reload with a
+    // cache-busting param so a fresh build is fetched.
+    const dropCaches =
+      "caches" in window
+        ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
+        : Promise.resolve();
+    const dropSw =
+      "serviceWorker" in navigator
+        ? navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))).catch(() => {})
+        : Promise.resolve();
+
+    Promise.all([dropCaches, dropSw]).finally(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("_r", String(now));
+      window.location.replace(url.toString());
+    });
   }
   render() {
     if (this.state.hasError) {
@@ -59,6 +79,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 const Movie = lazy(() => import("./pages/Movie"));
 const Series = lazy(() => import("./pages/Series"));
 const Download = lazy(() => import("./pages/Download"));
+const Ios = lazy(() => import("./pages/ios"));
 const Search = lazy(() => import("./pages/Search"));
 const Catalog = lazy(() => import("./pages/Catalog"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -84,6 +105,29 @@ const PageLoader = () => (
     <div className="w-10 h-10 rounded-full border-2 border-accent/20 border-t-accent animate-spin" />
   </div>
 );
+
+/**
+ * Garde d'accès : tant qu'aucun utilisateur n'est authentifié, l'application
+ * redirige systématiquement vers la page d'inscription/connexion (/auth).
+ */
+const RequireAuth = () => {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) return <PageLoader />;
+
+  if (!user) {
+    return (
+      <Navigate
+        to="/auth"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
+  }
+
+  return <Outlet />;
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -198,34 +242,39 @@ const AppContent = () => {
                       <RouteErrorBoundary>
                       <Suspense fallback={<PageLoader />}>
                         <Routes>
-                          <Route path="/" element={<Home />} />
-                          <Route path="/movies" element={<Catalog mode="movies" />} />
-                          <Route path="/series" element={<Catalog mode="series" />} />
-                          <Route path="/movie/:id" element={<Movie />} />
-                          <Route path="/series/:id" element={<Series />} />
-                          <Route path="/search" element={<Search />} />
+                          {/* Routes publiques (accessibles sans compte) */}
                           <Route path="/auth" element={<Auth />} />
                           <Route path="/auth-desktop" element={<DesktopAuth />} />
-                          <Route path="/profile" element={<Profile />} />
-                          <Route path="/my-list" element={<MyList />} />
-                          <Route path="/admin" element={<Admin />} />
-                          <Route path="/landing" element={<Navigate to="/" replace />} />
                           <Route path="/privacy" element={<Privacy />} />
                           <Route path="/terms" element={<Terms />} />
                           <Route path="/faq" element={<Faq />} />
                           <Route path="/download" element={<Download />} />
+                          <Route path="/ios" element={<Ios />} />
                           <Route path="/tv" element={<Download />} />
                           <Route path="/dl" element={<Download />} />
+                          <Route path="/landing" element={<Navigate to="/" replace />} />
 
-                          <Route path="/remote" element={<Remote />} />
-                          <Route path="/person/:id" element={<Person />} />
-                          <Route path="/coming-soon" element={<ComingSoon />} />
-                          <Route path="/matches" element={<Matches />} />
-                          <Route path="/matches/:id" element={<MatchPlayer />} />
-                          <Route path="/watch-party" element={<WatchParty />} />
-                          <Route path="/algerian/:id" element={<AlgerianSeriesPage />} />
-                          <Route path="/player/:type/:id" element={<Player />} />
-                          <Route path="*" element={<NotFound />} />
+                          {/* Routes protégées : redirigent vers /auth si non connecté */}
+                          <Route element={<RequireAuth />}>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/movies" element={<Catalog mode="movies" />} />
+                            <Route path="/series" element={<Catalog mode="series" />} />
+                            <Route path="/movie/:id" element={<Movie />} />
+                            <Route path="/series/:id" element={<Series />} />
+                            <Route path="/search" element={<Search />} />
+                            <Route path="/profile" element={<Profile />} />
+                            <Route path="/my-list" element={<MyList />} />
+                            <Route path="/admin" element={<Admin />} />
+                            <Route path="/remote" element={<Remote />} />
+                            <Route path="/person/:id" element={<Person />} />
+                            <Route path="/coming-soon" element={<ComingSoon />} />
+                            <Route path="/matches" element={<Matches />} />
+                            <Route path="/matches/:id" element={<MatchPlayer />} />
+                            <Route path="/watch-party" element={<WatchParty />} />
+                            <Route path="/algerian/:id" element={<AlgerianSeriesPage />} />
+                            <Route path="/player/:type/:id" element={<Player />} />
+                            <Route path="*" element={<NotFound />} />
+                          </Route>
                         </Routes>
                       </Suspense>
                       </RouteErrorBoundary>
@@ -265,4 +314,3 @@ const App = () => {
 };
 
 export default App;
-

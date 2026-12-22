@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -11,10 +11,13 @@ type Mode = "signin" | "signup";
 
 export default function DesktopAuth() {
   const navigate = useNavigate();
+  const location = useLocation();
   const isMobile = useIsMobile();
   const { user, loading: authLoading, signIn, signUp } = useAuth();
   const { lang, t } = useLanguage();
   const isRTL = lang === "ar";
+
+  const from = (location.state as { from?: string } | null)?.from;
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -27,23 +30,29 @@ export default function DesktopAuth() {
   }, [isMobile, navigate]);
 
   useEffect(() => {
-    if (!authLoading && user) navigate("/", { replace: true });
-  }, [user, authLoading, navigate]);
+    if (!authLoading && user) {
+      navigate(from && from.startsWith("/") ? from : "/", { replace: true });
+    }
+  }, [user, authLoading, navigate, from]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
       if (mode === "signup") {
-        await signUp(email, password, username);
+        const { needsConfirmation } = await signUp(email, password, username);
         toast.success(
-          lang === "ar" ? "تم إنشاء الحساب بنجاح!" : "Compte créé avec succès !"
+          needsConfirmation
+            ? lang === "ar"
+              ? "تم إنشاء الحساب، يرجى تأكيد بريدك الإلكتروني"
+              : "Compte créé, veuillez confirmer votre e-mail"
+            : lang === "ar"
+              ? "تم إنشاء الحساب بنجاح!"
+              : "Compte créé avec succès !"
         );
       } else {
         await signIn(email, password);
-        toast.success(
-          lang === "ar" ? "تم تسجيل الدخول" : "Connexion réussie"
-        );
+        toast.success(lang === "ar" ? "تم تسجيل الدخول" : "Connexion réussie");
       }
     } catch (err: unknown) {
       const message =

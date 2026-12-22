@@ -1,8 +1,9 @@
 /* eslint-disable */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDeviceType } from "@/hooks/useDeviceType";
 import {
   Apple,
   Check,
@@ -15,129 +16,160 @@ import {
   QrCode,
   ShieldCheck,
   Smartphone,
-  Tablet,
   Tv,
+  type LucideIcon,
 } from "lucide-react";
-import { useDeviceType } from "@/hooks/useDeviceType";
 
-const APP_VERSION = "1.1.20";
-// Always resolves to the newest release's universal APK, so the site needs no edit on each release.
-const UNIVERSAL_APK_URL =
-  "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/latest/download/BNKHUB-TV-Universal.apk";
+/* ============================ Release data ============================ */
+const TV_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases";
+const MOBILE_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases";
+
+const TV_VERSION = "1.1.20";
+const MOBILE_VERSION = "1.0.0.2";
+
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "6697345";
-const APK_SIZE_UNIVERSAL = "184.8 MB";
-const APK_ABI_UNIVERSAL = "Universal · All ABIs";
-const APK_SIZE_ARM64 = "65.6 MB";
-const APK_ABI_ARM64 = "arm64-v8a";
-const APK_SIZE_ARMEABI = "62.5 MB";
-const APK_ABI_ARMEABI = "armeabi-v7a";
-// BNKHUB Mobile (phones & tablets) — only the UNIVERSAL APK is published by default.
-const MOBILE_APP_VERSION = "1.0.0.2";
-const MOBILE_UNIVERSAL_URL =
-  "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.2/BNKHUB-1.0.0.2-universal.apk";
-// In-app download page URL.
-const SITE_DOWNLOAD_URL = "https://bnk-huub.vercel.app/download";
+
+type Asset = {
+  key: string;
+  abi: string;
+  size: string;
+  url: string;
+  version: string;
+  recommended?: boolean;
+};
+
+/** TV — the latest release ships a single universal build; the stable alias always points to the newest one. */
+const TV_ASSETS: Asset[] = [
+  {
+    key: "tv-universal",
+    abi: "Universal · All ABIs",
+    size: "184.8 MB",
+    version: TV_VERSION,
+    url: "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/latest/download/BNKHUB-TV-Universal.apk",
+    recommended: true,
+  },
+];
+
+/** Phones & tablets — three builds: arm64-v8a, armeabi-v7a and universal. */
+const MOBILE_ASSETS: Asset[] = [
+  {
+    key: "m-arm64",
+    abi: "arm64-v8a",
+    size: "62.6 MB",
+    version: MOBILE_VERSION,
+    url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-arm64-v8a.apk`,
+  },
+  {
+    key: "m-armeabi",
+    abi: "armeabi-v7a",
+    size: "59.6 MB",
+    version: MOBILE_VERSION,
+    url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-armeabi-v7a.apk`,
+  },
+  {
+    key: "m-universal",
+    abi: "Universal · All ABIs",
+    size: "175.7 MB",
+    version: MOBILE_VERSION,
+    url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-universal.apk`,
+    recommended: true,
+  },
+];
 
 export default function Download() {
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
   const isAr = lang === "ar";
   const device = useDeviceType();
 
-  // Device APK mappings with all 3 versions
-  const deviceApks = {
-    tv: {
-      url: UNIVERSAL_APK_URL,
-      abi: APK_ABI_UNIVERSAL,
-      size: APK_SIZE_UNIVERSAL,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
-      recommended: true,
-      title: isAr ? "Universal (TV)" : "Universal (TV)",
-    },
-    ios: {
-      url: "/ios",
-      abi: "-",
-      size: "-",
-      label: isAr ? "iOS PWA" : "iOS PWA",
-      recommended: true,
-      isIos: true,
-      title: isAr ? "iOS PWA" : "iOS PWA",
-    },
-    tablet: {
-      url: MOBILE_UNIVERSAL_URL,
-      abi: APK_ABI_UNIVERSAL,
-      size: MOBILE_UNIVERSAL_SIZE,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
-      recommended: true,
-      title: isAr ? "Universal (Tablet)" : "Universal (Tablet)",
-    },
-    phone: {
-      url: MOBILE_UNIVERSAL_URL,
-      abi: APK_ABI_UNIVERSAL,
-      size: MOBILE_UNIVERSAL_SIZE,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
-      recommended: true,
-      title: isAr ? "Universal (Phone)" : "Universal (Phone)",
-    },
-    desktop: {
-      url: MOBILE_UNIVERSAL_URL,
-      abi: APK_ABI_UNIVERSAL,
-      size: MOBILE_UNIVERSAL_SIZE,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
-      recommended: true,
-      title: isAr ? "Universal (Desktop)" : "Universal (Desktop)",
-    },
-  };
-
-  // Build array of all APK options showing all 3 versions + device-specific
-  const allApkOptions = [
-    {
-      key: "arm64",
-      abi: APK_ABI_ARM64,
-      size: APK_SIZE_ARM64,
-      title: isAr ? "arm64-v8a" : "arm64-v8a",
-      url: "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.2/BNKHUB-1.0.0.2-arm64-v8a.apk",
-      recommended: false,
-    },
-    {
-      key: "armeabi",
-      abi: APK_ABI_ARMEABI,
-      size: APK_SIZE_ARMEABI,
-      title: isAr ? "armeabi-v7a" : "armeabi-v7a",
-      url: "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.2/BNKHUB-1.0.0.2-armeabi-v7a.apk",
-      recommended: false,
-    },
-    {
-      key: "universal",
-      abi: APK_ABI_UNIVERSAL,
-      size: APK_SIZE_UNIVERSAL,
-      title: isAr ? "Universal" : "Universal",
-      url: MOBILE_UNIVERSAL_URL,
-      recommended: true,
-    },
-    // Device-specific options from the map
-    ...Object.values(deviceApks),
-  ];
-
-  // Determine recommended APK based on detected device
-  const detectedDevice = device === "tv"
-    ? "tv"
-    : device === "ios"
-      ? "ios"
-      : device === "tablet"
-        ? "tablet"
-        : device === "phone"
-          ? "phone"
-          : "desktop";
-
-  const recommendedApk = deviceApks[detectedDevice] || deviceApks.desktop;
-  const [downloadInfo, setDownloadInfo] = useState(recommendedApk);
-  const [isDeviceDetected, setIsDeviceDetected] = useState(false);
+  const [arch, setArch] = useState<{ architecture?: string; bitness?: string }>({});
   const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
 
+  // Best-effort CPU/OS detection (Chromium exposes User-Agent Client Hints).
   useEffect(() => {
-    setIsDeviceDetected(true);
+    const uad = (navigator as any)?.userAgentData;
+    if (uad?.getHighEntropyValues) {
+      uad
+        .getHighEntropyValues(["architecture", "bitness"])
+        .then((v: any) => setArch({ architecture: v.architecture, bitness: v.bitness }))
+        .catch(() => {});
+    }
   }, []);
+
+  const pickMobile = (): Asset => {
+    if (arch.bitness === "64") return MOBILE_ASSETS[0];
+    if (arch.bitness === "32") return MOBILE_ASSETS[1];
+    return MOBILE_ASSETS[2];
+  };
+  const mobilePick = pickMobile();
+  const tvPick = TV_ASSETS[0];
+
+  const detectedLabel: Record<string, string> = {
+    tv: isAr ? "التلفاز · Android TV" : "TV · Android TV",
+    ios: "iPhone (iOS)",
+    tablet: isAr ? "الجهاز اللوحي (Android)" : "Tablette (Android)",
+    phone: isAr ? "الهاتف (Android)" : "Smartphone (Android)",
+    desktop: isAr ? "الحاسوب" : "Ordinateur",
+    unknown: isAr ? "غير معروف" : "Inconnu",
+  };
+
+  // Top button — auto-detects the best build for the current device.
+  const hero: Asset & { cta: string } =
+    device === "ios"
+      ? { key: "ios", abi: "iOS PWA", size: "PWA", version: "", url: "/ios", cta: isAr ? "التثبيت على iPhone" : "Installer sur iPhone" }
+      : device === "tv"
+        ? { ...tvPick, cta: isAr ? `تحميل نسخة التلفاز v${TV_VERSION}` : `Télécharger TV v${TV_VERSION}` }
+        : device === "phone" || device === "tablet"
+          ? { ...mobilePick, cta: isAr ? `تحميل نسخة الهاتف · ${mobilePick.abi}` : `Télécharger mobile · ${mobilePick.abi}` }
+          : { ...MOBILE_ASSETS[2], cta: isAr ? "تحميل النسخة الشاملة" : "Télécharger la version universelle" };
+
+  const cards: {
+    key: string;
+    icon: LucideIcon;
+    title: string;
+    badge: string;
+    desc: string;
+    assets: Asset[];
+    primary: Asset;
+    cta: string;
+  }[] = [
+    {
+      key: "mobile",
+      icon: Smartphone,
+      title: isAr ? "الهاتف والجهاز اللوحي (Android)" : "Smartphone & Tablette (Android)",
+      badge: `v${MOBILE_VERSION}`,
+      desc: isAr
+        ? "ثلاث نسخ: arm64-v8a و armeabi-v7a والنسخة الشاملة — يتم اختيار المناسبة لمعالج جهازك."
+        : "Trois versions : arm64-v8a, armeabi-v7a et universelle — la bonne est choisie pour votre processeur.",
+      assets: MOBILE_ASSETS,
+      primary: mobilePick,
+      cta: isAr ? `تحميل · ${mobilePick.abi}` : `Télécharger · ${mobilePick.abi}`,
+    },
+    {
+      key: "tv",
+      icon: Tv,
+      title: isAr ? "التلفاز · Android TV · Fire TV · TV Box" : "TV · Android TV · Fire TV · TV Box",
+      badge: `v${TV_VERSION}`,
+      desc: isAr
+        ? "النسخة الشاملة (Universal) تعمل على جميع أجهزة التلفاز والأجهزة الذكية."
+        : "La version universelle fonctionne sur tous les téléviseurs et boîtiers TV.",
+      assets: TV_ASSETS,
+      primary: tvPick,
+      cta: isAr ? "تحميل نسخة التلفاز" : "Télécharger pour la TV",
+    },
+    {
+      key: "ios",
+      icon: Apple,
+      title: "iPhone (iOS)",
+      badge: isAr ? "تثبيت PWA" : "PWA",
+      desc: isAr
+        ? "لا يوجد APK لـ iOS — ثبّت التطبيق عبر إضافة الموقع إلى الشاشة الرئيسية."
+        : "Pas d'APK pour iOS — installez via « Ajouter à l'écran d'accueil ».",
+      assets: [],
+      primary: { key: "ios", abi: "iOS", size: "PWA", version: "", url: "/ios" },
+      cta: isAr ? "التثبيت على iPhone" : "Installer sur iPhone",
+    },
+  ];
 
   const copyText = async (key: string, value: string) => {
     try {
@@ -159,10 +191,10 @@ export default function Download() {
     },
     {
       n: "02",
-      title: isAr ? "حمّل النسخة الشاملة Universal" : "Téléchargez la version Universelle",
+      title: isAr ? "حمّل النسخة المناسبة لجهازك" : "Téléchargez la version adaptée",
       body: isAr
-        ? "اختر النسخة الشاملة Universal — تعمل على جميع الأجهزة."
-        : "Choisissez la version Universelle — compatible avec tous les appareils.",
+        ? "اضغط زر التحميل — يتم التعرف على جهازك واختيار النسخة الصحيحة تلقائياً."
+        : "Appuyez sur le bouton : votre appareil est détecté et la bonne version est choisie automatiquement.",
     },
     {
       n: "03",
@@ -177,35 +209,51 @@ export default function Download() {
     <Layout>
       <div className="container py-8 md:py-14" dir={isAr ? "rtl" : "ltr"}>
         <div className="mx-auto max-w-3xl space-y-8">
-          {/* Hero section */}
+          {/* Hero */}
           <section className="relative overflow-hidden rounded-3xl border border-border bg-card/60 backdrop-blur-2xl px-6 py-10 md:px-12 md:py-14 text-center">
             <div className="pointer-events-none absolute -top-28 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/20 blur-[110px]" />
 
             <div className="relative space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-foreground/80">
-                {downloadInfo.icon}
-                {downloadInfo.title}
+              <span className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-foreground/80">
+                <DownloadIcon className="h-3.5 w-3.5 text-accent" />
+                {isAr
+                  ? `الإصدارات الرسمية · TV v${TV_VERSION} · Mobile v${MOBILE_VERSION}`
+                  : `Versions officielles · TV v${TV_VERSION} · Mobile v${MOBILE_VERSION}`}
               </span>
 
               <h1 className="font-display text-3xl font-black leading-[1.15] tracking-tight text-foreground md:text-5xl">
-                {isAr ? "BNKHUB" : "BNKHUB"}
+                {isAr ? (
+                  <>
+                    تطبيق <span className="text-accent">BNKHUB</span> على كل أجهزتك
+                  </>
+                ) : (
+                  <>
+                    <span className="text-accent">BNKHUB</span> sur tous vos appareils
+                  </>
+                )}
               </h1>
 
               <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
                 {isAr
-                  ? "واجهة مخصّصة للتلفاز والريموت مع مزامنة حسابك. حمّل النسخة المناسبة لجهازك."
-                  : "Interface pensée pour TV et télécommande avec synchronisation de compte. Téléchargez la version adaptée à votre appareil."}
+                  ? "التلفاز، الهاتف والجهاز اللوحي — كل النسخ في مكان واحد. زر واحد يتعرّف على جهازك ويحمّل النسخة المناسبة تلقائياً."
+                  : "TV, mobile et tablette — toutes les versions au même endroit. Un seul bouton détecte votre appareil et télécharge la bonne version."}
+              </p>
+
+              <p className="text-xs text-muted-foreground/80">
+                {isAr
+                  ? `تم التعرّف على جهازك: ${detectedLabel[device] ?? detectedLabel.unknown}`
+                  : `Appareil détecté : ${detectedLabel[device] ?? detectedLabel.unknown}`}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <a
-                  href={downloadInfo.url}
-                  target="_blank"
+                  href={hero.url}
+                  target={hero.url.startsWith("/") ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-black text-black shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all duration-300 hover:scale-105 hover:bg-gray-100 active:scale-95"
                 >
-                  <DownloadIcon className="h-4 w-4" />
-                  {downloadInfo.text}
+                  <DownloadIcon className="h-5 w-5" />
+                  {hero.cta}
                 </a>
                 <a
                   href="#downloader"
@@ -214,80 +262,108 @@ export default function Download() {
                   <QrCode className="h-4 w-4" />
                   {isAr ? "التحميل عبر Downloader" : "Via Downloader"}
                 </a>
-                <a
-                  href={SITE_DOWNLOAD_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-white/[0.03] px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-accent/40 hover:text-accent"
-                >
-                  <Tv className="h-4 w-4" />
-                  {isAr ? "فتح الصفحة على الويب" : "Open the page on the web"}
-                </a>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                  {isAr ? "رسمي وموقّع" : "Officiel et signé"}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  {isAr ? "بدون إعلانات" : "Sans publicité"}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <HardDrive className="h-4 w-4 text-accent" />
+                  {hero.size}
+                </span>
               </div>
             </div>
           </section>
 
-          {/* Device detected info */}
-          {isDeviceDetected && (
-            <section className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent md:p-8">
-              <div className="flex items-start gap-4">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
-                  {downloadInfo.icon}
-                </div>
-                <div className="min-w-0 space-y-2">
-                  <h3 className="font-display text-xl font-bold text-foreground">
-                    {isAr ? "جهازك: ${detectedDevice}" : "Your device: ${detectedDevice}"}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {downloadInfo.note}
-                  </p>
-                </div>
-              </div>
-            </section>
-          )}
+          {/* Device cards */}
+          <section className="space-y-6">
+            <div className="mx-auto max-w-md space-y-1 text-center">
+              <h2 className="font-display text-2xl font-bold text-foreground">
+                {isAr ? "اختر جهازك" : "Choisissez votre appareil"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {isAr
+                  ? "كل بطاقة تعرض النسخ المتاحة مع زر تحميل ذكي."
+                  : "Chaque carte liste les versions disponibles avec un bouton intelligent."}
+              </p>
+            </div>
 
-          {/* All APK versions selection */}
-          <section className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent md:p-8">
-            <h2 className="font-display text-xl font-bold text-foreground text-center mb-6">
-              {isAr ? "اختر نسخة التطبيق المناسبة لجهازك" : "Choose the app version for your device"}
-            </h2>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {allApkOptions.map((option) => (
+            <div className="grid gap-6 md:grid-cols-2">
+              {cards.map((c) => (
                 <div
-                  key={option.key}
-                  className={`rounded-xl border ${
-                    option.recommended ? "border-accent/80 bg-accent/15" : "border-border bg-white/[0.05]"
-                  } p-4 transition-colors hover:scale-[1.02] active:scale-[0.98]`}
+                  key={c.key}
+                  className="flex flex-col rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-display font-medium text-sm text-foreground">
-                      {option.title}
-                    </span>
-                    {option.recommended && (
-                      <span className="text-xs text-accent-foreground font-bold">
-                        {isAr ? "موصى به" : "Recommended"}
+                  <div className="flex items-start gap-4">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
+                      <c.icon className="h-7 w-7 text-accent" />
+                    </div>
+                    <div className="min-w-0 space-y-2">
+                      <h3 className="font-display text-lg font-bold text-foreground">{c.title}</h3>
+                      <span className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+                        {c.badge}
                       </span>
-                    )}
+                      <p className="text-xs leading-relaxed text-muted-foreground">{c.desc}</p>
+                    </div>
                   </div>
-                  <div className="text-center text-accent mb-2">
-                    <Cpu className="h-4 w-4 mb-1" />
-                    <span className="block text-xs font-bold">{option.abi}</span>
-                  </div>
-                  <div className="text-center text-muted-foreground text-xs mb-1">
-                    {option.size}
-                  </div>
+
+                  {c.assets.length > 1 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {c.assets.map((a) => (
+                        <a
+                          key={a.key}
+                          href={a.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            a.key === c.primary.key
+                              ? "border-accent/60 bg-accent/15 text-accent"
+                              : "border-border bg-background/60 text-muted-foreground hover:border-accent/40 hover:text-accent"
+                          }`}
+                        >
+                          <Cpu className="h-3.5 w-3.5" />
+                          {a.abi} · {a.size}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
                   <a
-                    href={option.url}
-                    target="_blank"
+                    href={c.primary.url}
+                    target={c.key === "ios" ? undefined : "_blank"}
                     rel="noopener noreferrer"
-                    className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200"
+                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200"
                   >
-                    <DownloadIcon className="h-3.5 w-3.5" />
-                    {isAr ? "تحميل" : "Download"}
+                    <DownloadIcon className="h-4 w-4" />
+                    {c.cta}
                   </a>
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* All releases */}
+          <section className="flex flex-wrap items-center justify-center gap-2 text-xs">
+            {[
+              { label: isAr ? "كل إصدارات التلفاز" : "Toutes les versions TV", url: TV_REPO },
+              { label: isAr ? "كل إصدارات الهاتف" : "Toutes les versions mobile", url: MOBILE_REPO },
+            ].map((l) => (
+              <a
+                key={l.url}
+                href={l.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 font-medium text-foreground/80 transition-colors hover:border-accent/40 hover:text-accent"
+              >
+                {l.label}
+              </a>
+            ))}
           </section>
 
           {/* Steps + Downloader */}
@@ -296,7 +372,7 @@ export default function Download() {
               <div className="mb-5 flex items-center gap-2">
                 <Layers className="h-4 w-4 text-accent" />
                 <h3 className="font-display text-lg font-bold text-foreground">
-                  {isAr ? "خطوات التثبيت على التلفاز" : "Étapes d'installation sur TV"}
+                  {isAr ? "خطوات التثبيت" : "Étapes d'installation"}
                 </h3>
               </div>
 
@@ -337,10 +413,31 @@ export default function Download() {
                   type="button"
                   onClick={() => copyText("code", DOWNLOADER_CODE)}
                   aria-label={isAr ? "نسخ الكود" : "Copier le code"}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-black transition-colors:hover:bg-gray-200"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-black transition-colors hover:bg-gray-200"
                 >
                   {copiedTarget === "code" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
+              </div>
+
+              <div className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-background/60 px-3 py-2.5">
+                <span className="truncate font-mono text-xs text-foreground/85 select-all">{DOWNLOAD_SHORT_URL}</span>
+                <button
+                  type="button"
+                  onClick={() => copyText("short", DOWNLOAD_SHORT_URL)}
+                  aria-label={isAr ? "نسخ الرابط" : "Copier le lien"}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/[0.08] px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-white/[0.15]"
+                >
+                  {copiedTarget === "short" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+
+              <div className="flex flex-col items-center gap-2">
+                <div className="rounded-2xl bg-white p-3 shadow-lg">
+                  <QRCodeSVG value={DOWNLOAD_SHORT_URL} size={124} level="M" />
+                </div>
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  {isAr ? "امسح الرمز بهاتفك" : "Scanner avec votre téléphone"}
+                </span>
               </div>
             </div>
           </section>
