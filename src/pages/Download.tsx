@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/context/LanguageContext";
@@ -36,6 +36,7 @@ const APK_ABI_ARMEABI = "armeabi-v7a";
 const MOBILE_APP_VERSION = "1.0.0.2";
 const MOBILE_UNIVERSAL_URL =
   "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.2/BNKHUB-1.0.0.2-universal.apk";
+const MOBILE_UNIVERSAL_SIZE = "175.7 MB";
 // In-app download page URL.
 const SITE_DOWNLOAD_URL = "https://bnk-huub.vercel.app/download";
 
@@ -50,42 +51,66 @@ export default function Download() {
       url: UNIVERSAL_APK_URL,
       abi: APK_ABI_UNIVERSAL,
       size: APK_SIZE_UNIVERSAL,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
+      label: "Universal · All ABIs",
       recommended: true,
-      title: isAr ? "Universal (TV)" : "Universal (TV)",
+      title: isAr ? "التلفاز (Android TV)" : "TV (Android TV)",
+      icon: <Tv className="h-5 w-5 text-accent" />,
+      note: isAr
+        ? "النسخة الشاملة تعمل على التلفاز و Fire TV و TV Box."
+        : "La version universelle fonctionne sur TV, Fire TV et TV Box.",
+      text: isAr ? "تحميل نسخة التلفاز" : "Télécharger pour la TV",
     },
     ios: {
       url: "/ios",
       abi: "-",
       size: "-",
-      label: isAr ? "iOS PWA" : "iOS PWA",
+      label: "iOS PWA",
       recommended: true,
-      isIos: true,
-      title: isAr ? "iOS PWA" : "iOS PWA",
+      title: isAr ? "iPhone (iOS)" : "iPhone (iOS)",
+      icon: <Apple className="h-5 w-5 text-accent" />,
+      note: isAr
+        ? "ثبّت التطبيق على iPhone بإضافته إلى الشاشة الرئيسية."
+        : "Installez l'app sur iPhone en l'ajoutant à l'écran d'accueil.",
+      text: isAr ? "التثبيت على iPhone" : "Installer sur iPhone",
     },
     tablet: {
       url: MOBILE_UNIVERSAL_URL,
       abi: APK_ABI_UNIVERSAL,
       size: MOBILE_UNIVERSAL_SIZE,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
+      label: "Universal · All ABIs",
       recommended: true,
-      title: isAr ? "Universal (Tablet)" : "Universal (Tablet)",
+      title: isAr ? "الجهاز اللوحي (Android)" : "Tablette (Android)",
+      icon: <Tablet className="h-5 w-5 text-accent" />,
+      note: isAr
+        ? "نسخة شاملة تعمل على الأجهزة اللوحية."
+        : "Version universelle pour les tablettes Android.",
+      text: isAr ? "تحميل نسخة اللوحي" : "Télécharger pour tablette",
     },
     phone: {
       url: MOBILE_UNIVERSAL_URL,
       abi: APK_ABI_UNIVERSAL,
       size: MOBILE_UNIVERSAL_SIZE,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
+      label: "Universal · All ABIs",
       recommended: true,
-      title: isAr ? "Universal (Phone)" : "Universal (Phone)",
+      title: isAr ? "الهاتف (Android)" : "Smartphone (Android)",
+      icon: <Smartphone className="h-5 w-5 text-accent" />,
+      note: isAr
+        ? "نسخة شاملة تعمل على الهواتف."
+        : "Version universelle pour les smartphones Android.",
+      text: isAr ? "تحميل نسخة الهاتف" : "Télécharger pour smartphone",
     },
     desktop: {
       url: MOBILE_UNIVERSAL_URL,
       abi: APK_ABI_UNIVERSAL,
       size: MOBILE_UNIVERSAL_SIZE,
-      label: isAr ? "Universal · All ABIs" : "Universal · All ABIs",
+      label: "Universal · All ABIs",
       recommended: true,
-      title: isAr ? "Universal (Desktop)" : "Universal (Desktop)",
+      title: isAr ? "الحاسوب" : "Ordinateur",
+      icon: <Tv className="h-5 w-5 text-accent" />,
+      note: isAr
+        ? "للحاسوب: نزّل ملف APK ثم ثبّته على جهاز Android."
+        : "Ordinateur : téléchargez l'APK puis installez-le sur un appareil Android.",
+      text: isAr ? "تحميل التطبيق" : "Télécharger l'application",
     },
   };
 
@@ -115,8 +140,6 @@ export default function Download() {
       url: MOBILE_UNIVERSAL_URL,
       recommended: true,
     },
-    // Device-specific options from the map
-    ...Object.values(deviceApks),
   ];
 
   // Determine recommended APK based on detected device
@@ -236,7 +259,7 @@ export default function Download() {
                 </div>
                 <div className="min-w-0 space-y-2">
                   <h3 className="font-display text-xl font-bold text-foreground">
-                    {isAr ? "جهازك: ${detectedDevice}" : "Your device: ${detectedDevice}"}
+                    {isAr ? `جهازك: ${downloadInfo.title}` : `Votre appareil : ${downloadInfo.title}`}
                   </h3>
                   <p className="text-sm text-muted-foreground">
                     {downloadInfo.note}
@@ -337,7 +360,7 @@ export default function Download() {
                   type="button"
                   onClick={() => copyText("code", DOWNLOADER_CODE)}
                   aria-label={isAr ? "نسخ الكود" : "Copier le code"}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-black transition-colors:hover:bg-gray-200"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-black transition-colors hover:bg-gray-200"
                 >
                   {copiedTarget === "code" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>

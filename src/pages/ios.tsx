@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
 import { useLanguage } from "@/context/LanguageContext";
 import { X, Check, Share, Download as DownloadIcon, Apple, HardDrive } from "lucide-react";
