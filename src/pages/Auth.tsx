@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User as UserIcon, X } from "lucide-react";
-import { getTrendingMovies, TMDBMovie, IMG } from "@/services/tmdb";
+import { Loader2, Mail, Lock, User as UserIcon, X, Google } from "lucide-react";
+import { lovable } from "@/integrations/lovable";
 import {
   Accordion,
   AccordionContent,
@@ -70,7 +70,14 @@ export default function Auth() {
   };
 
   const google = async () => {
-    toast.error("Google Auth non supporté en mode local");
+    const { data, error } = await lovable.auth.signInWithOAuth("google");
+    if (error) {
+      toast.error(error.message ?? "Erreur d'authentification Google");
+      return;
+    }
+    if (data.redirected) {
+      toast.success("Ouverture de Google en cours...");
+    }
   };
 
   const openAuth = (selectedMode: Mode) => {
