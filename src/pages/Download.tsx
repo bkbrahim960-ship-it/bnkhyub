@@ -24,8 +24,8 @@ import {
 const TV_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases";
 const MOBILE_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases";
 
-const TV_VERSION = "1.1.24";
-const MOBILE_VERSION = "1.0.0.2";
+const TV_VERSION = "1.1.28";
+const MOBILE_VERSION = "1.0.0.4";
 
 const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
 const DOWNLOADER_CODE = "6697345";
@@ -44,7 +44,7 @@ const TV_ASSETS: Asset[] = [
   {
     key: "tv-universal",
     abi: "Universal · All ABIs",
-    size: "184.8 MB",
+    size: "184.9 MB",
     version: TV_VERSION,
     url: "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/latest/download/BNKHUB-TV-Universal.apk",
     recommended: true,
@@ -56,21 +56,21 @@ const MOBILE_ASSETS: Asset[] = [
   {
     key: "m-arm64",
     abi: "arm64-v8a",
-    size: "62.6 MB",
+    size: "65.7 MB",
     version: MOBILE_VERSION,
     url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-arm64-v8a.apk`,
   },
   {
     key: "m-armeabi",
     abi: "armeabi-v7a",
-    size: "59.6 MB",
+    size: "62.7 MB",
     version: MOBILE_VERSION,
     url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-armeabi-v7a.apk`,
   },
   {
     key: "m-universal",
     abi: "Universal · All ABIs",
-    size: "175.7 MB",
+    size: "179.0 MB",
     version: MOBILE_VERSION,
     url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-universal.apk`,
     recommended: true,
