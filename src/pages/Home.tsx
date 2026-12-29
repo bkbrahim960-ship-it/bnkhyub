@@ -20,7 +20,6 @@ import { VidAPILatestRow } from "@/components/movie/VidAPILatestRow";
 import { SEO } from "@/components/SEO";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { useLanguage } from "@/context/LanguageContext";
-import { useSettings } from "@/context/SettingsContext";
 import { tmdbLang } from "@/services/i18n";
 import { AdBanner } from "@/components/ui/AdBanner";
 import {
@@ -182,7 +181,6 @@ const supabaseM3ULists = [
 const Home = () => {
   const navigate = useNavigate();
   const { lang, t } = useLanguage();
-  const { kidsMode } = useSettings();
   const tl = tmdbLang(lang);
 
   useEffect(() => {
@@ -196,8 +194,6 @@ const Home = () => {
   const [popularTV, setPopularTV] = useState<TMDBSeries[]>([]);
   const [topRatedTV, setTopRatedTV] = useState<TMDBSeries[]>([]);
   const [nowPlaying, setNowPlaying] = useState<TMDBMovie[]>([]);
-  const [kidsMovies, setKidsMovies] = useState<TMDBMovie[]>([]);
-  const [kidsSeries, setKidsSeries] = useState<TMDBSeries[]>([]);
   const [kabyleFilms, setKabyleFilms] = useState<KabyleFilm[]>([]);
 
   const [loading, setLoading] = useState(true);
@@ -222,28 +218,7 @@ const Home = () => {
       { id: 71446, type: "tv" } // Money Heist
     ];
 
-    if (kidsMode) {
-      // Kids mode: animation (16) + family (10751)
-      Promise.all([
-        discoverMovies(tl, { with_genres: "16", sort_by: "popularity.desc" }).catch(() => ({ results: [] })),
-        discoverSeries(tl, { with_genres: "16", sort_by: "popularity.desc" }).catch(() => ({ results: [] })),
-        discoverMovies(tl, { with_genres: "10751", sort_by: "popularity.desc" }).catch(() => ({ results: [] })),
-      ]).then(([animMovies, animSeries, familyMovies]) => {
-        if (canceled) return;
-        const safe = (items: any[]) => items.filter((m: any) => !m.adult);
-        setKidsMovies(safe(animMovies.results));
-        setKidsSeries(safe(animSeries.results));
-        setHero(safe(animMovies.results.filter((m: any) => m.backdrop_path)).slice(0, 5));
-        setPopular(safe(familyMovies.results));
-        setTrending([]);
-        setTopRated([]);
-        setPopularTV([]);
-        setTopRatedTV([]);
-        setNowPlaying([]);
-        setLoading(false);
-      });
-    } else {
-      Promise.all([
+    Promise.all([
         getTrendingMovies(tl, 1).catch(() => ({ results: [] })),
         getTrendingMovies(tl, 2).catch(() => ({ results: [] })),
         getPopularMovies(tl, 1).catch(() => ({ results: [] })),
@@ -283,15 +258,12 @@ const Home = () => {
         setPopularTV(mergeTMDBPages(tv1, tv2));
         setTopRatedTV(mergeTMDBPages(topTV1, topTV2));
         setNowPlaying(mergeTMDBPages(np1, np2));
-        setKidsMovies([]);
-        setKidsSeries([]);
 
         setLoading(false);
       });
-    }
 
     return () => { canceled = true; };
-  }, [tl, kidsMode]);
+  }, [tl]);
 
   return (
     <Layout>
@@ -333,14 +305,6 @@ const Home = () => {
           icon="🔬" 
         />
 
-        {kidsMode ? (
-          <>
-            <MovieRow title={lang === "ar" ? "🎬 أفلام كرتونية" : "🎬 Films d'Animation"} items={kidsMovies} loading={loading} />
-            <MovieRow title={lang === "ar" ? "📺 مسلسلات كرتونية" : "📺 Séries d'Animation"} items={kidsSeries} type="tv" loading={loading} />
-            <MovieRow title={lang === "ar" ? "👨‍👩‍👧‍👦 أفلام عائلية" : "👨‍👩‍👧‍👦 Films de Famille"} items={popular} loading={loading} />
-          </>
-        ) : (
-          <>
             <DiscoverRow title={lang === "ar" ? "🔥 أفلام الأكشن والمغامرة" : "🔥 Action & Aventure"} genres="28,12" type="movie" icon="💥" />
             <DiscoverRow title={lang === "ar" ? "💡 أفلام الخيال العلمي" : "💡 Science-Fiction"} genres="878" type="movie" icon="🚀" />
             <div className="md:hidden">
@@ -411,8 +375,6 @@ const Home = () => {
             {/* Dynamic Genre Footer Rows */}
             <DiscoverRow title={lang === "ar" ? "😂 الكوميديا" : "😂 Comédie"} genres="35" type="movie" icon="🎭" />
             <DiscoverRow title={lang === "ar" ? "📜 الوثائقيات" : "📜 Documentaires"} genres="99" type="movie" icon="🌍" />
-          </>
-        )}
           </div>
         </div>
       </div>

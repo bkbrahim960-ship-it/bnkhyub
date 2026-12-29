@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User as UserIcon, X, Chrome } from "lucide-react";
+import { Loader2, Mail, Lock, User as UserIcon, X } from "lucide-react";
 import { lovable } from "@/integrations/lovable";
 import { getTrendingMovies, TMDBMovie, IMG } from "@/services/tmdb";
 import {
@@ -12,7 +12,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
 type Mode = "signin" | "signup";
 
@@ -303,57 +302,6 @@ export default function Auth() {
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Kid-Friendly Fun */}
-      <section className="py-24 px-6 md:px-12 bg-gradient-to-b-[#0a0a0a] to-black">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
-          <div className="order-2 md:order-1 grid grid-cols-2 gap-4">
-            <div className="relative">
-              <img
-                src="https://image.tmdb.org/t/p/w500/qA5kPYZA7FkVvqcEfJRoOy4kpHg.jpg"
-                className="w-full rounded-2xl border border-white/10"
-                alt=""
-              />
-              <div className="absolute top-3 left-3">
-                <img
-                  src="/logo.png"
-                  alt="BNKhub"
-                  className="w-10 md:w-14 h-auto opacity-90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
-                />
-              </div>
-            </div>
-            <div className="relative mt-8">
-              <img
-                src="https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg"
-                className="w-full rounded-2xl border border-white/10"
-                alt=""
-              />
-              <div className="absolute top-3 left-3">
-                <img
-                  src="/logo.png"
-                  alt="BNKhub"
-                  className="w-10 md:w-14 h-auto opacity-90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="order-1 md:order-2">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6" style={{ fontFamily: 'Anton, sans-serif' }}>
-              AMUSEMENT<br />
-              <span className="text-[#C124A0]">POUR LES ENFANTS</span>
-            </h2>
-            <p className="text-gray-400 text-lg mb-8">
-              Découvrez une sélection de contenu à la fois sûr et amusant pour toute la famille.
-            </p>
-            <button
-              onClick={() => openAuth("signup")}
-              className="inline-flex items-center justify-center gap-3 bg-white text-black font-bold px-8 py-4 rounded-full hover:bg-gray-200 hover:scale-105 transition-all duration-300"
-            >
-              Commencer maintenant
-            </button>
-          </div>
         </div>
       </section>
 

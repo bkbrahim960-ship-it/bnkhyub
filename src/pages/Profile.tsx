@@ -4,12 +4,10 @@ import { Layout } from "@/components/layout/Layout";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getMyProfile } from "@/services/profile";
-import { useSettings } from "@/context/SettingsContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Loader2, LogOut, Bell, Tablet, Lock, Pencil } from "lucide-react";
+import { Loader2, LogOut, Bell, Tablet, Lock } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { KidsPinModal } from "@/components/ui/KidsPinModal";
 import { useAuthPath } from "@/hooks/useAuthPath";
 import {
   isNotificationsEnabled,
@@ -32,14 +30,10 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading, signOut } = useAuth();
   const { t, lang } = useLanguage();
-  const { kidsMode, setKidsMode, kidsPin, setKidsPin } = useSettings();
   const authPath = useAuthPath();
 
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(true);
-  const [pinModalOpen, setPinModalOpen] = useState(false);
-  const [pinMode, setPinMode] = useState<"set" | "verify">("set");
-  const [pendingKidsMode, setPendingKidsMode] = useState<boolean | null>(null);
   const [notifEnabled, setNotifEnabled] = useState<boolean>(() => isNotificationsEnabled());
 
   const handleToggleNotifications = async (val: boolean) => {
@@ -95,34 +89,6 @@ const ProfilePage = () => {
     return () => clearTimeout(timeout);
   }, [user, authLoading]);
 
-  const handleKidsModeToggle = (newVal: boolean) => {
-    if (newVal === false && kidsPin) {
-      setPendingKidsMode(newVal);
-      setPinMode("verify");
-      setPinModalOpen(true);
-    } else if (newVal === true && !kidsPin) {
-      setPendingKidsMode(newVal);
-      setPinMode("set");
-      setPinModalOpen(true);
-    } else {
-      setKidsMode(newVal);
-    }
-  };
-
-  const handlePinSuccess = (pin?: string) => {
-    if (pinMode === "set" && pendingKidsMode !== null && pin) {
-      setKidsPin(pin);
-      setKidsMode(pendingKidsMode);
-      setPendingKidsMode(null);
-    } else if (pinMode === "set" && pendingKidsMode === null && pin) {
-      setKidsPin(pin);
-    } else if (pendingKidsMode !== null) {
-      setKidsMode(pendingKidsMode);
-      setPendingKidsMode(null);
-    }
-    setPinModalOpen(false);
-  };
-
   const handleSignOut = async () => {
     await signOut();
     toast.success(t("profile_signout_success"));
@@ -147,19 +113,6 @@ const ProfilePage = () => {
               </Link>
             </div>
             
-            {/* Kids Mode */}
-            <div className="mb-6 flex items-center justify-between p-4 rounded-xl bg-surface-primary border border-border">
-              <div>
-                <p className="text-sm font-semibold">{t("profile_kids_mode") || "Mode Enfants"}</p>
-                <p className="text-xs text-muted-foreground mt-1">{t("profile_kids_mode_desc") || "Filtrer le contenu non adapté aux plus jeunes"}</p>
-              </div>
-              <Switch
-                checked={kidsMode}
-                onCheckedChange={handleKidsModeToggle}
-                className="data-[state=checked]:bg-accent"
-              />
-            </div>
-
             {/* Notifications (Guest) */}
             <div className="mb-4 flex flex-col gap-3 p-4 rounded-xl bg-surface-primary border border-border">
               <div className="flex items-center justify-between">
@@ -192,13 +145,6 @@ const ProfilePage = () => {
             </div>
           </div>
         </div>
-        <KidsPinModal
-          open={pinModalOpen}
-          onClose={() => setPinModalOpen(false)}
-          onSuccess={handlePinSuccess}
-          mode={pinMode}
-          currentPin={kidsPin}
-        />
       </Layout>
     );
   }
@@ -247,33 +193,6 @@ const ProfilePage = () => {
             <p className="text-[10px] text-muted-foreground mt-2">
               {lang === "ar" ? "لا يمكن تغيير اسم المستخدم بعد إنشاء الحساب." : "Username cannot be changed after account creation."}
             </p>
-          </div>
-
-          {/* Kids Mode */}
-          <div className="mb-6 flex flex-col gap-3 p-4 rounded-xl bg-surface-primary border border-border">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold">{t("profile_kids_mode") || "Mode Enfants"}</p>
-                <p className="text-xs text-muted-foreground mt-1">{t("profile_kids_mode_desc") || "Filtrer le contenu non adapté aux plus jeunes"}</p>
-              </div>
-              <Switch
-                checked={kidsMode}
-                onCheckedChange={handleKidsModeToggle}
-                className="data-[state=checked]:bg-accent"
-              />
-            </div>
-            {kidsPin && (
-              <button
-                onClick={() => {
-                  setPinMode("set");
-                  setPendingKidsMode(null);
-                  setPinModalOpen(true);
-                }}
-                className="text-xs text-accent hover:text-accent/80 flex items-center gap-1 self-end"
-              >
-                <Pencil className="w-3 h-3" /> تغيير الرقم السري
-              </button>
-            )}
           </div>
 
           {/* Notifications */}
@@ -333,13 +252,6 @@ const ProfilePage = () => {
 
         </div>
       </div>
-      <KidsPinModal
-        open={pinModalOpen}
-        onClose={() => setPinModalOpen(false)}
-        onSuccess={handlePinSuccess}
-        mode={pinMode}
-        currentPin={kidsPin}
-      />
     </Layout>
   );
 };

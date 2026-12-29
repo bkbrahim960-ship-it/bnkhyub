@@ -36,28 +36,6 @@ const FAQ_ITEMS = [
       ar: "نعم! يمكنك تحميل التطبيق الخاص بنا لأجهزة الأندرويد من خلال صفحة البروفايل للاستمتاع بتجربة مشاهدة أفضل.",
       fr: "Oui ! Vous pouvez télécharger notre application Android depuis la page de profil pour une meilleure expérience de visionnage.",
     }
-  },
-  {
-    id: 4,
-    q: {
-      ar: "كيف أقوم بتغيير لغة الموقع؟",
-      fr: "Comment changer la langue du site ?",
-    },
-    a: {
-      ar: "يمكنك تغيير لغة الموقع بسهولة من خلال الشريط السفلي، بالنقر على زر اللغة.",
-      fr: "Vous pouvez facilement changer la langue du site via la barre inférieure, en cliquant sur le bouton de langue.",
-    }
-  },
-  {
-    id: 5,
-    q: {
-      ar: "ما هو وضع الأطفال (Kids Mode)؟",
-      fr: "Qu'est-ce que le Mode Enfants (Kids Mode) ?",
-    },
-    a: {
-      ar: "وضع الأطفال يتيح لك تصفية المحتوى لعرض البرامج والمسلسلات المناسبة للأطفال فقط. يمكنك تفعيله من البروفايل أو الشريط السفلي.",
-      fr: "Le Mode Enfants vous permet de filtrer le contenu pour n'afficher que les programmes adaptés aux enfants. Vous pouvez l'activer depuis le profil ou la barre inférieure.",
-    }
   }
 ];
 

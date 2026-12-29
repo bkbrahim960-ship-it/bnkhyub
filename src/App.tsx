@@ -7,7 +7,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
-import { SettingsProvider } from "@/context/SettingsContext";
 import Home from "./pages/Home";
 import { AmbientProvider, AmbientBackground } from "@/context/AmbientContext";
 import { useTVNavigation } from "@/hooks/useTVNavigation";
@@ -90,8 +89,6 @@ const MyList = lazy(() => import("./pages/MyList"));
 const Remote = lazy(() => import("./pages/Remote"));
 const Person = lazy(() => import("./pages/Person"));
 const ComingSoon = lazy(() => import("./pages/ComingSoon"));
-const Matches = lazy(() => import("./pages/Matches"));
-const MatchPlayer = lazy(() => import("./pages/MatchPlayer"));
 const WatchParty = lazy(() => import("./pages/WatchParty"));
 const AlgerianSeriesPage = lazy(() => import("./pages/AlgerianSeriesPage"));
 const Player = lazy(() => import("./pages/Player"));
@@ -203,8 +200,7 @@ const AppContent = () => {
         <div className="relative min-h-screen bg-background">
           <AmbientBackground />
           <div className="relative z-10">
-            <SettingsProvider>
-              <LanguageProvider>
+            <LanguageProvider>
                 <AuthProvider>
                   <TooltipProvider>
                     <Toaster />
@@ -247,8 +243,6 @@ const AppContent = () => {
                             <Route path="/remote" element={<Remote />} />
                             <Route path="/person/:id" element={<Person />} />
                             <Route path="/coming-soon" element={<ComingSoon />} />
-                            <Route path="/matches" element={<Matches />} />
-                            <Route path="/matches/:id" element={<MatchPlayer />} />
                             <Route path="/watch-party" element={<WatchParty />} />
                             <Route path="/algerian/:id" element={<AlgerianSeriesPage />} />
                             <Route path="/player/:type/:id" element={<Player />} />
@@ -262,7 +256,6 @@ const AppContent = () => {
                   </TooltipProvider>
                 </AuthProvider>
               </LanguageProvider>
-            </SettingsProvider>
           </div>
         </div>
       </AmbientProvider>

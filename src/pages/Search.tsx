@@ -5,7 +5,6 @@ import { MovieCard } from "@/components/movie/MovieCard";
 import { searchMulti, getMovieGenres, discoverMovies, discoverSeries, IMG } from "@/services/tmdb";
 import { searchCustomContent } from "@/services/customContent";
 import { useLanguage } from "@/context/LanguageContext";
-import { useSettings } from "@/context/SettingsContext";
 import { tmdbLang } from "@/services/i18n";
 import { 
   Search as SearchIcon, 
@@ -42,7 +41,6 @@ const POPULAR_GENRES = [
 
 const Search = () => {
   const { lang, t } = useLanguage();
-  const { kidsMode } = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const tl = tmdbLang(lang);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -92,12 +90,6 @@ const Search = () => {
           )
         ];
 
-        if (kidsMode) {
-          filtered = filtered.filter((item: any) => {
-            const gs = item.genre_ids || [];
-            return !gs.includes(27) && !gs.includes(53) && !item.adult;
-          });
-        }
         if (mediaFilter !== "all") {
           filtered = filtered.filter((item: any) => item.media_type === mediaFilter);
         }
@@ -143,14 +135,14 @@ const Search = () => {
             ...series.results.map((s: any) => ({ ...s, media_type: "tv" })),
           ].sort((a: any, b: any) => b.vote_average - a.vote_average);
           
-          setResults(kidsMode ? combined.filter(m => !m.genre_ids?.includes(27)).slice(0, 40) : combined.slice(0, 40));
+          setResults(combined.slice(0, 40));
         }
       }
     } catch {
       setResults([]);
     }
     setLoading(false);
-  }, [q, tl, selectedGenre, selectedYear, selectedRating, mediaFilter, kidsMode]);
+  }, [q, tl, selectedGenre, selectedYear, selectedRating, mediaFilter]);
 
   useEffect(() => {
     const id = setTimeout(performSearch, 400);

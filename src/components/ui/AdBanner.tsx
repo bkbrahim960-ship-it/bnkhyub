@@ -1,10 +1,4 @@
-import { useSettings } from "@/context/SettingsContext";
-
 export const AdBanner = () => {
-  const { kidsMode } = useSettings();
-
-  if (kidsMode) return null; // Don't show ads in kids mode
-
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-12 mt-8 md:mt-6 relative z-30">
       <a 

@@ -20,7 +20,6 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { useSettings } from "@/context/SettingsContext";
 
 /* ------------------------------------------------------------------ */
 /* Geometry — same values as FloatingNavigationBar.android.kt          */
@@ -55,7 +54,7 @@ const LABEL_STYLE: CSSProperties = {
 /* ------------------------------------------------------------------ */
 /* Morphing icons (paths ported from DockMorphIcons.kt)                */
 /* ------------------------------------------------------------------ */
-type IconKind = "home" | "search" | "library" | "anime" | "sports" | "profile";
+type IconKind = "home" | "search" | "library" | "profile";
 type MorphPath = {
   fromCmds: string[];
   fromNums: number[];
@@ -120,20 +119,6 @@ const MORPHS: Record<IconKind, MorphPath> = {
   library: makeMorph(
     "M 6 4 C 6 3.4 6.4 3 7 3 L 17 3 C 17.6 3 18 3.4 18 4 L 18 21 L 12 17 L 6 21 Z",
     "M 5 4 C 5 3.2 5.6 2.5 6.5 2.5 L 17.5 2.5 C 18.4 2.5 19 3.2 19 4 L 19 22 L 12 17.5 L 5 22 Z"
-  ),
-  anime: makeMorph(
-    "M 4 3.5 L 9 6.2 C 11 5.8 13 5.8 15 6.2 L 20 3.5 L 20.5 12 C 20.5 17 17 20.5 12 20.5 C 7 20.5 3.5 17 3.5 12 Z " +
-      circlePath(9, 12, 0.9) +
-      " " +
-      circlePath(15, 12, 0.9),
-    "M 3.5 2.5 L 8.8 5.8 C 11 5.3 13 5.3 15.2 5.8 L 20.5 2.5 L 21 12 C 21 17.5 17.3 21.5 12 21.5 C 6.7 21.5 3 17.5 3 12 Z " +
-      circlePath(9, 12, 1.3) +
-      " " +
-      circlePath(15, 12, 1.3)
-  ),
-  sports: makeMorph(
-    "M 4 5 L 20 5 C 21.1 5 22 5.9 22 7 L 22 17 C 22 18.1 21.1 19 20 19 L 4 19 C 2.9 19 2 18.1 2 17 L 2 7 C 2 5.9 2.9 5 4 5 Z M 8 22 L 16 22 M 10 19 L 10 22 M 14 19 L 14 22 M 12 8 C 15.3 8 18 10.7 18 14 M 12 11 C 13.7 11 15 12.3 15 14 M 12 14 L 12 14.05",
-    "M 4 5 L 20 5 C 21.1 5 22 5.9 22 7 L 22 17 C 22 18.1 21.1 19 20 19 L 4 19 C 2.9 19 2 18.1 2 17 L 2 7 C 2 5.9 2.9 5 4 5 Z M 8 22 L 16 22 M 10 19 L 10 22 M 14 19 L 14 22 M 12 8 C 15.3 8 18 10.7 18 14 M 12 11 C 13.7 11 15 12.3 15 14 M 12 14 L 12 14.05"
   ),
   profile: makeMorph(
     circlePath(12, 7.5, 4.5) +
@@ -249,23 +234,22 @@ class TweenValue {
 /* ------------------------------------------------------------------ */
 /* Labels                                                              */
 /* ------------------------------------------------------------------ */
-const EXTRA_LABELS: Record<string, { myList: string; kids: string; matches: string }> = {
-  ar: { myList: "قائمتي", kids: "الأطفال", matches: "المباريات" },
-  fr: { myList: "Ma Liste", kids: "Enfants", matches: "Matchs" },
-  en: { myList: "My List", kids: "Kids", matches: "Matches" },
-  es: { myList: "Mi Lista", kids: "Niños", matches: "Partidos" },
+const EXTRA_LABELS: Record<string, { myList: string }> = {
+  ar: { myList: "قائمتي" },
+  fr: { myList: "Ma Liste" },
+  en: { myList: "My List" },
+  es: { myList: "Mi Lista" },
 };
 
 const routeToIndex = (path: string): number | null => {
   if (path === "/") return 0;
   if (path.startsWith("/search")) return 1;
   if (path.startsWith("/my-list")) return 2;
-  if (path.startsWith("/matches")) return 4;
-  if (path.startsWith("/profile") || path.startsWith("/auth")) return 5;
+  if (path.startsWith("/profile") || path.startsWith("/auth")) return 3;
   return null;
 };
 
-const ITEM_COUNT = 6;
+const ITEM_COUNT = 4;
 
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
@@ -275,7 +259,6 @@ export const AppDockNav = () => {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const { t, lang, dir } = useLanguage();
-  const { kidsMode, toggleKidsMode } = useSettings();
 
   const isRtl = dir === "rtl";
 
@@ -303,14 +286,7 @@ export const AppDockNav = () => {
 
   const maxWidthRef = useRef(300);
   const labelWidthsRef = useRef<number[]>([]);
-  const kindsRef = useRef<IconKind[]>([
-    "home",
-    "search",
-    "library",
-    "anime",
-    "sports",
-    "profile",
-  ]);
+  const kindsRef = useRef<IconKind[]>(["home", "search", "library", "profile"]);
   const isRtlRef = useRef(isRtl);
   isRtlRef.current = isRtl;
 
@@ -328,30 +304,21 @@ export const AppDockNav = () => {
   const items: {
     kind: IconKind;
     label: string;
-    pressed?: boolean;
     onClick: () => void;
   }[] = [
     { kind: "home", label: t("nav_home"), onClick: () => go(0) },
     { kind: "search", label: t("nav_search"), onClick: () => go(1) },
     { kind: "library", label: extra.myList, onClick: () => go(2) },
-    { kind: "anime", label: extra.kids, pressed: kidsMode, onClick: () => go(3) },
-    { kind: "sports", label: extra.matches, onClick: () => go(4) },
-    { kind: "profile", label: t("nav_profile"), onClick: () => go(5) },
+    { kind: "profile", label: t("nav_profile"), onClick: () => go(3) },
   ];
   const labelsKey = items.map((it) => it.label).join("|");
 
   function go(i: number) {
-    if (i === 3) {
-      setSelected(3);
-      toggleKidsMode();
-      return;
-    }
     setSelected(i);
     if (i === 0) navigate("/");
     else if (i === 1) navigate("/search");
     else if (i === 2) navigate("/my-list");
-    else if (i === 4) navigate("/matches");
-    else if (i === 5) navigate(user ? "/profile" : "/auth");
+    else if (i === 3) navigate(user ? "/profile" : "/auth");
   }
 
   /* --------------------------- apply frame ----------------------- */
@@ -633,7 +600,6 @@ export const AppDockNav = () => {
                 type="button"
                 role="tab"
                 aria-selected={selected === i}
-                aria-pressed={it.pressed === undefined ? undefined : it.pressed}
                 aria-label={it.label}
                 onClick={it.onClick}
                 ref={(el) => {

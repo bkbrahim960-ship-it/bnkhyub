@@ -1,5 +1,5 @@
 /**
- * BNKhub — Layout commun (Header + Sidebar (desktop) + BottomNav (mobile) + <main>).
+ * BNKhub — Layout commun (Header + Sidebar (desktop) + AppDockNav (mobile) + <main>).
  */
 import { ReactNode } from "react";
 import { useLocation } from "react-router-dom";

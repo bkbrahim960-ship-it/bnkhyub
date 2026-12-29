@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Dices, Sparkles, Play, RefreshCw, X, Star, Film, Tv, Loader2, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { useSettings } from "@/context/SettingsContext";
 import { tmdbLang } from "@/services/i18n";
 import { IMG } from "@/services/tmdb";
 import {
@@ -22,7 +21,6 @@ const formatVotes = (count: number): string => {
 export const SmartPickButton = () => {
   const { user } = useAuth();
   const { lang, dir } = useLanguage();
-  const { kidsMode } = useSettings();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -38,7 +36,6 @@ export const SmartPickButton = () => {
       const picked = await pickSmartRecommendation(
         user?.id || "guest",
         tmdbLang(lang),
-        kidsMode,
         seenIdsRef.current,
         activeFilter
       );
@@ -49,7 +46,6 @@ export const SmartPickButton = () => {
           const retry = await pickSmartRecommendation(
             user?.id || "guest",
             tmdbLang(lang),
-            kidsMode,
             new Set(),
             activeFilter
           );

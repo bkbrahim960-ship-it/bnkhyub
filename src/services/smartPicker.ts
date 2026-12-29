@@ -66,7 +66,6 @@ export const recordSmartPickAccepted = (genreIds: number[]) => {
 export const pickSmartRecommendation = async (
   userId: string,
   tmdbLocale: string,
-  kidsMode: boolean,
   excludeIds: Set<number> = new Set(),
   mediaFilter: SmartMediaFilter = "all"
 ): Promise<SmartPickResult | null> => {
@@ -90,53 +89,6 @@ export const pickSmartRecommendation = async (
     ...history.map((h) => h.tmdb_id),
     ...favorites.map((f) => f.tmdb_id),
   ]);
-
-  // Kids mode: strictly high-rated popular animation & family
-  if (kidsMode) {
-    const [kMovies, kSeries] = await Promise.all([
-      mediaFilter !== "tv"
-        ? discoverMovies(tmdbLocale, {
-            with_genres: "16,10751",
-            sort_by: "popularity.desc",
-            "vote_average.gte": "7.0",
-            "vote_count.gte": "400",
-          }).catch(() => ({ results: [] }))
-        : Promise.resolve({ results: [] }),
-      mediaFilter !== "movie"
-        ? discoverSeries(tmdbLocale, {
-            with_genres: "16",
-            sort_by: "popularity.desc",
-            "vote_average.gte": "7.0",
-            "vote_count.gte": "150",
-          }).catch(() => ({ results: [] }))
-        : Promise.resolve({ results: [] }),
-    ]);
-
-    const pool = [
-      ...kMovies.results.map((m: any) => ({ ...m, _type: "movie" as const })),
-      ...kSeries.results.map((s: any) => ({ ...s, _type: "tv" as const })),
-    ].filter((item) => !item.adult && item.poster_path && !knownIds.has(item.id));
-
-    const chosen = pool[Math.floor(Math.random() * Math.min(pool.length, 10))];
-    if (!chosen) return null;
-
-    return {
-      id: chosen.id,
-      mediaType: chosen._type,
-      title: chosen.title || chosen.name || "",
-      overview: chosen.overview || "",
-      posterPath: chosen.poster_path,
-      backdropPath: chosen.backdrop_path,
-      year: (chosen.release_date || chosen.first_air_date || "").slice(0, 4),
-      rating: chosen.vote_average || 0,
-      voteCount: chosen.vote_count || 0,
-      genreIds: chosen.genre_ids || [],
-      genres: [],
-      reasonAr: "مختار لوضع الأطفال • تقييم عالٍ وشعبية كبيرة",
-      reasonFr: "Sélectionné pour le Mode Enfants · Très populaire",
-      reasonEn: "Top-rated Kids Mode pick",
-    };
-  }
 
   // 1. Build weighted seeds by genuine user enjoyment
   const seedMap = new Map<

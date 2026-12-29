@@ -14,7 +14,6 @@ import {
   TMDBMovie, 
   TMDBSeries 
 } from "@/services/tmdb";
-import { useSettings } from "@/context/SettingsContext";
 
 interface Props {
   mode: "movies" | "series";
@@ -22,7 +21,6 @@ interface Props {
 
 const Catalog = ({ mode }: Props) => {
   const { lang, t } = useLanguage();
-  const { kidsMode } = useSettings();
   const [searchParams] = useSearchParams();
   
   const [items, setItems] = useState<(TMDBMovie | TMDBSeries)[]>([]);
@@ -47,16 +45,7 @@ const Catalog = ({ mode }: Props) => {
       setLoading(true);
       try {
         let response;
-        if (kidsMode) {
-          // If Kids Mode is on, prioritize Animation (16) and Family (10751) genres
-          const params = {
-            page: String(page),
-            with_genres: "16,10751",
-            sort_by: "popularity.desc",
-            watch_region: "FR"
-          };
-          response = isMovies ? await discoverMovies(tl, params) : await discoverSeries(tl, params);
-        } else if (providerId) {
+        if (providerId) {
           // Discover by provider
           const params = {
             page: String(page),
@@ -74,14 +63,8 @@ const Catalog = ({ mode }: Props) => {
 
         if (response && response.results) {
           const results = response.results;
-          const filtered = !kidsMode 
-            ? results 
-            : results.filter((m: any) => {
-                const genres = m.genre_ids || [];
-                return !genres.includes(27) && !genres.includes(53);
-              });
 
-          setItems(prev => page === 1 ? filtered : [...prev, ...filtered]);
+          setItems(prev => page === 1 ? results : [...prev, ...results]);
         }
       } catch (err) {
         console.error("Catalog Fetch Error:", err);
@@ -92,7 +75,7 @@ const Catalog = ({ mode }: Props) => {
 
     loadData();
     return () => { active = false; };
-  }, [mode, page, lang, kidsMode, providerId]);
+  }, [mode, page, lang, providerId]);
 
   const pageTitle = providerName ? `${providerName} Hub` : (mode === "movies" ? t("nav_movies") : t("nav_series"));
 

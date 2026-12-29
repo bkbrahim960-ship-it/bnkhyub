@@ -7,7 +7,6 @@ import { Link } from "react-router-dom";
 import { Play, Info } from "lucide-react";
 import { IMG, TMDBMovie, TMDBSeries } from "@/services/tmdb";
 import { useLanguage } from "@/context/LanguageContext";
-import { useSettings } from "@/context/SettingsContext";
 import { MovieLogo } from "@/components/ui/MovieLogo";
 import { useIsDesktopOrTV } from "@/hooks/useIsDesktopOrTV";
 
@@ -17,7 +16,6 @@ interface Props {
 
 export const MovieHero = ({ items }: Props) => {
   const { t } = useLanguage();
-  const { kidsMode } = useSettings();
   const isDesktopOrTV = useIsDesktopOrTV();
   const [index, setIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -104,8 +102,8 @@ export const MovieHero = ({ items }: Props) => {
 
 
       {/* Overlays (TV-app style clean side & bottom scrims) */}
-      <div className={`absolute inset-0 z-[3] bg-gradient-to-t ${kidsMode ? 'from-background via-background/45' : 'from-surface-primary via-surface-primary/45'} to-transparent`} />
-      <div className={`absolute inset-0 z-[3] bg-gradient-to-r ${kidsMode ? 'from-background/85 via-background/30' : 'from-surface-primary/85 via-surface-primary/25'} to-transparent`} />
+      <div className="absolute inset-0 z-[3] bg-gradient-to-t from-surface-primary via-surface-primary/45 to-transparent" />
+      <div className="absolute inset-0 z-[3] bg-gradient-to-r from-surface-primary/85 via-surface-primary/25 to-transparent" />
       
 
 
