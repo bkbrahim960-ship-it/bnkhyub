@@ -1,6 +1,11 @@
 /**
- * BNKhub — Persistent top floating frosted-glass navigation bar (desktop).
+ * BNKhub — Desktop/TV top bar.
+ * Ported from the BNKHUB TV app's CinemaTopBar: a floating frosted pill
+ * centred at the top. It stays compact (icons only) while browsing and
+ * expands with labels on hover / keyboard focus; the active item sits in a
+ * lighter capsule. Uses the website's own logo, icons, routes and CTA.
  */
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
   Home,
@@ -13,20 +18,109 @@ import {
   Settings,
   LogIn,
   Download,
+  type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+
+const EASE = "[transition-timing-function:cubic-bezier(0.4,0,0.2,1)]";
+const DURATION = "[transition-duration:320ms]";
+
+const COMING_SOON: Record<string, string> = {
+  ar: "قريباً",
+  fr: "Bientôt",
+  en: "Coming Soon",
+  es: "Próximamente",
+};
+const DOWNLOAD_LABEL: Record<string, string> = {
+  ar: "تحميل التطبيق",
+  fr: "Télécharger",
+  en: "Download",
+  es: "Descargar",
+};
+
+interface PillProps {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  end?: boolean;
+  variant?: "default" | "primary";
+}
+
+const TopBarPill = ({ to, label, icon: Icon, end, variant = "default" }: PillProps) => {
+  const primary = variant === "primary";
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      data-tv-nav="main"
+      aria-label={label}
+      className={({ isActive }) =>
+        [
+          "group/item relative flex h-10 shrink-0 items-center rounded-full px-[11px] transition-[background-color,color,padding,box-shadow,transform]",
+          DURATION,
+          EASE,
+          "hover:px-[14px] focus-visible:px-[14px] focus-visible:outline-none",
+          "xl:group-hover/bar:px-[14px]",
+          primary
+            ? "bg-white text-[#0b0b10] shadow-[0_0_18px_rgba(255,255,255,0.35),0_6px_18px_rgba(0,0,0,0.35)] hover:scale-[1.04] hover:bg-white hover:shadow-[0_0_26px_rgba(255,255,255,0.55),0_0_16px_hsl(var(--accent)/0.35)] focus-visible:scale-[1.04] focus-visible:ring-2 focus-visible:ring-white/90 active:scale-[0.98]"
+            : [
+                "hover:scale-[1.04] hover:bg-white/30 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)]",
+                "focus-visible:scale-[1.04] focus-visible:bg-white/30 focus-visible:text-white focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)]",
+                "active:bg-white/30",
+                isActive
+                  ? "bg-white/[0.16] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)]"
+                  : "text-white/70",
+              ].join(" "),
+        ].join(" ")
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon
+            className={`h-[19px] w-[19px] shrink-0 ${primary ? "stroke-[2.4]" : ""}`}
+            aria-hidden="true"
+          />
+          <span
+            className={[
+              "pointer-events-none ms-0 grid min-w-0 grid-cols-[0fr] items-center overflow-hidden whitespace-nowrap",
+              "text-[15px] leading-none opacity-0 transition-[grid-template-columns,opacity,margin]",
+              DURATION,
+              EASE,
+              "group-hover/item:ms-2 group-hover/item:grid-cols-[1fr] group-hover/item:opacity-100",
+              "group-focus/item:ms-2 group-focus/item:grid-cols-[1fr] group-focus/item:opacity-100",
+              "xl:group-hover/bar:ms-2 xl:group-hover/bar:grid-cols-[1fr] xl:group-hover/bar:opacity-100",
+              primary ? "font-extrabold" : isActive ? "font-semibold" : "font-medium",
+            ].join(" ")}
+          >
+            <span className="min-w-0 overflow-hidden">{label}</span>
+          </span>
+        </>
+      )}
+    </NavLink>
+  );
+};
 
 export const Sidebar = () => {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
 
-  const navLinks = [
-    { to: "/", label: t("nav_home"), icon: Home },
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 20_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const locale =
+    lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : lang === "es" ? "es-ES" : "en-US";
+  const clock = now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+
+  const navLinks: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+    { to: "/", label: t("nav_home"), icon: Home, end: true },
     { to: "/movies", label: t("nav_movies"), icon: Clapperboard },
     { to: "/series", label: t("nav_series"), icon: Tv2 },
-    { to: "/my-list", label: lang === "ar" ? "قائمتي" : "Ma Liste", icon: List },
-    { to: "/coming-soon", label: lang === "ar" ? "قريباً" : "Bientôt", icon: CalendarClock },
+    { to: "/my-list", label: t("nav_mylist"), icon: List },
+    { to: "/coming-soon", label: COMING_SOON[lang] ?? COMING_SOON.en, icon: CalendarClock },
     { to: "/search", label: t("nav_search"), icon: Search },
   ];
 
@@ -34,135 +128,69 @@ export const Sidebar = () => {
     navLinks.push({ to: "/admin", label: t("nav_admin"), icon: Settings });
   }
 
-  const navItemClass = (isActive: boolean) => {
-    const base =
-      "relative flex items-center gap-2.5 rounded-full px-4 lg:px-5 py-2.5 lg:py-3 text-sm lg:text-base font-semibold whitespace-nowrap transition-all duration-200 origin-center hover:scale-[1.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
-    if (isActive) {
-      return `${base} bg-accent/20 text-accent shadow-[inset_0_0_0_1px_rgba(var(--accent-rgb),0.45)]`;
-    }
-    return `${base} text-white/80 hover:text-white hover:bg-white/[0.09]`;
-  };
-
-  const iconClass = (isActive: boolean) =>
-    `w-5 h-5 shrink-0 transition-colors ${
-      isActive ? "text-accent" : "text-white/70 group-hover:text-white"
-    }`;
-
   return (
-    <div className="hidden md:block">
-      {/* Persistent Top Floating Frosted-Glass Bar */}
-      <header
-        role="navigation"
-        aria-label="Main navigation"
-        className="fixed top-4 inset-x-4 z-50 flex justify-center pointer-events-none"
+    <header
+      role="navigation"
+      aria-label="Main navigation"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-24 px-4 pt-[18px] md:block xl:px-12"
+    >
+      {/* Brand logo pinned to the physical left (like the TV app's wordmark) */}
+      <Link
+        to="/"
+        aria-label="BNKhub"
+        className="pointer-events-auto absolute left-12 top-[24px] hidden items-center group xl:flex"
       >
+        <img
+          src="/logo.png"
+          alt="BNKhub"
+          className="h-11 w-11 object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_22px_rgba(var(--accent-rgb),0.45)]"
+        />
+      </Link>
+
+      {/* Clock pinned to the physical right (like the TV app) */}
+      <div className="absolute right-12 top-[28px] hidden text-[16px] font-medium tabular-nums text-white/85 [text-shadow:0_2px_6px_rgba(0,0,0,0.6)] xl:block">
+        {clock}
+      </div>
+
+      {/* Floating frosted-glass capsule (outer wrapper carries group/bar so hovering anywhere expands) */}
+      <div className="group/bar pointer-events-auto absolute left-1/2 top-[18px] w-max max-w-[calc(100vw-16px)] -translate-x-1/2">
         <div
-          className="pointer-events-auto max-w-[97vw] flex items-center gap-3 px-5 py-2.5 rounded-3xl backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 bg-[#121218]/45 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]"
+          className={[
+            "relative flex items-center gap-1.5 rounded-full border border-white/10 px-[10px] py-[6px]",
+            "bg-[#0F0F11]/[0.42] backdrop-blur-[24px] backdrop-saturate-150",
+            "shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]",
+            "transition-[background-color,gap]",
+            DURATION,
+            EASE,
+            "group-hover/bar:gap-2 group-hover/bar:bg-[#1C1C1E]/[0.55]",
+            "focus-within:gap-2 focus-within:bg-[#1C1C1E]/[0.55]",
+          ].join(" ")}
         >
-          {/* Brand Logo */}
-          <Link
-            to="/"
-            className="shrink-0 flex items-center px-2 py-1 group"
-            aria-label="BNKhub"
-          >
-            <img
-              src="/logo.png"
-              alt="BNKhub"
-              className="h-10 lg:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_20px_rgba(var(--accent-rgb),0.4)]"
-            />
-          </Link>
+          {/* Sheen overlay (appears while the bar is hovered / focused) */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.14] via-white/[0.03] to-transparent opacity-0 transition-opacity ${DURATION} ${EASE} group-hover/bar:opacity-100 focus-within:opacity-100`}
+          />
 
-          <div className="h-7 w-px bg-white/15 shrink-0" />
+          {navLinks.map((l) => (
+            <TopBarPill key={l.to} to={l.to} label={l.label} icon={l.icon} end={l.end} />
+          ))}
 
-          {/* Navigation Links */}
-          <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {navLinks.map((l) => {
-              const isDownload = l.to === "/download";
-              return (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end={l.to === "/"}
-                  data-tv-nav="main"
-                  className={({ isActive }) =>
-                    isDownload
-                      ? "group relative flex items-center gap-2.5 overflow-hidden rounded-full bg-white px-4 lg:px-5 py-2.5 lg:py-3 text-sm lg:text-base font-black text-black whitespace-nowrap shadow-[0_0_22px_rgba(255,255,255,0.5)] ring-1 ring-white/70 transition-all duration-300 origin-center hover:scale-[1.06] hover:shadow-[0_0_34px_rgba(255,255,255,0.75)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                      : `group ${navItemClass(isActive)}`
-                  }
-                >
-                  {({ isActive }) =>
-                    isDownload ? (
-                      <>
-                        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                        <l.icon className="relative w-5 h-5 shrink-0 text-black transition-transform duration-300 group-hover:-translate-y-0.5" />
-                        <span className="relative">{l.label}</span>
-                      </>
-                    ) : (
-                      <>
-                        <l.icon className={iconClass(isActive)} />
-                        <span>{l.label}</span>
-                      </>
-                    )
-                  }
-                </NavLink>
-              );
-            })}
-          </nav>
+          {/* Primary website CTA: APP download */}
+          <TopBarPill
+            to="/download"
+            label={DOWNLOAD_LABEL[lang] ?? DOWNLOAD_LABEL.en}
+            icon={Download}
+            variant="primary"
+          />
 
-          <div className="h-7 w-px bg-white/15 shrink-0" />
+          {!user && (
+            <TopBarPill to="/auth-desktop" label={t("auth_signin")} icon={LogIn} />
+          )}
 
-          {/* Right Actions: Download CTA + Sign In + Profile */}
-          <div className="shrink-0 flex items-center gap-2">
-            <NavLink
-              to="/download"
-              data-tv-nav="main"
-              className={({ isActive }) =>
-                `nav-download-cta group inline-flex items-center gap-2 rounded-full bg-white text-[#0b0b10] px-4 lg:px-5 py-2 lg:py-2.5 text-sm font-extrabold whitespace-nowrap transition-all duration-300 border border-white/90 hover:scale-[1.06] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                  isActive
-                    ? "ring-2 ring-accent/80 shadow-[0_0_28px_rgba(255,255,255,0.55),0_0_18px_hsl(var(--accent)/0.45)]"
-                    : "shadow-[0_0_22px_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] hover:shadow-[0_0_32px_rgba(255,255,255,0.58),0_0_20px_hsl(var(--accent)/0.35)]"
-                }`
-              }
-            >
-              <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent transition-transform duration-300 group-hover:translate-y-0.5">
-                <Download className="w-3.5 h-3.5 stroke-[2.6]" />
-                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white animate-pulse" />
-              </span>
-              <span className="tracking-tight">
-                {lang === "ar" ? "تحميل التطبيق" : "Télécharger"}
-              </span>
-            </NavLink>
-
-            {!user && (
-              <NavLink
-                to="/auth-desktop"
-                className={({ isActive }) => `group ${navItemClass(isActive)}`}
-              >
-                {({ isActive }) => (
-                  <>
-                    <LogIn className={iconClass(isActive)} />
-                    <span className="hidden lg:inline">{t("auth_signin")}</span>
-                  </>
-                )}
-              </NavLink>
-            )}
-
-            <NavLink
-              to="/profile"
-              end
-              data-tv-nav="main"
-              className={({ isActive }) => `group ${navItemClass(isActive)}`}
-            >
-              {({ isActive }) => (
-                <>
-                  <User className={iconClass(isActive)} />
-                  <span className="hidden xl:inline">{t("nav_profile")}</span>
-                </>
-              )}
-            </NavLink>
-          </div>
+          <TopBarPill to="/profile" label={t("nav_profile")} icon={User} end />
         </div>
-      </header>
-    </div>
+      </div>
+    </header>
   );
 };
