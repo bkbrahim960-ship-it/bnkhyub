@@ -11,19 +11,28 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export const LanguageSwitcher = () => {
+export const LanguageSwitcher = ({ compact = false }: { compact?: boolean }) => {
   const { lang, setLang } = useLanguage();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-card border border-border hover:border-accent-subtle transition-colors duration-300 text-sm"
-          aria-label="Langue"
-        >
-          <Globe className="w-4 h-4 text-muted-foreground" />
-          <span className="text-foreground/90 font-medium uppercase text-xs">{lang}</span>
-        </button>
+        {compact ? (
+          <button
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+            aria-label="Langue"
+          >
+            <Globe className="h-5 w-5" />
+          </button>
+        ) : (
+          <button
+            className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-card border border-border hover:border-accent-subtle transition-colors duration-300 text-sm"
+            aria-label="Langue"
+          >
+            <Globe className="w-4 h-4 text-muted-foreground" />
+            <span className="text-foreground/90 font-medium uppercase text-xs">{lang}</span>
+          </button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" className="bg-surface-elevated border-border min-w-[180px] mb-2">
         {(Object.entries(LANGUAGES) as [Lang, (typeof LANGUAGES)[Lang]][]).map(([code, info]) => (

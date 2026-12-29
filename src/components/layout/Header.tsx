@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Search, Menu, X, Download } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
 export const Header = () => {
   const { lang, t } = useLanguage();
@@ -58,6 +59,7 @@ export const Header = () => {
             </span>
             <span>{lang === "ar" ? "تحميل" : "App"}</span>
           </NavLink>
+          <LanguageSwitcher compact />
           <NavLink
             to="/search"
             className={({ isActive }) =>

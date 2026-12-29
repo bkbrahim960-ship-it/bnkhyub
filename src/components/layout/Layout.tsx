@@ -4,7 +4,7 @@
 import { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Header } from "./Header";
-import { BottomNav } from "./BottomNav";
+import { AppDockNav } from "./AppDockNav";
 import { Sidebar } from "./Sidebar";
 import { InstallCard } from "@/components/pwa/InstallCard";
 import { SidebarProvider } from "@/context/SidebarContext";
@@ -38,7 +38,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
           {children}
           <Footer />
         </main>
-        <BottomNav />
+        <AppDockNav />
       </div>
       
       {/* Mobile Layout - no sidebar */}
@@ -48,7 +48,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
           {children}
           <Footer />
         </main>
-        <BottomNav />
+        <AppDockNav />
       </div>
 
 
