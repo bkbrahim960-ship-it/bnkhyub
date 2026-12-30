@@ -161,7 +161,12 @@ function defaultMeta(pathname: string): PageMeta {
       "@id": `${CANONICAL_ORIGIN}/#organization`,
       name: "BNKhub",
       url: `${CANONICAL_ORIGIN}/`,
-      logo: { "@type": "ImageObject", url: `${CANONICAL_ORIGIN}/icon.png` },
+      logo: {
+        "@type": "ImageObject",
+        url: `${CANONICAL_ORIGIN}/icon-512.png`,
+        width: 512,
+        height: 512,
+      },
     },
   ];
 
