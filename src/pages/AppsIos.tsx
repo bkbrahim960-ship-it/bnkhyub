@@ -58,7 +58,7 @@ export default function AppsIos() {
           <ol className="space-y-3 text-sm text-muted-foreground">
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="h-4 w-4 text-accent mt-0.5 shrink-0" />
-              <span>{isAr ? "افتح موقع www.bnkhub.ro.to في متصفح Safari." : "Open https://www.bnkhub.ro.to/ in Safari."}</span>
+              <span>{isAr ? "افتح موقع bnkhub.ro.to في متصفح Safari." : "Open https://bnkhub.ro.to/ in Safari."}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="h-4 w-4 text-accent mt-0.5 shrink-0" />

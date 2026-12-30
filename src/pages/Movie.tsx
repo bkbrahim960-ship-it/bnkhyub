@@ -212,7 +212,7 @@ const Movie = () => {
     "@context": "https://schema.org",
     "@type": "Movie",
     "name": movie.title,
-    "url": `https://www.bnkhub.ro.to/movie/${movie.id}`,
+    "url": `https://bnkhub.ro.to/movie/${movie.id}`,
     "image": poster || backdrop || undefined,
     "description": movie.overview || undefined,
     "datePublished": movie.release_date || undefined,
@@ -231,9 +231,9 @@ const Movie = () => {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "BNKhub", "item": "https://www.bnkhub.ro.to/" },
-      { "@type": "ListItem", "position": 2, "name": "Movies", "item": "https://www.bnkhub.ro.to/movies" },
-      { "@type": "ListItem", "position": 3, "name": movie.title, "item": `https://www.bnkhub.ro.to/movie/${movie.id}` }
+      { "@type": "ListItem", "position": 1, "name": "BNKhub", "item": "https://bnkhub.ro.to/" },
+      { "@type": "ListItem", "position": 2, "name": "Movies", "item": "https://bnkhub.ro.to/movies" },
+      { "@type": "ListItem", "position": 3, "name": movie.title, "item": `https://bnkhub.ro.to/movie/${movie.id}` }
     ]
   };
 

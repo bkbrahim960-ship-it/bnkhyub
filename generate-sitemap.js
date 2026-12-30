@@ -2,7 +2,7 @@ import fs from 'fs';
 import https from 'https';
 
 const API_KEY = "b4324b67a08420e0a1d85a6c90314211";
-const BASE_URL = "https://www.bnkhub.ro.to";
+const BASE_URL = "https://bnkhub.ro.to";
 
 const staticPages = [
   { url: "/", priority: 1.0, changefreq: "daily" },

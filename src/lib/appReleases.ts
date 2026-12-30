@@ -9,7 +9,7 @@ export interface AppAsset {
   recommended?: boolean;
 }
 
-export const SITE_ORIGIN = "https://www.bnkhub.ro.to";
+export const SITE_ORIGIN = "https://bnkhub.ro.to";
 export const DOWNLOAD_SHORT_URL = `${SITE_ORIGIN}/tv`;
 export const DOWNLOADER_CODE = "6697345";
 
