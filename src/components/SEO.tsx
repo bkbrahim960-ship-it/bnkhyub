@@ -20,7 +20,7 @@ interface SEOProps {
   alternates?: HreflangLink[];
 }
 
-export const CANONICAL_ORIGIN = "https://bnkhub.ro.to";
+export const CANONICAL_ORIGIN = "https://www.bnkhub.ro.to";
 
 const resolveAbsoluteUrl = (pathOrUrl: string | null | undefined, origin: string): string => {
   if (!pathOrUrl) return `${origin}/icon.png`;

@@ -181,7 +181,7 @@ const Series = () => {
     "@context": "https://schema.org",
     "@type": "TVSeries",
     "name": series.name,
-    "url": `https://bnkhub.ro.to/series/${series.id}`,
+    "url": `https://www.bnkhub.ro.to/series/${series.id}`,
     "image": poster || backdrop || undefined,
     "description": series.overview || undefined,
     "startDate": series.first_air_date || undefined,
@@ -202,9 +202,9 @@ const Series = () => {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "BNKhub", "item": "https://bnkhub.ro.to/" },
-      { "@type": "ListItem", "position": 2, "name": "TV Shows", "item": "https://bnkhub.ro.to/series" },
-      { "@type": "ListItem", "position": 3, "name": series.name, "item": `https://bnkhub.ro.to/series/${series.id}` }
+      { "@type": "ListItem", "position": 1, "name": "BNKhub", "item": "https://www.bnkhub.ro.to/" },
+      { "@type": "ListItem", "position": 2, "name": "TV Shows", "item": "https://www.bnkhub.ro.to/series" },
+      { "@type": "ListItem", "position": 3, "name": series.name, "item": `https://www.bnkhub.ro.to/series/${series.id}` }
     ]
   };
 

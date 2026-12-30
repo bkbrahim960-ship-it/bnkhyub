@@ -1,4 +1,4 @@
-const CANONICAL_ORIGIN = "https://bnkhub.ro.to";
+const CANONICAL_ORIGIN = "https://www.bnkhub.ro.to";
 const TMDB_API_KEY = "b4324b67a08420e0a1d85a6c90314211";
 const TMDB_IMG = "https://image.tmdb.org/t/p/w780";
 

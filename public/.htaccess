@@ -3,9 +3,9 @@
   RewriteEngine On
   RewriteBase /
 
-  # Redirect all other domains (and www) to https://bnkhub.ro.to with 301
-  RewriteCond %{HTTP_HOST} !^bnkhub\.ro\.to$ [NC]
-  RewriteRule ^(.*)$ https://bnkhub.ro.to/$1 [L,R=301]
+  # Redirect all other domains (and non-www) to https://www.bnkhub.ro.to with 301
+  RewriteCond %{HTTP_HOST} !^www\.bnkhub\.ro\.to$ [NC]
+  RewriteRule ^(.*)$ https://www.bnkhub.ro.to/$1 [L,R=301]
 
   # Force HTTPS (safe behind proxies: checks both HTTPS var and X-Forwarded-Proto)
   RewriteCond %{HTTPS} off

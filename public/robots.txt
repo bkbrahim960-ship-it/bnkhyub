@@ -14,4 +14,4 @@ Disallow: /player
 Disallow: /search?*
 
 # Sitemap
-Sitemap: https://bnkhub.ro.to/sitemap.xml
+Sitemap: https://www.bnkhub.ro.to/sitemap.xml

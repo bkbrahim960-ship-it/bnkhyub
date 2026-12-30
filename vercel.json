@@ -5,10 +5,10 @@
       "missing": [
         {
           "type": "host",
-          "value": "bnkhub.ro.to"
+          "value": "www.bnkhub.ro.to"
         }
       ],
-      "destination": "https://bnkhub.ro.to/$1",
+      "destination": "https://www.bnkhub.ro.to/$1",
       "statusCode": 301
     }
   ],

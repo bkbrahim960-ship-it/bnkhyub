@@ -1,2 +1,3 @@
-# Legacy pages.dev domain -> official https://bnkhub.ro.to
-https://bnkhub.pages.dev/* https://bnkhub.ro.to/:splat 301
+# Redirect non-www and pages.dev domains to https://www.bnkhub.ro.to/
+https://bnkhub.ro.to/* https://www.bnkhub.ro.to/:splat 301
+https://*.pages.dev/* https://www.bnkhub.ro.to/:splat 301
