@@ -55,7 +55,7 @@ export const MovieHero = ({ items }: Props) => {
 
 
   if (pool.length === 0) {
-    return <div className="h-[52vh] md:h-[54vh] bg-surface-secondary shimmer-gold" />;
+    return <div className="h-[65vh] md:h-[78vh] bg-surface-secondary shimmer-gold" />;
   }
 
   const movie = pool[index];
@@ -71,7 +71,7 @@ export const MovieHero = ({ items }: Props) => {
 
   return (
     <section 
-      className="relative h-[52vh] md:h-[52vh] lg:h-[54vh] min-h-[320px] md:min-h-[360px] max-h-[480px] w-full overflow-hidden group"
+      className="relative h-[65vh] md:h-[76vh] lg:h-[80vh] min-h-[400px] md:min-h-[500px] max-h-[760px] w-full overflow-hidden group"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -107,44 +107,44 @@ export const MovieHero = ({ items }: Props) => {
       
 
 
-      {/* Content — Positioned low and clear on mobile (pb-14) */}
-      <div className="absolute inset-x-0 bottom-0 z-20 container pb-12 md:pb-8 lg:pb-10">
-        <div key={movie.id} className="max-w-xl md:max-w-2xl animate-fade-slide-up">
-          <span className="inline-block px-2.5 py-0.5 mb-2 text-[10px] md:text-xs uppercase tracking-[0.2em] rounded-full border border-accent-subtle text-accent bg-accent/5 backdrop-blur">
+      {/* Content — Positioned low and clear on mobile (pb-20) */}
+      <div className="absolute inset-x-0 bottom-0 z-20 container pb-16 md:pb-16 lg:pb-20">
+        <div key={movie.id} className="max-w-2xl md:max-w-3xl animate-fade-slide-up">
+          <span className="inline-block px-3 py-1 mb-3 text-[10px] md:text-xs uppercase tracking-[0.2em] rounded-full border border-accent-subtle text-accent bg-accent/5 backdrop-blur">
             ★ {movie.vote_average.toFixed(1)}  ·  {(movie.release_date || (movie as any).first_air_date)?.slice(0, 4)}
           </span>
 
-          <div className="mb-2.5 md:mb-3.5">
+          <div className="mb-3.5 md:mb-6">
             <MovieLogo 
               id={movie.id} 
               type={isTV ? "tv" : "movie"} 
               title={movie.title || (movie as any).name} 
-              className="h-9 md:h-12 lg:h-14 max-w-xs md:max-w-sm" 
-              textClassName="text-lg md:text-2xl lg:text-3xl text-gradient-accent" 
+              className="h-12 md:h-20 lg:h-24 max-w-xs md:max-w-md" 
+              textClassName="text-xl md:text-4xl lg:text-5xl text-gradient-accent" 
             />
           </div>
 
-          <p className="text-foreground/90 text-xs md:text-sm leading-relaxed max-w-lg mb-4 md:mb-5 line-clamp-2 md:line-clamp-3 font-medium">
+          <p className="text-foreground/90 text-sm md:text-base leading-relaxed max-w-xl mb-5 md:mb-8 line-clamp-2 md:line-clamp-3 font-medium">
             {movie.overview}
           </p>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <Link
               to={watchPath}
               data-tv-nav="primary"
               tabIndex={0}
-              className="inline-flex items-center gap-2 bg-white text-black font-bold px-4 md:px-5 py-2 md:py-2.5 rounded-full shadow-lg hover:bg-gray-200 hover:scale-[1.04] active:scale-[0.98] transition-all duration-300 text-xs md:text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+              className="inline-flex items-center gap-2.5 bg-white text-black font-bold px-6 md:px-8 py-3 md:py-3.5 rounded-full shadow-lg hover:bg-gray-200 hover:scale-[1.04] active:scale-[0.98] transition-all duration-300 text-sm md:text-base focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
             >
-              <Play className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
+              <Play className="w-4 h-4 md:w-5 md:h-5 fill-current" />
               {t("hero_watch")}
             </Link>
             <Link
               to={infoPath}
               data-tv-nav="main"
               tabIndex={0}
-              className="inline-flex items-center gap-2 px-4 md:px-5 py-2 md:py-2.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-2xl hover:bg-white/[0.15] hover:border-accent/60 hover:scale-[1.03] transition-all duration-300 text-xs md:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex items-center gap-2.5 px-5 md:px-7 py-3 md:py-3.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-2xl hover:bg-white/[0.15] hover:border-accent/60 hover:scale-[1.03] transition-all duration-300 text-sm md:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Info className="w-3.5 h-3.5 md:w-4 md:h-4" />
+              <Info className="w-4 h-4 md:w-5 md:h-5" />
               {t("hero_info")}
             </Link>
           </div>
