@@ -2,8 +2,20 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/context/LanguageContext";
 import { useDeviceType } from "@/hooks/useDeviceType";
+import {
+  DOWNLOADER_CODE,
+  DOWNLOAD_SHORT_URL,
+  MOBILE_APP_INFO,
+  MOBILE_REPO,
+  SITE_ORIGIN,
+  TV_APP_INFO,
+  TV_REPO,
+  trackAppEvent,
+  type AppAsset,
+} from "@/lib/appReleases";
 import {
   Apple,
   Check,
@@ -21,61 +33,16 @@ import {
 } from "lucide-react";
 
 /* ============================ Release data ============================ */
-const TV_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases";
-const MOBILE_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases";
+const TV_VERSION = TV_APP_INFO.version;
+const MOBILE_VERSION = MOBILE_APP_INFO.version;
 
-const TV_VERSION = "1.1.28";
-const MOBILE_VERSION = "1.0.0.4";
-
-const DOWNLOAD_SHORT_URL = "https://bnk-huub.vercel.app/tv";
-const DOWNLOADER_CODE = "6697345";
-
-type Asset = {
-  key: string;
-  abi: string;
-  size: string;
-  url: string;
-  version: string;
-  recommended?: boolean;
-};
+type Asset = AppAsset;
 
 /** TV — the latest release ships a single universal build; the stable alias always points to the newest one. */
-const TV_ASSETS: Asset[] = [
-  {
-    key: "tv-universal",
-    abi: "Universal · All ABIs",
-    size: "184.9 MB",
-    version: TV_VERSION,
-    url: "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/latest/download/BNKHUB-TV-Universal.apk",
-    recommended: true,
-  },
-];
+const TV_ASSETS: Asset[] = TV_APP_INFO.assets;
 
 /** Phones & tablets — three builds: arm64-v8a, armeabi-v7a and universal. */
-const MOBILE_ASSETS: Asset[] = [
-  {
-    key: "m-arm64",
-    abi: "arm64-v8a",
-    size: "65.7 MB",
-    version: MOBILE_VERSION,
-    url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-arm64-v8a.apk`,
-  },
-  {
-    key: "m-armeabi",
-    abi: "armeabi-v7a",
-    size: "62.7 MB",
-    version: MOBILE_VERSION,
-    url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-armeabi-v7a.apk`,
-  },
-  {
-    key: "m-universal",
-    abi: "Universal · All ABIs",
-    size: "179.0 MB",
-    version: MOBILE_VERSION,
-    url: `https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v${MOBILE_VERSION}/BNKHUB-${MOBILE_VERSION}-universal.apk`,
-    recommended: true,
-  },
-];
+const MOBILE_ASSETS: Asset[] = MOBILE_APP_INFO.assets;
 
 export default function Download() {
   const { lang } = useLanguage();
@@ -207,6 +174,13 @@ export default function Download() {
 
   return (
     <Layout>
+      <SEO
+        rawTitle="BNKhub App – Download Movies & TV Shows App"
+        description="Discover the official BNKhub mobile and TV applications. Explore available APK versions, supported Android devices, and installation instructions."
+        path="/download"
+        locale={isAr ? "ar_DZ" : "fr_FR"}
+        keywords="BNKhub App, BNKhub APK, Download BNKhub, BNKhub TV App, BNKhub Android App"
+      />
       <div className="container py-8 md:py-14" dir={isAr ? "rtl" : "ltr"}>
         <div className="mx-auto max-w-3xl space-y-8">
           {/* Hero */}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/context/LanguageContext";
 import { X, Check, Share, Download as DownloadIcon, Apple, HardDrive } from "lucide-react";
 
@@ -41,6 +42,12 @@ export default function IOSBookmark() {
 
   return (
     <Layout>
+      <SEO
+        rawTitle="BNKhub iOS – Install Web App on iPhone | BNKhub"
+        description="Install BNKhub on iPhone and iPad using Safari Add to Home Screen (PWA)."
+        path="/ios"
+        locale={isAr ? "ar_DZ" : "fr_FR"}
+      />
       <div className="container py-8 md:py-14" dir={isAr ? "rtl" : "ltr"}>
         <div className="mx-auto max-w-3xl space-y-8">
           {/* Header */}

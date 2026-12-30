@@ -1,12 +1,17 @@
 User-agent: *
 Allow: /
 
-# Pages privées / techniques
+# Private and utility routes
 Disallow: /admin
+Disallow: /auth
+Disallow: /auth-desktop
+Disallow: /desktop-auth
 Disallow: /profile
+Disallow: /my-list
 Disallow: /mylist
 Disallow: /remote
-Disallow: /desktop-auth
+Disallow: /player
+Disallow: /search?*
 
-# Sitemaps
+# Sitemap
 Sitemap: https://www.bnkhub.ro.to/sitemap.xml

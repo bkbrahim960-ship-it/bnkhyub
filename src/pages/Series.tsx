@@ -173,35 +173,52 @@ const Series = () => {
     confirmWatch();
   };
 
-  const cast = (series as any).credits?.cast.slice(0, 10) || [];
-  const creator = (series as any).created_by?.[0]?.name || (series as any).credits?.crew.find((c: any) => c.job === 'Executive Producer')?.name;
+  const cast = (series as any).credits?.cast?.slice(0, 10) || [];
+  const creator = (series as any).created_by?.[0]?.name || (series as any).credits?.crew?.find((c: any) => c.job === 'Executive Producer')?.name;
+  const genres = series.genres?.map((g: any) => g.name).filter(Boolean) || [];
 
   const seriesSchema = {
     "@context": "https://schema.org",
     "@type": "TVSeries",
     "name": series.name,
-    "image": poster,
-    "description": series.overview,
+    "url": `https://www.bnkhub.ro.to/series/${series.id}`,
+    "image": poster || backdrop || undefined,
+    "description": series.overview || undefined,
+    "startDate": series.first_air_date || undefined,
+    "genre": genres.length ? genres : undefined,
+    "numberOfSeasons": series.number_of_seasons || undefined,
+    "numberOfEpisodes": series.number_of_episodes || undefined,
     "creator": creator ? {
       "@type": "Person",
       "name": creator
     } : undefined,
-    "actor": cast.map((actor: any) => ({
+    "actor": cast.length ? cast.map((actor: any) => ({
       "@type": "Person",
       "name": actor.name
-    }))
+    })) : undefined
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "BNKhub", "item": "https://www.bnkhub.ro.to/" },
+      { "@type": "ListItem", "position": 2, "name": "TV Shows", "item": "https://www.bnkhub.ro.to/series" },
+      { "@type": "ListItem", "position": 3, "name": series.name, "item": `https://www.bnkhub.ro.to/series/${series.id}` }
+    ]
   };
 
   return (
     <Layout>
       <SEO 
-        title={lang === "ar" ? `مشاهدة مسلسل ${series.name} 4K` : `Regarder ${series.name} en Streaming`}
-        description={series.overview || (lang === "ar" ? `شاهد جميع مواسم وحلقات مسلسل ${series.name} بجودة عالية مجاناً على BNKhub.` : `Regardez toutes les saisons de ${series.name} en haute qualité sur BNKhub.`)}
+        rawTitle={`${series.name} – Seasons, Episodes & Details | BNKhub`}
+        description={series.overview ? `${series.overview.slice(0, 155)}` : `Explore ${series.name} on BNKhub. Discover its story, seasons, episodes, cast and related entertainment information.`}
+        path={`/series/${series.id}`}
         image={backdrop || poster}
         type="video.tv_show"
-        locale={lang === "ar" ? "ar_SA" : lang === "fr" ? "fr_FR" : "en_US"}
-        keywords={`${series.name}, regarder ${series.name}, مشاهدة ${series.name}, serie gratuite, BNKhub`}
-        schema={seriesSchema}
+        locale={lang === "ar" ? "ar_DZ" : lang === "fr" ? "fr_FR" : "en_US"}
+        keywords={`${series.name}, ${series.name} series, BNKhub TV Shows, BNKhub`}
+        schema={[seriesSchema, breadcrumbSchema]}
       />
 
       {/* Login prompt removed - users can watch without registration */}

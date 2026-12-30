@@ -2,14 +2,21 @@ import fs from 'fs';
 import https from 'https';
 
 const API_KEY = "b4324b67a08420e0a1d85a6c90314211";
-const BASE_URL = "https://bnk-huub.vercel.app";
+const BASE_URL = "https://www.bnkhub.ro.to";
 
 const staticPages = [
   { url: "/", priority: 1.0, changefreq: "daily" },
   { url: "/movies", priority: 0.9, changefreq: "daily" },
   { url: "/series", priority: 0.9, changefreq: "daily" },
-  { url: "/channels", priority: 0.8, changefreq: "weekly" },
-  { url: "/search", priority: 0.7, changefreq: "monthly" }
+  { url: "/coming-soon", priority: 0.8, changefreq: "daily" },
+  { url: "/apps", priority: 0.9, changefreq: "weekly" },
+  { url: "/apps/android", priority: 0.9, changefreq: "weekly" },
+  { url: "/apps/tv", priority: 0.9, changefreq: "weekly" },
+  { url: "/apps/ios", priority: 0.8, changefreq: "monthly" },
+  { url: "/download", priority: 0.8, changefreq: "weekly" },
+  { url: "/faq", priority: 0.7, changefreq: "monthly" },
+  { url: "/privacy", priority: 0.4, changefreq: "yearly" },
+  { url: "/terms", priority: 0.4, changefreq: "yearly" },
 ];
 
 const fetchTMDB = (url) => {

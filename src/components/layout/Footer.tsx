@@ -65,11 +65,29 @@ export const Footer = () => {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link
-                to="/download"
+                to="/apps"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-white hover:opacity-90 transition-all duration-200 text-sm font-bold shadow-accent"
               >
                 <Download className="w-4 h-4" />
-                <span>{isAr ? "الانتقال لصفحة التحميل (جميع النسخ)" : "Ouvrir la page de téléchargement"}</span>
+                <span>{isAr ? "تطبيقات BNKhub الرسمية" : "BNKhub Apps (Android · TV · iOS)"}</span>
+              </Link>
+              <Link
+                to="/apps/android"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-foreground hover:bg-white/10 transition text-xs font-semibold"
+              >
+                Android APK
+              </Link>
+              <Link
+                to="/apps/tv"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-foreground hover:bg-white/10 transition text-xs font-semibold"
+              >
+                Smart TV App
+              </Link>
+              <Link
+                to="/apps/ios"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-foreground hover:bg-white/10 transition text-xs font-semibold"
+              >
+                iOS Web App
               </Link>
             </div>
             <p className="text-xs text-muted-foreground/80 flex items-center justify-center gap-1.5 pt-1">

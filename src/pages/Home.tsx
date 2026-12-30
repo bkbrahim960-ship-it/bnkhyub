@@ -267,9 +267,11 @@ const Home = () => {
 
   return (
     <Layout>
-      <SEO 
-        title={lang === "ar" ? "أحدث الأفلام والمسلسلات مجاناً" : "Derniers Films & Séries gratuits"} 
-        description={lang === "ar" ? "شاهد وحمل أحدث الأفلام والمسلسلات بجودة عالية ومترجمة حصرياً على BNK HUB مجاناً." : "Regardez et téléchargez les derniers films et séries en HD exclusivement sur BNK HUB."}
+      <SEO
+        rawTitle="BNKhub – Discover Movies & TV Shows"
+        description="Discover international movies and TV shows on BNKhub. Explore films, series, trailers, descriptions and entertainment content in one place."
+        path="/"
+        locale={lang === "ar" ? "ar_DZ" : lang === "en" ? "en_US" : "fr_FR"}
       />
       <div className="relative">
         <MovieHero items={hero} />

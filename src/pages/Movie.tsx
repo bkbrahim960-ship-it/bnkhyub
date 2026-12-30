@@ -205,35 +205,50 @@ const Movie = () => {
 
   const director = movie?.credits?.crew?.find(c => c.job === 'Director')?.name;
   const cast = movie?.credits?.cast?.slice(0, 10) || [];
+  const releaseYear = movie.release_date?.slice(0, 4);
+  const genres = movie.genres?.map((g: any) => g.name).filter(Boolean) || [];
 
   const movieSchema = {
     "@context": "https://schema.org",
     "@type": "Movie",
     "name": movie.title,
-    "image": poster,
-    "description": movie.overview,
-    "dateCreated": movie.release_date,
+    "url": `https://www.bnkhub.ro.to/movie/${movie.id}`,
+    "image": poster || backdrop || undefined,
+    "description": movie.overview || undefined,
+    "datePublished": movie.release_date || undefined,
+    "genre": genres.length ? genres : undefined,
     "director": director ? {
       "@type": "Person",
       "name": director
     } : undefined,
-    "actor": cast.map((actor: any) => ({
+    "actor": cast.length ? cast.map((actor: any) => ({
       "@type": "Person",
       "name": actor.name
-    }))
+    })) : undefined
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "BNKhub", "item": "https://www.bnkhub.ro.to/" },
+      { "@type": "ListItem", "position": 2, "name": "Movies", "item": "https://www.bnkhub.ro.to/movies" },
+      { "@type": "ListItem", "position": 3, "name": movie.title, "item": `https://www.bnkhub.ro.to/movie/${movie.id}` }
+    ]
   };
 
   return (
     <Layout>
       <ErrorBoundary>
       <SEO 
-        title={lang === "ar" ? `مشاهدة فيلم ${movie.title} 4K` : `Regarder ${movie.title} en 4K`}
-        description={movie.overview || (lang === "ar" ? `شاهد فيلم ${movie.title} بجودة عالية مجاناً على BNKhub.` : `Regardez ${movie.title} en haute qualité gratuitement sur BNKhub.`)}
+        rawTitle={releaseYear ? `${movie.title} (${releaseYear}) – Movie Details | BNKhub` : `${movie.title} – Movie Details | BNKhub`}
+        description={movie.overview ? `${movie.overview.slice(0, 155)}` : `Discover ${movie.title} on BNKhub. Explore its synopsis, release date, genre, cast, trailer and available viewing information.`}
+        path={`/movie/${movie.id}`}
         image={backdrop || poster}
         type="video.movie"
-        locale={lang === "ar" ? "ar_SA" : lang === "fr" ? "fr_FR" : "en_US"}
-        keywords={`${movie.title}, regarder ${movie.title}, مشاهدة ${movie.title}, film gratuit, BNKhub`}
-        schema={movieSchema}
+        locale={lang === "ar" ? "ar_DZ" : lang === "fr" ? "fr_FR" : "en_US"}
+        keywords={`${movie.title}, ${movie.title} movie, BNKhub Movies, BNKhub`}
+        schema={[movieSchema, breadcrumbSchema]}
       />
       
       {showLoginPrompt && (
