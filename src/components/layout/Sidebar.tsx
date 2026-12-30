@@ -57,20 +57,19 @@ const TopBarPill = ({ to, label, icon: Icon, end, variant = "default" }: PillPro
       aria-label={label}
       className={({ isActive }) =>
         [
-          "group/item relative flex h-14 shrink-0 items-center rounded-full px-[14px] transition-[background-color,color,padding,box-shadow,transform]",
+          "group/item relative flex h-8 shrink-0 items-center rounded-full px-2 transition-[background-color,color,padding,box-shadow,transform]",
           DURATION,
           EASE,
-          "hover:px-[14px] focus-visible:px-[14px] focus-visible:outline-none",
-          "xl:group-hover/bar:px-[14px]",
+          "hover:px-2.5 focus-visible:px-2.5 focus-visible:outline-none",
           primary
-            ? "bg-white text-[#0b0b10] shadow-[0_0_18px_rgba(255,255,255,0.35),0_6px_18px_rgba(0,0,0,0.35)] hover:scale-[1.04] hover:bg-white hover:shadow-[0_0_26px_rgba(255,255,255,0.55),0_0_16px_hsl(var(--accent)/0.35)] focus-visible:scale-[1.04] focus-visible:ring-2 focus-visible:ring-white/90 active:scale-[0.98]"
+            ? "bg-white text-[#0b0b10] shadow-[0_0_12px_rgba(255,255,255,0.28),0_4px_10px_rgba(0,0,0,0.35)] hover:scale-[1.03] hover:bg-white hover:shadow-[0_0_18px_rgba(255,255,255,0.42),0_0_10px_hsl(var(--accent)/0.3)] focus-visible:scale-[1.03] focus-visible:ring-2 focus-visible:ring-white/90 active:scale-[0.98]"
             : [
-                "hover:scale-[1.04] hover:bg-white/30 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)]",
-                "focus-visible:scale-[1.04] focus-visible:bg-white/30 focus-visible:text-white focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)]",
+                "hover:scale-[1.03] hover:bg-white/25 hover:text-white hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.45)]",
+                "focus-visible:scale-[1.03] focus-visible:bg-white/25 focus-visible:text-white focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.45)]",
                 "active:bg-white/30",
                 isActive
                   ? "bg-white/[0.16] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)]"
-                  : "text-white/70",
+                  : "text-white/75",
               ].join(" "),
         ].join(" ")
       }
@@ -78,18 +77,17 @@ const TopBarPill = ({ to, label, icon: Icon, end, variant = "default" }: PillPro
       {({ isActive }) => (
         <>
           <Icon
-            className={`h-[32px] w-[32px] shrink-0 ${primary ? "stroke-[2.4]" : ""}`}
+            className={`h-[15px] w-[15px] shrink-0 ${primary ? "stroke-[2.4]" : ""}`}
             aria-hidden="true"
           />
           <span
             className={[
               "pointer-events-none ms-0 grid min-w-0 grid-cols-[0fr] items-center overflow-hidden whitespace-nowrap",
-              "text-[18px] leading-none opacity-0 transition-[grid-template-columns,opacity,margin]",
+              "text-[11px] leading-none opacity-0 transition-[grid-template-columns,opacity,margin]",
               DURATION,
               EASE,
-              "group-hover/item:ms-2 group-hover/item:grid-cols-[1fr] group-hover/item:opacity-100",
-              "group-focus/item:ms-2 group-focus/item:grid-cols-[1fr] group-focus/item:opacity-100",
-              "xl:group-hover/bar:ms-2 xl:group-hover/bar:grid-cols-[1fr] xl:group-hover/bar:opacity-100",
+              "group-hover/item:ms-1.5 group-hover/item:grid-cols-[1fr] group-hover/item:opacity-100",
+              "group-focus/item:ms-1.5 group-focus/item:grid-cols-[1fr] group-focus/item:opacity-100",
               primary ? "font-extrabold" : isActive ? "font-semibold" : "font-medium",
             ].join(" ")}
           >
@@ -132,38 +130,38 @@ export const Sidebar = () => {
     <header
       role="navigation"
       aria-label="Main navigation"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-40 px-6 pt-[28px] md:block xl:px-14"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-16 px-4 pt-2.5 md:block xl:px-8"
     >
       {/* Brand logo pinned to the physical left (like the TV app's wordmark) */}
       <Link
         to="/"
         aria-label="BNKhub"
-        className="pointer-events-auto absolute left-12 top-[32px] hidden items-center group xl:flex"
+        className="pointer-events-auto absolute left-5 top-2.5 hidden items-center group xl:left-8 xl:flex"
       >
         <img
           src="/logo.png"
           alt="BNKhub"
-          className="h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_28px_rgba(var(--accent-rgb),0.45)]"
+          className="h-9 w-9 object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_16px_rgba(var(--accent-rgb),0.45)]"
         />
       </Link>
 
       {/* Clock pinned to the physical right (like the TV app) */}
-      <div className="absolute right-12 top-[36px] hidden text-[16px] font-medium tabular-nums text-white/85 [text-shadow:0_2px_6px_rgba(0,0,0,0.6)] xl:block">
+      <div className="absolute right-5 top-4 hidden text-xs font-medium tabular-nums text-white/85 [text-shadow:0_2px_6px_rgba(0,0,0,0.6)] xl:right-8 xl:block">
         {clock}
       </div>
 
       {/* Floating frosted-glass capsule (outer wrapper carries group/bar so hovering anywhere expands) */}
-      <div className="group/bar pointer-events-auto absolute left-1/2 top-[22px] w-max max-w-[calc(100vw-16px)] -translate-x-1/2">
+      <div className="group/bar pointer-events-auto absolute left-1/2 top-2.5 w-max max-w-[calc(100vw-16px)] -translate-x-1/2">
         <div
           className={[
-            "relative flex items-center gap-3 rounded-full border border-white/10 px-[18px] py-[10px]",
-            "bg-[#0F0F11]/[0.42] backdrop-blur-[24px] backdrop-saturate-150",
+            "relative flex items-center gap-1 rounded-full border border-white/10 px-2 py-1",
+            "bg-[#0F0F11]/[0.48] backdrop-blur-[24px] backdrop-saturate-150",
             "shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]",
             "transition-[background-color,gap]",
             DURATION,
             EASE,
-            "group-hover/bar:gap-3 group-hover/bar:bg-[#1C1C1E]/[0.55]",
-            "focus-within:gap-3 focus-within:bg-[#1C1C1E]/[0.55]",
+            "group-hover/bar:gap-1.5 group-hover/bar:bg-[#1C1C1E]/[0.62]",
+            "focus-within:gap-1.5 focus-within:bg-[#1C1C1E]/[0.62]",
           ].join(" ")}
         >
           {/* Sheen overlay (appears while the bar is hovered / focused) */}

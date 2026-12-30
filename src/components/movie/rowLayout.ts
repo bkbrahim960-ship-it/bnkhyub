@@ -7,7 +7,7 @@ export const ROW_TRACK =
 
 /** Skeleton card — poster area + title bar beneath */
 export const CARD_SKELETON =
-  "shrink-0 w-[100px] sm:w-[130px] md:w-[145px] lg:w-[155px] xl:w-[165px] 2xl:w-[175px] flex flex-col gap-2";
+  "shrink-0 w-[95px] sm:w-[110px] md:w-[115px] lg:w-[120px] xl:w-[125px] 2xl:w-[135px] flex flex-col gap-2";
 export const CARD_SKELETON_POSTER =
   "w-full aspect-[2/3] rounded-xl bg-white/[0.06] animate-pulse";
 export const CARD_SKELETON_TITLE =

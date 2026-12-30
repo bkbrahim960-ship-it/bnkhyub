@@ -117,7 +117,13 @@
 
   @media (min-width: 1024px) {
     html {
-      font-size: 14px;
+      font-size: 11px;
+    }
+  }
+
+  @media (min-width: 1600px) {
+    html {
+      font-size: 12px;
     }
   }
 
@@ -388,8 +394,8 @@
   border-radius: 14px;
 }
 
-/* Safe Area for TV (Overscan protection) */
-@media (max-resolution: 1dppx), (min-width: 1920px) {
+/* Safe Area for TV (Overscan protection — only on 10-foot TV / 4K+ screens, not regular PC monitors) */
+@media (min-width: 1920px) and (pointer: coarse) {
   .container {
     padding-left: 5% !important;
     padding-right: 5% !important;

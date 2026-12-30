@@ -32,9 +32,9 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     <>
       <Sidebar />
       {/* Desktop Layout - full-bleed Hero on Home behind floating glass bar, padded on sub-pages */}
-      <div className={`hidden md:flex md:flex-col min-h-screen bg-surface-primary ${isHome ? "" : "md:pt-24"}`}>
+      <div className={`hidden md:flex md:flex-col min-h-screen bg-surface-primary ${isHome ? "" : "md:pt-16"}`}>
         <Header />
-        <main className={`flex-1 flex flex-col pb-24 ${mainPadding}`}>
+        <main className={`flex-1 flex flex-col pb-12 ${mainPadding}`}>
           {children}
           <Footer />
         </main>

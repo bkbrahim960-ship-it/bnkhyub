@@ -260,7 +260,7 @@ const Movie = () => {
         />
       )}
       {/* Cinematic Hero with Video Background */}
-      <section className="relative min-h-[45vh] md:min-h-[90vh] lg:min-h-[95vh] flex items-end pb-24 md:pb-16 lg:pb-24 overflow-hidden">
+      <section className="relative min-h-[40vh] md:min-h-[48vh] lg:min-h-[52vh] max-h-[520px] flex items-end pb-12 md:pb-10 lg:pb-12 overflow-hidden">
         <VideoBackdrop 
           backdropPath={backdrop} 
           videoKey={trailer?.key}
