@@ -6,7 +6,24 @@
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+    <url>
+    <loc>https://www.bnkhub.ro.to/download</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
   <url>
+    <loc>https://www.bnkhub.ro.to/ios</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.bnkhub.ro.to/faq</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>  <url>
     <loc>https://www.bnkhub.ro.to/movies</loc>
     <lastmod>2026-04-30</lastmod>
     <changefreq>daily</changefreq>
