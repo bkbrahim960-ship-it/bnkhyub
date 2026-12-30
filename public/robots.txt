@@ -9,4 +9,4 @@ Disallow: /remote
 Disallow: /desktop-auth
 
 # Sitemaps
-Sitemap: https://bnk-huub.vercel.app/sitemap.xml
+Sitemap: https://www.bnkhub.ro.to/sitemap.xml
