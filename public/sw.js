@@ -1,5 +1,5 @@
 // BNKhub Service Worker — Offline Mode, Asset/Image/API Caching & Push Notifications
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const STATIC_CACHE = `bnkhub-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `bnkhub-images-${CACHE_VERSION}`;
 const API_CACHE = `bnkhub-api-${CACHE_VERSION}`;
@@ -36,7 +36,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) => {
       return Promise.allSettled(
-        APP_SHELL_URLS.map((url) => cache.add(url).catch(() => null))
+        APP_SHELL_URLS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => null))
       );
     })
   );
@@ -58,6 +58,24 @@ self.addEventListener('activate', (event) => {
         )
       )
       .then(() => self.clients.claim())
+      .then(async () => {
+        // A new SW version means old caches (possibly containing broken/stale
+        // assets or HTML) were just deleted. Reload open pages once so any
+        // client stuck on a black screen recovers immediately.
+        try {
+          const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+          await Promise.all(
+            clientList.map((client) => {
+              if (client.url && client.url.startsWith(self.location.origin)) {
+                return client.navigate(client.url).catch(() => null);
+              }
+              return Promise.resolve();
+            })
+          );
+        } catch {
+          // Ignore navigation errors
+        }
+      })
   );
 });
 
@@ -117,33 +135,81 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          const ct = (response && response.headers.get('content-type')) || '';
+          if (response && response.ok && ct.includes('text/html')) {
             const copy = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put('/index.html', copy));
+            caches.open(STATIC_CACHE).then((cache) => {
+              cache.put('/index.html', copy);
+              cache.put('/', response.clone());
+            }).catch(() => {});
           }
           return response;
         })
         .catch(async () => {
           const cache = await caches.open(STATIC_CACHE);
-          return (await cache.match('/index.html')) || (await cache.match('/'));
+          return (
+            (await cache.match('/index.html')) ||
+            (await cache.match('/')) ||
+            new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
+          );
         })
     );
     return;
   }
 
-  // 4. Same-origin static assets (JS/CSS/fonts/icons) -> Stale-While-Revalidate
+  // 4. Same-origin hashed build assets (/assets/*.js|css) -> Network-First with
+  // content-type validation. NEVER cache or serve an HTML SPA-fallback response
+  // for a script/style URL: that causes "Expected a JavaScript module script
+  // but the server responded with text/html" and a permanent black screen.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
+    const isCss = /\.css$/i.test(url.pathname);
+    const isJs = /\.(m?js)$/i.test(url.pathname);
+    const expected = isCss ? 'text/css' : isJs ? 'javascript' : '';
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        const cacheValid =
+          cached && (!expected || (cached.headers.get('content-type') || '').includes(expected));
+        if (cached && !cacheValid) {
+          await cache.delete(request).catch(() => {});
+        }
+        try {
+          const response = await fetch(request);
+          const ct = (response.headers.get('content-type') || '').toLowerCase();
+          const validType = !expected || ct.includes(expected);
+          if (response.ok && validType && !ct.includes('text/html')) {
+            cache.put(request, response.clone()).catch(() => {});
+            return response;
+          }
+          // Invalid (e.g. HTML fallback for a missing chunk): use valid cache if any,
+          // otherwise return an error so the app's chunk-recovery path can run.
+          if (cacheValid) return cached;
+          return new Response('', { status: 504, statusText: 'Asset unavailable' });
+        } catch {
+          return cached && cacheValid
+            ? cached
+            : new Response('', { status: 504, statusText: 'Offline' });
+        }
+      })
+    );
+    return;
+  }
+
+  // 5. Other same-origin static files (icons, images, manifest) ->
+  // Stale-While-Revalidate, but never store HTML under a non-HTML URL.
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
         const fetchPromise = fetch(request)
           .then((response) => {
-            if (response && response.ok) {
-              cache.put(request, response.clone());
+            const ct = (response.headers.get('content-type') || '').toLowerCase();
+            if (response && response.ok && !ct.includes('text/html')) {
+              cache.put(request, response.clone()).catch(() => {});
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }));
         return cached || fetchPromise;
       })
     );

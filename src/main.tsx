@@ -1,5 +1,6 @@
 import { initRemoveLovable } from "./utils/removeLovable";
 initRemoveLovable();
+(window as any).__BNKHUB_BOOTED__ = true;
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
@@ -24,11 +25,24 @@ window.addEventListener('keydown', (e) => {
 
 createRoot(document.getElementById("root")!).render(<App />);
 
+// If the app rendered successfully, clear the black-screen recovery guard so a
+// future failed boot can self-heal again.
+setTimeout(() => {
+  try {
+    const root = document.getElementById("root");
+    if (root && root.childElementCount > 0) {
+      sessionStorage.removeItem("bnkhub_black_recover");
+    }
+  } catch {
+    // ignore storage errors
+  }
+}, 2000);
+
 // Register Service Worker for PWA
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register(import.meta.env.BASE_URL + "sw.js")
+      .register(import.meta.env.BASE_URL + "sw.js", { updateViaCache: "none" })
       .then((reg) => console.log("[SW] Registered", reg))
       .catch((err) => console.error("[SW] Registration failed", err));
   });

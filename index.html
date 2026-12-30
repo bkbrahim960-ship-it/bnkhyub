@@ -102,6 +102,51 @@
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
     <script>
+    // Black-screen self-heal: if the app bundle did not boot (stale Service Worker,
+    // cached HTML pointing to a removed chunk, bad cached asset, etc.), drop the
+    // caches + Service Worker once and reload with a fresh cache-busting URL.
+    (function () {
+      var RECOVER_KEY = 'bnkhub_black_recover';
+      function isHealthy() {
+        var root = document.getElementById('root');
+        return !!window.__BNKHUB_BOOTED__ && !!root && root.childElementCount > 0;
+      }
+      function recover() {
+        if (isHealthy() || navigator.onLine === false) return;
+        try {
+          if (sessionStorage.getItem(RECOVER_KEY) === '1') return;
+          sessionStorage.setItem(RECOVER_KEY, '1');
+        } catch (e) {}
+        var jobs = [];
+        if ('caches' in window) {
+          jobs.push(
+            caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {})
+          );
+        }
+        if ('serviceWorker' in navigator) {
+          jobs.push(
+            navigator.serviceWorker.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { return r.unregister(); }));
+            }).catch(function () {})
+          );
+        }
+        Promise.all(jobs).then(function () {
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('_r', String(Date.now()));
+            window.location.replace(u.toString());
+          } catch (e) {
+            window.location.reload();
+          }
+        });
+      }
+      if (document.readyState === 'complete') setTimeout(recover, 7000);
+      else window.addEventListener('load', function () { setTimeout(recover, 7000); });
+    })();
+    </script>
+    <script>
     (function() {
       var style = document.createElement('style')
       style.textContent = '[data-lovable-badge],[class*="lovable-badge"],[id*="lovable"],a[href*="lovable.dev"],a[href*="gptengineer"]{display:none!important;opacity:0!important}'
