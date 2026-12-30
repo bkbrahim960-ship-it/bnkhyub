@@ -267,7 +267,6 @@ const Home = () => {
 
   return (
     <Layout>
-      <h1 className="sr-only">BNKhub – Discover Movies & TV Shows</h1>
       <SEO
         rawTitle="BNKhub – Discover Movies & TV Shows"
         description="Discover international movies and TV shows on BNKhub. Explore films, series, trailers, descriptions and entertainment content in one place."

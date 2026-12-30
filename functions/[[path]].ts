@@ -428,6 +428,11 @@ export const onRequest: PagesFunction = async (context) => {
         );
       },
     })
+    .on("h1.sr-only", {
+      element(el) {
+        el.setInnerContent(meta.heading);
+      },
+    })
     .on("noscript", {
       element(el) {
         el.setInnerContent(
