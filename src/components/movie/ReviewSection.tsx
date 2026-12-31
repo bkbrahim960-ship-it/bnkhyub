@@ -105,7 +105,7 @@ export const ReviewSection = ({ tmdbId, mediaType }: ReviewSectionProps) => {
       </h2>
 
       {user ? (
-        <form onSubmit={handleSubmit} className="bg-surface-card border border-accent-subtle/30 rounded-2xl p-6 mb-12 shadow-glow/5">
+        <form onSubmit={handleSubmit} className="detail-panel border border-white/10 rounded-2xl p-6 mb-12 backdrop-blur-xl">
           <div className="flex items-center gap-4 mb-6">
             <Avatar className="w-10 h-10 border border-accent-subtle">
               <AvatarImage src={user.user_metadata?.avatar_url} />
@@ -155,7 +155,7 @@ export const ReviewSection = ({ tmdbId, mediaType }: ReviewSectionProps) => {
           </div>
         </form>
       ) : (
-        <div className="bg-surface-card border border-border rounded-2xl p-8 text-center mb-12">
+        <div className="detail-panel border border-white/10 rounded-2xl p-8 text-center mb-12 backdrop-blur-xl">
           <p className="text-muted-foreground mb-4">{t("review_login_prompt")}</p>
         </div>
       )}
@@ -167,7 +167,7 @@ export const ReviewSection = ({ tmdbId, mediaType }: ReviewSectionProps) => {
           ))
         ) : reviews.length > 0 ? (
           reviews.map((review) => (
-            <div key={review.id} className="bg-surface-card border border-border/50 rounded-2xl p-6 hover:border-accent-subtle/30 transition-colors">
+            <div key={review.id} className="detail-panel border border-white/10 rounded-2xl p-6 hover:border-white/20 transition-colors backdrop-blur-xl">
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="w-9 h-9 border border-border">

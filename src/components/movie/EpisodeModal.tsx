@@ -36,7 +36,7 @@ export const EpisodeModal = ({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-3xl bg-surface-card border border-white/10 rounded-2xl overflow-hidden shadow-2xl animate-scale-in">
+      <div className="detail-panel relative w-full max-w-3xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl animate-scale-in backdrop-blur-2xl">
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-black/80 text-white rounded-full transition-all"
@@ -65,7 +65,8 @@ export const EpisodeModal = ({
           </div>
         </div>
 
-        <div className="p-6 md:p-8 bg-[#0a0a0a] flex flex-wrap items-center gap-4">
+        <div className="p-6 md:p-8 bg-black/35 backdrop-blur-xl flex flex-wrap items-center gap-4">
+
           <button
             onClick={onPlay}
             className="flex-1 md:flex-none inline-flex items-center justify-center gap-3 bg-white text-black px-8 py-4 rounded-xl font-bold hover:bg-gray-200 hover:scale-105 transition-all shadow-lg"
