@@ -1,8 +1,7 @@
-import React, { useState, memo, useRef, useEffect, useCallback, useId } from "react";
+import React, { useState, memo, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Star, Play, List, Share2 } from "lucide-react";
 import { IMG } from "@/services/tmdb";
-import { useAmbient } from "@/context/AmbientContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { FavoriteButton } from "./FavoriteButton";
 
@@ -23,16 +22,12 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
   const [isPressed, setIsPressed] = useState(false);
   const longPressTimer = useRef<number | null>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
-  const { previewAmbient, setAmbientBase } = useAmbient();
-  const previewOwner = useId();
-  const hoverTimer = useRef<number | null>(null);
   const { lang, t, dir } = useLanguage();
 
   // Responsive poster: smaller on mobile, larger on desktop
   const posterSm = IMG.poster(posterPath, "w185");
   const posterMd = IMG.poster(posterPath, "w342");
   const poster = posterMd;
-  const posterPreview = posterMd || posterSm;
 
   const isCustomEntry = typeof id === "string" && (id.startsWith("m-") || id.startsWith("s-"));
   const playPath = isCustomEntry
@@ -40,51 +35,8 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
     : `/${type === "tv" ? "series" : "movie"}/${id}`;
   const finalPath = customUrl ? `${playPath}?video_url=${encodeURIComponent(customUrl)}` : playPath;
 
-  const clearHoverTimer = () => {
-    if (hoverTimer.current !== null) {
-      window.clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
-
-  // Survol : léger délai pour ne pas déclencher l'extraction au moindre passage
-  const handleActive = useCallback(() => {
-    if (!posterPreview) return;
-    clearHoverTimer();
-    hoverTimer.current = window.setTimeout(() => {
-      hoverTimer.current = null;
-      previewAmbient(posterPreview, previewOwner);
-    }, 90);
-  }, [posterPreview, previewAmbient, previewOwner]);
-
-  const previewPosterNow = useCallback(() => {
-    if (!posterPreview) return;
-    clearHoverTimer();
-    previewAmbient(posterPreview, previewOwner);
-  }, [posterPreview, previewAmbient, previewOwner]);
-
-  const handleLeave = useCallback(() => {
-    clearHoverTimer();
-    previewAmbient(null, previewOwner);
-  }, [previewAmbient, previewOwner]);
-
-  // Clic : le fond garde les couleurs du poster pendant la navigation
-  const commitAmbient = useCallback(() => {
-    clearHoverTimer();
-    if (posterPreview) setAmbientBase(posterPreview);
-    previewAmbient(null, previewOwner);
-  }, [posterPreview, setAmbientBase, previewAmbient, previewOwner]);
-
-  useEffect(() => {
-    return () => {
-      clearHoverTimer();
-      previewAmbient(null, previewOwner);
-    };
-  }, [previewAmbient, previewOwner]);
-
   const handlePressStart = () => {
     setIsPressed(true);
-    if (posterPreview) previewPosterNow();
     longPressTimer.current = window.setTimeout(() => {
       setIsContextMenuOpen(true);
     }, 500);
@@ -123,29 +75,21 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
   return (
     <div
       className={`relative block shrink-0 w-[100px] sm:w-[130px] md:w-[145px] lg:w-[155px] xl:w-[165px] 2xl:w-[175px] transition-all duration-300 ${className}`}
-      onMouseEnter={handleActive}
-      onMouseLeave={handleLeave}
-      onFocus={handleActive}
-      onBlur={handleLeave}
-      onTouchStart={handleActive}
-      onTouchEnd={handleLeave}
-      onTouchCancel={handleLeave}
       onContextMenu={handleContextMenu}
     >
       <Link
         to={finalPath}
         className="group relative block focus:outline-none"
-        onClick={commitAmbient}
         onMouseDown={handlePressStart}
         onMouseUp={handlePressEnd}
         onMouseLeave={handlePressEnd}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
       >
-        {/* Poster Container (TV-app style: clean rounded-xl, crisp accent focus ring, subtle scale) */}
+        {/* Poster Container (clean rounded-xl, neutral hover, no purple frame) */}
         <div
-          className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.07] transition-all duration-300 ease-out group group-hover:scale-[1.045] group-hover:border-accent/80 group-hover:ring-2 group-hover:ring-accent/70 group-hover:shadow-[0_14px_34px_-10px_hsl(var(--accent)/0.45)] group-focus-visible:scale-[1.045] group-focus-visible:ring-2 group-focus-visible:ring-accent ${
-            isPressed ? "scale-95" : ""
+          className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] transition-all duration-300 ease-out group group-hover:scale-[1.03] group-hover:border-white/25 group-hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.65)] ${
+            isPressed ? "scale-[0.98]" : ""
           }`}
         >
           {!loaded && <div className="absolute inset-0 bg-white/[0.05] animate-pulse" />}
@@ -159,9 +103,9 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
               loading="lazy"
               decoding="async"
               onLoad={() => setLoaded(true)}
-              className={`w-full h-full object-cover transition-all duration-500 ${
+              className={`w-full h-full object-cover transition-opacity duration-300 ${
                 loaded ? "opacity-100" : "opacity-0"
-              } group-hover:scale-105`}
+              }`}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-white/5 text-muted-foreground text-[10px] p-2 text-center font-display">
@@ -192,7 +136,7 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
 
         {/* Title and Info Below the Card (TV-app clean metadata) */}
         <div className="mt-2.5 px-0.5">
-          <h3 className="font-body font-semibold text-[11px] sm:text-xs text-foreground/95 line-clamp-1 mb-0.5 transition-colors duration-200 group-hover:text-accent">
+          <h3 className="font-body font-semibold text-[11px] sm:text-xs text-foreground/95 line-clamp-1 mb-0.5 transition-colors duration-200 group-hover:text-white">
             {title}
           </h3>
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">

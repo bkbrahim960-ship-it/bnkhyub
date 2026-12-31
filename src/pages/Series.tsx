@@ -522,7 +522,7 @@ const Series = () => {
             <div className="grid grid-cols-4 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4 sm:gap-6">
               {cast.map((person: any) => (
                 <Link key={person.id} to={`/person/${person.id}`} className="group">
-                  <div className="aspect-[2/3] rounded-2xl overflow-hidden mb-3 bg-surface-card border border-border group-hover:border-accent/40 transition-all">
+                  <div className="aspect-[2/3] rounded-2xl overflow-hidden mb-3 bg-surface-card border border-border group-hover:border-white/20 transition-all">
                     {person.profile_path ? (
                       <img 
                         src={IMG.profile(person.profile_path)} 

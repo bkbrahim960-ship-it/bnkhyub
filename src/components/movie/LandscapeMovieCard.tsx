@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useId, useRef } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import { IMG } from "@/services/tmdb";
-import { useAmbient } from "@/context/AmbientContext";
 
 interface Props {
   id: string | number;
@@ -25,72 +24,25 @@ export const LandscapeMovieCard = ({
   className,
 }: Props) => {
   const poster = IMG.poster(posterPath, "w500");
-  const posterPreview = IMG.poster(posterPath, "w342") || poster;
   const playPath = `/${type === "tv" ? "series" : "movie"}/${id}`;
   const finalPath = customUrl ? `${playPath}?video_url=${encodeURIComponent(customUrl)}` : playPath;
-
-  const { previewAmbient, setAmbientBase } = useAmbient();
-  const previewOwner = useId();
-  const hoverTimer = useRef<number | null>(null);
-
-  const clearHoverTimer = () => {
-    if (hoverTimer.current !== null) {
-      window.clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
-
-  const handleActive = useCallback(() => {
-    if (!posterPreview) return;
-    clearHoverTimer();
-    hoverTimer.current = window.setTimeout(() => {
-      hoverTimer.current = null;
-      previewAmbient(posterPreview, previewOwner);
-    }, 90);
-  }, [posterPreview, previewAmbient, previewOwner]);
-
-  const handleLeave = useCallback(() => {
-    clearHoverTimer();
-    previewAmbient(null, previewOwner);
-  }, [previewAmbient, previewOwner]);
-
-  const commitAmbient = useCallback(() => {
-    clearHoverTimer();
-    if (posterPreview) setAmbientBase(posterPreview);
-    previewAmbient(null, previewOwner);
-  }, [posterPreview, setAmbientBase, previewAmbient, previewOwner]);
-
-  useEffect(() => {
-    return () => {
-      clearHoverTimer();
-      previewAmbient(null, previewOwner);
-    };
-  }, [previewAmbient, previewOwner]);
 
   return (
     <div
       className={`snap-start shrink-0 w-[200px] sm:w-[220px] md:w-[240px] ${className}`}
-      onMouseEnter={handleActive}
-      onMouseLeave={handleLeave}
-      onFocus={handleActive}
-      onBlur={handleLeave}
-      onTouchStart={handleActive}
-      onTouchEnd={handleLeave}
-      onTouchCancel={handleLeave}
     >
       <Link
         to={finalPath}
-        onClick={commitAmbient}
-        className="group relative block transition-all duration-300 ease-out hover:scale-[1.04] focus:outline-none"
+        className="group relative block transition-transform duration-300 ease-out hover:scale-[1.03] focus:outline-none"
       >
-        <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-accent/80 group-hover:ring-2 group-hover:ring-accent/70 group-hover:shadow-[0_16px_36px_-10px_hsl(var(--accent)/0.45)] transition-all duration-300">
+        <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 group-hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.65)] transition-all duration-300">
           {poster ? (
             <img
               src={poster}
               alt={title}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-surface-elevated text-muted-foreground p-6 text-center font-display">

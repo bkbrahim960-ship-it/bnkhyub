@@ -15,17 +15,15 @@ import {
 
 interface AmbientContextType {
   ambientColor: string;
-  /** Image ambiante effective (aperçu carte sinon base de la page) */
+  /** Image ambiante de la page (backdrop du film/série affiché en hero) */
   ambientImage: string | null;
   ambientVideo: string | null;
-  /** Palette extraite de l'image ambiante (3 couleurs vibrantes) */
+  /** Palette extraite de l'image ambiante */
   palette: AmbientPalette;
   setAmbientColor: (color: string) => void;
-  /** Définit l'image ambiante de la page (film/série affiché) */
+  /** Définit l'image ambiante (source unique : le hero / la page film) */
   setAmbientImage: (image: string | null) => void;
   setAmbientBase: (image: string | null) => void;
-  /** Aperçu temporaire (survol / focus / appui sur une carte) */
-  previewAmbient: (image: string | null, owner?: string) => void;
   setAmbientVideo: (video: string | null) => void;
 }
 
@@ -33,12 +31,10 @@ const AmbientContext = createContext<AmbientContextType | undefined>(undefined);
 
 export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [ambientColor, setAmbientColorState] = useState("hsla(312, 69%, 45%, 0.4)");
-  const [baseImage, setBaseImage] = useState<string | null>(null);
-  const [preview, setPreview] = useState<{ src: string; by: string } | null>(null);
+  const [ambientImage, setAmbientImageState] = useState<string | null>(null);
   const [ambientVideo, setAmbientVideo] = useState<string | null>(null);
   const [palette, setPalette] = useState<AmbientPalette>(BRAND_PALETTE);
 
-  const ambientImage = preview?.src ?? baseImage;
   const requestIdRef = useRef(0);
 
   const updateColor = useCallback((color: string) => {
@@ -48,29 +44,18 @@ export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
-  const setAmbientBase = useCallback((image: string | null) => {
-    setBaseImage(image);
+  const setAmbientImage = useCallback((image: string | null) => {
+    setAmbientImageState((current) => (current === image ? current : image));
   }, []);
 
-  const setAmbientImage = setAmbientBase;
+  const setAmbientBase = setAmbientImage;
 
-  const previewAmbient = useCallback((image: string | null, owner?: string) => {
-    setPreview((current) => {
-      if (image === null) {
-        // Seul le propriétaire de l'aperçu courant peut l'annuler
-        if (owner && current && current.by !== owner) return current;
-        return null;
-      }
-      return { src: image, by: owner ?? "global" };
-    });
-  }, []);
-
-  // Extrait la palette de l'image ambiante courante (avec protection contre les courses)
+  // Extrait la palette de l'image ambiante (une seule image : le hero / backdrop)
   useEffect(() => {
     const requestId = ++requestIdRef.current;
 
     if (!ambientImage) {
-      setPalette(BRAND_PALETTE);
+      setPalette((current) => (current.key === BRAND_PALETTE.key ? current : BRAND_PALETTE));
       return;
     }
 
@@ -86,7 +71,7 @@ export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [ambientImage]);
 
-  // Expose la palette en variables CSS (pour les surfaces en verre)
+  // Expose la palette en variables CSS (surfaces en verre)
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
@@ -107,7 +92,6 @@ export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setAmbientColor: updateColor,
       setAmbientImage,
       setAmbientBase,
-      previewAmbient,
       setAmbientVideo,
     }),
     [
@@ -118,7 +102,6 @@ export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updateColor,
       setAmbientImage,
       setAmbientBase,
-      previewAmbient,
     ]
   );
 
@@ -134,29 +117,29 @@ export const AmbientBackground: React.FC = () => {
       {/* Fond profond */}
       <div className="ambient-base" />
 
-      {/* Halos colorés issus de la palette du film */}
+      {/* Halos colorés doux issus du film affiché (dégradés statiques, sans blur coûteux) */}
       <div className="ambient-color-layer" key={palette.key}>
         <div
-          className="ambient-blob ambient-blob-1"
+          className="ambient-glow ambient-glow-1"
           style={{
-            background: `radial-gradient(circle at 38% 38%, rgb(${c1} / 0.95) 0%, rgb(${c1} / 0) 68%)`,
+            background: `radial-gradient(circle at 16% 18%, rgb(${c1} / 0.58) 0%, rgb(${c1} / 0) 62%)`,
           }}
         />
         <div
-          className="ambient-blob ambient-blob-2"
+          className="ambient-glow ambient-glow-2"
           style={{
-            background: `radial-gradient(circle at 50% 50%, rgb(${c2} / 0.9) 0%, rgb(${c2} / 0) 68%)`,
+            background: `radial-gradient(circle at 84% 32%, rgb(${c2} / 0.5) 0%, rgb(${c2} / 0) 62%)`,
           }}
         />
         <div
-          className="ambient-blob ambient-blob-3"
+          className="ambient-glow ambient-glow-3"
           style={{
-            background: `radial-gradient(circle at 50% 50%, rgb(${c3} / 0.86) 0%, rgb(${c3} / 0) 70%)`,
+            background: `radial-gradient(circle at 50% 92%, rgb(${c3} / 0.4) 0%, rgb(${c3} / 0) 64%)`,
           }}
         />
       </div>
 
-      {/* Affiche / backdrop flouté = nappe de couleur derrière le verre */}
+      {/* Backdrop du film affiché en haut, flouté = nappe de couleur du poster */}
       {ambientVideo ? (
         <video src={ambientVideo} autoPlay loop muted playsInline className="ambient-video" />
       ) : ambientImage ? (
@@ -167,10 +150,9 @@ export const AmbientBackground: React.FC = () => {
         />
       ) : null}
 
-      {/* Reflets, grain et vignettage = rendu verre dépoli */}
+      {/* Voile, reflet et vignettage = rendu verre dépoli */}
       <div className="ambient-veil" />
       <div className="ambient-sheen" />
-      <div className="ambient-grain" />
       <div className="ambient-vignette" />
     </div>
   );

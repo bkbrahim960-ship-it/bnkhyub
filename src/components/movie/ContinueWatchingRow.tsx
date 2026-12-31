@@ -124,16 +124,13 @@ export const ContinueWatchingRow = () => {
 
           return (
             <div key={e.id} className="snap-start shrink-0 w-[280px] sm:w-[320px] md:w-[360px]">
-              <Link to={to} className="group relative block transition-all duration-700 hover:-translate-y-2">
-                {/* Glow effect on hover */}
-                <div className="absolute -inset-2 bg-accent/10 rounded-[1.5rem] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                
-                <div className="relative aspect-video rounded-2xl overflow-hidden bg-surface-card border border-white/5 group-hover:border-accent/40 group-hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.7)] transition-all duration-700 ease-luxe">
+              <Link to={to} className="group relative block transition-transform duration-300 hover:-translate-y-1">
+                <div className="relative aspect-video rounded-2xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 group-hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.7)] transition-all duration-300 ease-luxe">
                   {backdrop ? (
                     <img 
                       src={backdrop} 
                       alt={e.title} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" 
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-card to-surface-elevated text-muted-foreground p-6 text-center font-display italic">

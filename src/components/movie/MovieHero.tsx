@@ -1,6 +1,6 @@
 /**
- * BNKhub — Hero rotatif de la page d'accueil (auto-rotate 8s).
- * Supports both static backdrops and video backgrounds with autoplay.
+ * BNKhub — Hero de la page d'accueil.
+ * Backdrop du film affiché (sans rotation automatique) + fond ambiant accordé.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -22,9 +22,9 @@ export const MovieHero = ({ items }: Props) => {
   const [index, setIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const pool = items; // Show all items, no slicing
-  
-  const MIN_SWIPE_DISTANCE = 50; // Minimum distance for swipe to register
+  const pool = items;
+
+  const MIN_SWIPE_DISTANCE = 50;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
@@ -47,28 +47,21 @@ export const MovieHero = ({ items }: Props) => {
     }
   };
 
-  // Auto-rotate
+  // Sécurise l'index si la liste change de taille
   useEffect(() => {
-    if (pool.length < 2) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % pool.length), 8000);
-    return () => clearInterval(id);
-  }, [pool.length]);
+    if (pool.length > 0 && index >= pool.length) setIndex(0);
+  }, [pool.length, index]);
 
-  // Le fond ambiant suit le film/série affiché en haut de la page
+  // Le fond ambiant reprend exactement l'image affichée dans le hero
   useEffect(() => {
     const current = pool[index] ?? pool[0];
     if (!current) {
       setAmbientBase(null);
       return;
     }
-    const backdrop = IMG.backdrop(current.backdrop_path, "w780");
+    const backdrop = IMG.backdrop(current.backdrop_path, "w1280");
     setAmbientBase(backdrop || null);
   }, [pool, index, setAmbientBase]);
-
-  // Sécurise l'index si la liste change de taille
-  useEffect(() => {
-    if (pool.length > 0 && index >= pool.length) setIndex(0);
-  }, [pool.length, index]);
 
   if (pool.length === 0) {
     return <div className="h-[65vh] md:h-[78vh] bg-surface-secondary shimmer-gold" />;
@@ -79,64 +72,47 @@ export const MovieHero = ({ items }: Props) => {
   const playSuffix = isDesktopOrTV ? "?play=1" : "";
   const watchPath = isTV ? `/series/${movie.id}${playSuffix}` : `/movie/${movie.id}${playSuffix}`;
   const infoPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
-
-  // Find trailer for video background
-  const trailer = movie.videos?.results.find(
-    (v) => v.type === "Trailer" && v.site === "YouTube"
-  ) || movie.videos?.results.find((v) => v.site === "YouTube");
+  const img = IMG.backdrop(movie.backdrop_path, "w1280");
 
   return (
-    <section 
-      className="relative h-[65vh] md:h-[76vh] lg:h-[80vh] min-h-[400px] md:min-h-[500px] max-h-[760px] w-full overflow-hidden group"
+    <section
+      className="relative h-[68vh] md:h-[78vh] lg:h-[82vh] min-h-[420px] md:min-h-[520px] max-h-[820px] w-full overflow-hidden group"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Static Backdrops */}
-      {pool.map((m, i) => {
-        const img = IMG.backdrop(m.backdrop_path, "w1280");
-        return (
-          <div
-            key={m.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-luxe ${
-              i === index ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            {img && (
-              <img
-                src={img}
-                alt=""
-                className="w-full h-full object-cover object-top"
-                loading={i === 0 ? "eager" : "lazy"}
-                decoding="async"
-              />
-            )}
-          </div>
-        );
-      })}
+      {/* Backdrop unique du film affiché (moins de DOM, pas de préchargement inutile) */}
+      <div key={movie.id} className="hero-media">
+        {img && (
+          <img
+            src={img}
+            alt=""
+            crossOrigin="anonymous"
+            className="w-full h-full object-cover object-top"
+            loading="eager"
+            decoding="async"
+          />
+        )}
+      </div>
 
+      {/* Dégradés de lisibilité qui s'effacent complètement en bas (raccord sans coupure) */}
+      <div className="hero-scrim-side z-[3] pointer-events-none" />
+      <div className="hero-scrim-bottom z-[3] pointer-events-none" />
 
-
-      {/* Overlays (TV-app style clean side & bottom scrims) */}
-      <div className="absolute inset-0 z-[3] bg-gradient-to-t from-surface-primary via-surface-primary/45 to-transparent" />
-      <div className="absolute inset-0 z-[3] bg-gradient-to-r from-surface-primary/85 via-surface-primary/25 to-transparent" />
-      
-
-
-      {/* Content — Positioned low and clear on mobile (pb-20) */}
+      {/* Contenu */}
       <div className="absolute inset-x-0 bottom-0 z-20 container pb-16 md:pb-16 lg:pb-20">
         <div key={movie.id} className="max-w-2xl md:max-w-3xl animate-fade-slide-up">
-          <span className="inline-block px-3 py-1 mb-3 text-[10px] md:text-xs uppercase tracking-[0.2em] rounded-full border border-accent-subtle text-accent bg-accent/5 backdrop-blur">
+          <span className="inline-block px-3 py-1 mb-3 text-[10px] md:text-xs uppercase tracking-[0.2em] rounded-full border border-white/15 text-white/90 bg-white/[0.06] backdrop-blur">
             ★ {movie.vote_average.toFixed(1)}  ·  {(movie.release_date || (movie as any).first_air_date)?.slice(0, 4)}
           </span>
 
           <div className="mb-3.5 md:mb-6">
-            <MovieLogo 
-              id={movie.id} 
-              type={isTV ? "tv" : "movie"} 
-              title={movie.title || (movie as any).name} 
-              className="h-12 md:h-20 lg:h-24 max-w-xs md:max-w-md" 
-              textClassName="text-xl md:text-4xl lg:text-5xl text-gradient-accent" 
+            <MovieLogo
+              id={movie.id}
+              type={isTV ? "tv" : "movie"}
+              title={movie.title || (movie as any).name}
+              className="h-12 md:h-20 lg:h-24 max-w-xs md:max-w-md"
+              textClassName="text-xl md:text-4xl lg:text-5xl text-gradient-accent"
             />
           </div>
 
@@ -149,7 +125,7 @@ export const MovieHero = ({ items }: Props) => {
               to={watchPath}
               data-tv-nav="primary"
               tabIndex={0}
-              className="inline-flex items-center gap-2.5 bg-white text-black font-bold px-6 md:px-8 py-3 md:py-3.5 rounded-full shadow-lg hover:bg-gray-200 hover:scale-[1.04] active:scale-[0.98] transition-all duration-300 text-sm md:text-base focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+              className="inline-flex items-center gap-2.5 bg-white text-black font-bold px-6 md:px-8 py-3 md:py-3.5 rounded-full shadow-lg hover:bg-gray-200 hover:scale-[1.03] active:scale-[0.99] transition-transform duration-200 text-sm md:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <Play className="w-4 h-4 md:w-5 md:h-5 fill-current" />
               {t("hero_watch")}
@@ -158,7 +134,7 @@ export const MovieHero = ({ items }: Props) => {
               to={infoPath}
               data-tv-nav="main"
               tabIndex={0}
-              className="inline-flex items-center gap-2.5 px-5 md:px-7 py-3 md:py-3.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-2xl hover:bg-white/[0.15] hover:border-accent/60 hover:scale-[1.03] transition-all duration-300 text-sm md:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex items-center gap-2.5 px-5 md:px-7 py-3 md:py-3.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md hover:bg-white/[0.15] hover:border-white/30 hover:scale-[1.03] transition-all duration-200 text-sm md:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               <Info className="w-4 h-4 md:w-5 md:h-5" />
               {t("hero_info")}
@@ -167,18 +143,22 @@ export const MovieHero = ({ items }: Props) => {
         </div>
       </div>
 
-      {/* Slide Indicators */}
-      <div className="absolute bottom-6 end-4 z-10 flex gap-2">
-        {pool.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setIndex(i)}
-            className={`h-1 rounded-full transition-all duration-500 ${
-              i === index ? "w-8 bg-accent" : "w-3 bg-foreground/20"
-            }`}
-          />
-        ))}
-      </div>
+      {/* Indicateurs (navigation manuelle uniquement) */}
+      {pool.length > 1 && (
+        <div className="absolute bottom-6 end-4 z-10 flex gap-2">
+          {pool.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-label={`Slide ${i + 1}`}
+              onClick={() => setIndex(i)}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                i === index ? "w-8 bg-white" : "w-3 bg-white/30 hover:bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 };
