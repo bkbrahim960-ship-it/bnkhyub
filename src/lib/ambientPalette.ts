@@ -11,6 +11,10 @@ export interface AmbientPalette {
   rgb: [string, string, string];
   /** Couleurs hexadécimales */
   hex: [string, string, string];
+  /** Teinte profonde (fond de page) "r g b", dérivée de la couleur dominante */
+  deep: string;
+  /** Teinte profonde hexadécimale */
+  deepHex: string;
 }
 
 type RGB = [number, number, number];
@@ -21,15 +25,43 @@ const toHex = ([r, g, b]: RGB): string =>
     .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"))
     .join("");
 
-const buildPalette = (colors: RGB[], key: string): AmbientPalette => ({
-  key,
-  rgb: colors.map(([r, g, b]) => `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`) as [
-    string,
-    string,
-    string,
-  ],
-  hex: colors.map(toHex) as [string, string, string],
-});
+/** Teinte très sombre et légèrement saturée, comme un fond de plateforme cinéma */
+const toDeep = (colors: RGB[]): RGB => {
+  const [r, g, b] = colors[0] || [193, 36, 160];
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  const deepS = Math.min(0.5, Math.max(0.24, s * 0.55));
+  return hslToRgb(h, deepS, 0.055);
+};
+
+const buildPalette = (colors: RGB[], key: string): AmbientPalette => {
+  const deep = toDeep(colors);
+  return {
+    key,
+    rgb: colors.map(([r, g, b]) => `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`) as [
+      string,
+      string,
+      string,
+    ],
+    hex: colors.map(toHex) as [string, string, string],
+    deep: `${deep[0]} ${deep[1]} ${deep[2]}`,
+    deepHex: toHex(deep),
+  };
+};
 
 /** Palette de marque BNKhub (violet / magenta / cyan) */
 export const BRAND_PALETTE: AmbientPalette = buildPalette(
@@ -217,6 +249,19 @@ function computePaletteFromImage(img: HTMLImageElement, src: string): AmbientPal
   return buildPalette(colors, src);
 }
 
+/** Le canvas n'a besoin que d'une petite image : on évite aussi de réutiliser
+ *  l'URL exacte du <img> affiché (le cache opaque du navigateur ferait échouer
+ *  la lecture CORS du canvas). */
+function paletteSource(src: string): string {
+  if (src.includes("image.tmdb.org/t/p/")) {
+    return src.replace(
+      /(image\.tmdb\.org\/t\/p\/)(?:w\d+|original)(\/)/,
+      "$1w342$2"
+    );
+  }
+  return src;
+}
+
 /** Charge l'image, extrait sa palette (avec cache). Ne rejette jamais. */
 export function extractPalette(src: string): Promise<AmbientPalette> {
   if (!src) return Promise.resolve(BRAND_PALETTE);
@@ -251,6 +296,6 @@ export function extractPalette(src: string): Promise<AmbientPalette> {
       }
     };
     img.onerror = () => finish(getFallbackPalette(src));
-    img.src = src;
+    img.src = paletteSource(src);
   });
 }

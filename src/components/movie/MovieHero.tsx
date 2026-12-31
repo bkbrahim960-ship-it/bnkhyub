@@ -1,8 +1,10 @@
 /**
  * BNKhub — Hero de la page d'accueil.
- * Backdrop du film affiché (sans rotation automatique) + fond ambiant accordé.
+ * Scène plein cadre (backdrop du film affiché, sans rotation automatique) qui se
+ * dissout progressivement dans le fond ambiant (même teinte que le poster) :
+ * aucune coupure visible entre le hero et le contenu.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play, Info } from "lucide-react";
 import { IMG, TMDBMovie, TMDBSeries } from "@/services/tmdb";
@@ -15,6 +17,11 @@ interface Props {
   items: (TMDBMovie | TMDBSeries)[];
 }
 
+interface HeroSlide {
+  id: number;
+  img: string | null;
+}
+
 export const MovieHero = ({ items }: Props) => {
   const { t } = useLanguage();
   const { setAmbientBase } = useAmbient();
@@ -22,6 +29,9 @@ export const MovieHero = ({ items }: Props) => {
   const [index, setIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [previous, setPrevious] = useState<HeroSlide | null>(null);
+  const shownRef = useRef<HeroSlide | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
   const pool = items;
 
   const MIN_SWIPE_DISTANCE = 50;
@@ -63,54 +73,87 @@ export const MovieHero = ({ items }: Props) => {
     setAmbientBase(backdrop || null);
   }, [pool, index, setAmbientBase]);
 
-  if (pool.length === 0) {
-    return <div className="h-[65vh] md:h-[78vh] bg-surface-secondary shimmer-gold" />;
+  const current = pool[index];
+  const slide: HeroSlide | null = current
+    ? { id: current.id, img: IMG.backdrop(current.backdrop_path, "w1280") }
+    : null;
+
+  // Fondu enchaîné : l'ancienne image reste dessous le temps que la nouvelle apparaisse
+  useEffect(() => {
+    if (!slide) return;
+    const last = shownRef.current;
+    if (last && (last.id !== slide.id || last.img !== slide.img)) {
+      setPrevious(last);
+      if (fadeTimerRef.current !== null) window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = window.setTimeout(() => {
+        setPrevious(null);
+        fadeTimerRef.current = null;
+      }, 1000);
+    }
+    shownRef.current = slide;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id, current?.backdrop_path]);
+
+  useEffect(() => {
+    return () => {
+      if (fadeTimerRef.current !== null) window.clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
+
+  if (pool.length === 0 || !current) {
+    return (
+      <section className="hero-section relative h-[68vh] md:h-[78vh] min-h-[420px] md:min-h-[520px] w-full">
+        <div className="hero-stage">
+          <div className="h-full w-full bg-surface-secondary shimmer-gold" />
+        </div>
+      </section>
+    );
   }
 
-  const movie = pool[index];
+  const movie = current;
   const isTV = !!(movie as any).name;
   const playSuffix = isDesktopOrTV ? "?play=1" : "";
   const watchPath = isTV ? `/series/${movie.id}${playSuffix}` : `/movie/${movie.id}${playSuffix}`;
   const infoPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
-  const img = IMG.backdrop(movie.backdrop_path, "w1280");
 
   return (
     <section
-      className="relative h-[68vh] md:h-[78vh] lg:h-[82vh] min-h-[420px] md:min-h-[520px] max-h-[820px] w-full overflow-hidden group"
+      className="hero-section relative h-[68vh] md:h-[78vh] lg:h-[82vh] min-h-[420px] md:min-h-[520px] max-h-[820px] w-full group"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Backdrop unique du film affiché (moins de DOM, pas de préchargement inutile) */}
-      <div key={movie.id} className="hero-media">
-        {img && (
-          <img
-            src={img}
-            alt=""
-            crossOrigin="anonymous"
-            className="w-full h-full object-cover object-top"
-            loading="eager"
-            decoding="async"
-          />
+      {/* Scène : image + voiles, masqués ensemble en fondu vers le fond ambiant */}
+      <div className="hero-stage" aria-hidden="true">
+        {previous?.img && previous.id !== movie.id && (
+          <div key={`prev-${previous.id}`} className="hero-media hero-media--static">
+            <img src={previous.img} alt="" loading="eager" decoding="async" />
+          </div>
         )}
-      </div>
+        <div key={movie.id} className="hero-media">
+          {slide?.img && (
+            <img src={slide.img} alt="" loading="eager" decoding="async" />
+          )}
+        </div>
 
-      {/* Dégradés de lisibilité qui s'effacent complètement en bas (raccord sans coupure) */}
-      <div className="hero-scrim-side z-[3] pointer-events-none" />
-      <div className="hero-scrim-bottom z-[3] pointer-events-none" />
+        {/* Voiles de lisibilité (inclus dans la scène → ils se fondent avec l'image) */}
+        <div className="hero-scrim-top" />
+        <div className="hero-scrim-side" />
+        <div className="hero-scrim-bottom" />
+      </div>
 
       {/* Contenu */}
       <div className="absolute inset-x-0 bottom-0 z-20 container pb-16 md:pb-16 lg:pb-20">
         <div key={movie.id} className="max-w-2xl md:max-w-3xl animate-fade-slide-up">
           <span className="inline-block px-3 py-1 mb-3 text-[10px] md:text-xs uppercase tracking-[0.2em] rounded-full border border-white/15 text-white/90 bg-white/[0.06] backdrop-blur">
-            ★ {movie.vote_average.toFixed(1)}  ·  {(movie.release_date || (movie as any).first_air_date)?.slice(0, 4)}
+            ★ {movie.vote_average.toFixed(1)}  ·  {(((movie as any).release_date || (movie as any).first_air_date)?.slice(0, 4))}
           </span>
 
           <div className="mb-3.5 md:mb-6">
             <MovieLogo
               id={movie.id}
               type={isTV ? "tv" : "movie"}
-              title={movie.title || (movie as any).name}
+              title={(movie as any).title || (movie as any).name}
               className="h-12 md:h-20 lg:h-24 max-w-xs md:max-w-md"
               textClassName="text-xl md:text-4xl lg:text-5xl text-gradient-accent"
             />
@@ -143,7 +186,7 @@ export const MovieHero = ({ items }: Props) => {
         </div>
       </div>
 
-      {/* Indicateurs (navigation manuelle uniquement) */}
+      {/* Indicateurs (navigation manuelle uniquement, pas de minuterie) */}
       {pool.length > 1 && (
         <div className="absolute bottom-6 end-4 z-10 flex gap-2">
           {pool.map((m, i) => (

@@ -81,6 +81,8 @@ export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ child
     root.style.setProperty("--ambient-hex-1", palette.hex[0]);
     root.style.setProperty("--ambient-hex-2", palette.hex[1]);
     root.style.setProperty("--ambient-hex-3", palette.hex[2]);
+    root.style.setProperty("--ambient-deep", palette.deep);
+    root.style.setProperty("--ambient-deep-hex", palette.deepHex);
   }, [palette]);
 
   const value = useMemo(
@@ -109,51 +111,37 @@ export const AmbientProvider: React.FC<{ children: React.ReactNode }> = ({ child
 };
 
 export const AmbientBackground: React.FC = () => {
-  const { ambientImage, ambientVideo, palette } = useAmbient();
+  const { palette } = useAmbient();
   const [c1, c2, c3] = palette.rgb;
 
+  // Fond = teinte profonde du poster affiché en hero + halos très doux.
+  // Le hero se dissout directement dans cette même teinte (aucune coupure).
   return (
-    <div className="dynamic-bg-container" aria-hidden="true">
-      {/* Fond profond */}
-      <div className="ambient-base" />
-
-      {/* Halos colorés doux issus du film affiché (dégradés statiques, sans blur coûteux) */}
+    <div
+      className="dynamic-bg-container"
+      aria-hidden="true"
+      style={{ backgroundColor: `rgb(${palette.deep})` }}
+    >
       <div className="ambient-color-layer" key={palette.key}>
         <div
           className="ambient-glow ambient-glow-1"
           style={{
-            background: `radial-gradient(circle at 16% 18%, rgb(${c1} / 0.58) 0%, rgb(${c1} / 0) 62%)`,
+            background: `radial-gradient(circle at 12% 8%, rgb(${c1} / 0.24) 0%, rgb(${c1} / 0) 58%)`,
           }}
         />
         <div
           className="ambient-glow ambient-glow-2"
           style={{
-            background: `radial-gradient(circle at 84% 32%, rgb(${c2} / 0.5) 0%, rgb(${c2} / 0) 62%)`,
+            background: `radial-gradient(circle at 88% 30%, rgb(${c2} / 0.22) 0%, rgb(${c2} / 0) 58%)`,
           }}
         />
         <div
           className="ambient-glow ambient-glow-3"
           style={{
-            background: `radial-gradient(circle at 50% 92%, rgb(${c3} / 0.4) 0%, rgb(${c3} / 0) 64%)`,
+            background: `radial-gradient(circle at 50% 100%, rgb(${c3} / 0.2) 0%, rgb(${c3} / 0) 62%)`,
           }}
         />
       </div>
-
-      {/* Backdrop du film affiché en haut, flouté = nappe de couleur du poster */}
-      {ambientVideo ? (
-        <video src={ambientVideo} autoPlay loop muted playsInline className="ambient-video" />
-      ) : ambientImage ? (
-        <div
-          key={ambientImage}
-          className="ambient-poster-layer"
-          style={{ backgroundImage: `url("${ambientImage}")` }}
-        />
-      ) : null}
-
-      {/* Voile, reflet et vignettage = rendu verre dépoli */}
-      <div className="ambient-veil" />
-      <div className="ambient-sheen" />
-      <div className="ambient-vignette" />
     </div>
   );
 };
