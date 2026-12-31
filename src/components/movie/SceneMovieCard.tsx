@@ -36,7 +36,7 @@ export const SceneMovieCard = memo(({
     if (!rect) return;
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
-    setTilt({ rx: (0.5 - py) * 10, ry: (px - 0.5) * 12 });
+    setTilt({ rx: (0.5 - py) * 5, ry: (px - 0.5) * 6 });
   };
 
   const resetTilt = () => setTilt({ rx: 0, ry: 0 });
@@ -48,9 +48,9 @@ export const SceneMovieCard = memo(({
       onMouseLeave={resetTilt}
     >
       <div
-        className="scene-card relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/[0.10] bg-white/[0.04] shadow-[0_16px_34px_-18px_rgba(0,0,0,.95)] transition-[transform,box-shadow,border-color] duration-300 ease-out group-hover:border-white/25"
+        className="scene-card relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/[0.10] bg-white/[0.04] transition-[transform,border-color] duration-300 ease-out group-hover:border-white/25"
         style={{
-          transform: `perspective(850px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(16px) scale3d(1.045,1.045,1.045)`,
+          transform: `perspective(850px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale3d(1.025,1.025,1.025)`,
           transformStyle: "preserve-3d",
         }}
         onMouseMove={handleMove}
