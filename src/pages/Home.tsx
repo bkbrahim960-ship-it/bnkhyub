@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { MovieHero } from "@/components/movie/MovieHero";
 import { MovieRow } from "@/components/movie/MovieRow";
+import { SceneMovieRow } from "@/components/movie/SceneMovieRow";
 import { ContinueWatchingRow } from "@/components/movie/ContinueWatchingRow";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { SEO } from "@/components/SEO";
@@ -14,6 +15,8 @@ import { tmdbLang } from "@/services/i18n";
 import {
   getNowPlaying,
   getTrendingMovies,
+  getTopRatedMovies,
+  getTopRatedSeries,
   discoverSeries,
   discoverMovies,
   TMDBMovie,
@@ -34,6 +37,8 @@ const Home = () => {
   const [trending, setTrending] = useState<TMDBMovie[]>([]);
   const [newSeries, setNewSeries] = useState<TMDBSeries[]>([]);
   const [kabyleFilms, setKabyleFilms] = useState<TMDBMovie[]>([]);
+  const [topMovies, setTopMovies] = useState<TMDBMovie[]>([]);
+  const [topSeries, setTopSeries] = useState<TMDBSeries[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -65,6 +70,8 @@ const Home = () => {
       getNowPlaying(tl, 1).catch(() => ({ results: [] as TMDBMovie[] })),
       getTrendingMovies(tl, 1).catch(() => ({ results: [] as TMDBMovie[] })),
       discoverMovies(tl, { sort_by: "popularity.desc", page: "1", include_adult: "false" }).catch(() => ({ results: [] as TMDBMovie[] })),
+      getTopRatedMovies(tl, 1).catch(() => ({ results: [] as TMDBMovie[] })),
+      getTopRatedSeries(tl, 1).catch(() => ({ results: [] as TMDBSeries[] })),
       discoverSeries(tl, {
         sort_by: "first_air_date.desc",
         "first_air_date.gte": fmt(oneYearAgo),
@@ -72,17 +79,21 @@ const Home = () => {
         "vote_count.gte": "10",
         include_adult: "false",
       }).catch(() => ({ results: [] as TMDBSeries[] })),
-    ]).then(([np, tr, popular, ns]) => {
+    ]).then(([np, tr, popular, topM, topS, ns]) => {
       if (canceled) return;
 
       const nowPlayingList = (np.results || []).filter((m) => m && m.poster_path);
       const trendingList = (tr.results || []).filter((m) => m && m.poster_path);
       const popularList = (popular.results || []).filter((m) => m && m.poster_path);
+      const topMovieList = (topM.results || []).filter((m) => m && m.poster_path);
+      const topSeriesList = (topS.results || []).filter((s) => s && s.poster_path);
       const seriesList = (ns.results || []).filter((s) => s && s.poster_path).slice(0, 20);
 
       setNowPlaying(nowPlayingList);
       setTrending(trendingList);
       setNewSeries(seriesList);
+      setTopMovies(topMovieList);
+      setTopSeries(topSeriesList);
 
       // Hero alimenté uniquement par les nouveautés / tendances (plus de IDs statiques)
       const seen = new Set<number>();
@@ -123,7 +134,7 @@ const Home = () => {
           </SectionErrorBoundary>
 
           <SectionErrorBoundary>
-            <MovieRow
+            <SceneMovieRow
               title={lang === "ar" ? "أفلام جديدة" : "Nouveautés Films"}
               items={nowPlaying}
               loading={loading}
@@ -131,7 +142,7 @@ const Home = () => {
           </SectionErrorBoundary>
 
           <SectionErrorBoundary>
-            <MovieRow
+            <SceneMovieRow
               title={lang === "ar" ? "مسلسلات جديدة" : "Nouvelles Séries"}
               items={newSeries}
               type="tv"
@@ -150,9 +161,26 @@ const Home = () => {
           )}
 
           <SectionErrorBoundary>
-            <MovieRow
+            <SceneMovieRow
               title={lang === "ar" ? "الأكثر رواجًا الآن" : "Tendances Actuelles"}
               items={trending}
+              loading={loading}
+            />
+          </SectionErrorBoundary>
+
+          <SectionErrorBoundary>
+            <SceneMovieRow
+              title={lang === "ar" ? "الأعلى تقييمًا" : "Les mieux notés"}
+              items={topMovies}
+              loading={loading}
+            />
+          </SectionErrorBoundary>
+
+          <SectionErrorBoundary>
+            <SceneMovieRow
+              title={lang === "ar" ? "مسلسلات الأعلى تقييمًا" : "Séries les mieux notées"}
+              items={topSeries}
+              type="tv"
               loading={loading}
             />
           </SectionErrorBoundary>
