@@ -74,8 +74,8 @@ const Series = () => {
     getSeriesDetails(id, tmdbLang(lang))
       .then((s) => {
         setSeries(s);
-        if (s.backdrop_path) {
-          setAmbientImage(IMG.backdrop(s.backdrop_path, "w780"));
+        if (s.poster_path) {
+          setAmbientImage(IMG.poster(s.poster_path, "w342") || IMG.backdrop(s.backdrop_path, "w780"));
         }
         
         if (resumeRequested && resumeSeason && resumeEpisode) {

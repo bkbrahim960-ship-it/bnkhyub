@@ -128,7 +128,7 @@ const Movie = () => {
           if (canceled) return;
           setMovie(m);
           if (m.backdrop_path) {
-            setAmbientImage(IMG.backdrop(m.backdrop_path, "w780"));
+            setAmbientImage(IMG.poster(m.poster_path, "w342") || IMG.backdrop(m.backdrop_path, "w780") );
           }
           // Fetch OMDb data
           if (m.imdb_id) {
