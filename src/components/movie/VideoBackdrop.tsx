@@ -281,7 +281,7 @@ export const VideoBackdrop = ({ backdropPath, videoKey, videoSite = "YouTube", v
 
       {/* Cinematic Top & Bottom Gradients */}
       <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/75 via-black/30 to-transparent z-[2] pointer-events-none" />
-      <div className="absolute bottom-0 inset-x-0 h-[58%] bg-gradient-to-t from-[rgb(var(--ambient-deep))] via-[rgb(var(--ambient-deep)/0.82)] to-transparent z-[2] pointer-events-none" />
+      <div className="absolute bottom-0 inset-x-0 h-[72%] bg-gradient-to-t from-[rgb(var(--ambient-deep))] from-0% via-[rgb(var(--ambient-deep)/0.92)] via-28% to-transparent to-[72%] z-[2] pointer-events-none" />
 
       {/* Mute / Unmute Floating Button */}
       {hasAnyVideo && isVideoReady && (

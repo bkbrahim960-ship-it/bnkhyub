@@ -232,7 +232,7 @@ const Series = () => {
       )}
 
       {/* Cinematic Hero with Video Background */}
-      <section className="relative min-h-[46vh] md:min-h-[68vh] lg:min-h-[72vh] flex items-end pb-10 md:pb-12 lg:pb-14 overflow-hidden">
+      <section className="relative min-h-[68vh] md:min-h-[74vh] lg:min-h-[78vh] overflow-hidden">
         <VideoBackdrop 
           backdropPath={backdrop} 
           videoKey={trailer?.key}
@@ -243,7 +243,7 @@ const Series = () => {
       </section>
 
       {/* ORGANIZED CINEMATIC INFO & CONTROL DECK */}
-      <section className="container -mt-10 sm:-mt-16 md:-mt-20 relative z-20 pb-8 sm:pb-10 px-3 sm:px-6">
+      <section className="detail-info-overlap container relative z-20 pb-8 sm:pb-10 px-3 sm:px-6">
         <div className="detail-glass relative rounded-2xl sm:rounded-[2rem] border border-white/10 p-4 sm:p-8 lg:p-10 overflow-hidden">
           {/* Aucun trait de séparation violet — la surface reste continue */}
 
