@@ -18,7 +18,6 @@ import {
   TMDBMovie,
   TMDBSeries,
 } from "@/services/tmdb";
-import { getKabyleFilms, ensureKabyleFilms } from "@/services/customContent";
 
 const Home = () => {
   const { lang } = useLanguage();
@@ -32,31 +31,11 @@ const Home = () => {
   const [nowPlaying, setNowPlaying] = useState<TMDBMovie[]>([]);
   const [trending, setTrending] = useState<TMDBMovie[]>([]);
   const [newSeries, setNewSeries] = useState<TMDBSeries[]>([]);
-  const [kabyleFilms, setKabyleFilms] = useState<TMDBMovie[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let canceled = false;
     setLoading(true);
-
-    ensureKabyleFilms().then(() => {
-      if (canceled) return;
-      const custom = getKabyleFilms();
-      setKabyleFilms(custom.map((f) => ({
-        id: String(f.id) as unknown as number,
-        title: f.title,
-        name: f.title,
-        overview: f.description,
-        poster_path: f.thumbnail,
-        backdrop_path: f.thumbnail,
-        release_date: f.year,
-        first_air_date: f.year,
-        vote_average: f.rating,
-        vote_count: 0,
-        genre_ids: [],
-        video_url: f.videoUrl,
-      } as unknown as TMDBMovie)));
-    }).catch(() => {});
 
     const today = new Date();
     const oneYearAgo = new Date(today.getTime() - 365 * 24 * 60 * 60 * 1000);
@@ -137,16 +116,6 @@ const Home = () => {
               loading={loading}
             />
           </SectionErrorBoundary>
-
-          {kabyleFilms.length > 0 && (
-            <SectionErrorBoundary>
-              <MovieRow
-                title={lang === "ar" ? "أفلام قبائلية" : lang === "fr" ? "Films Kabyles" : "Kabyle Movies"}
-                items={kabyleFilms}
-                type="movie"
-              />
-            </SectionErrorBoundary>
-          )}
 
           <SectionErrorBoundary>
             <MovieRow

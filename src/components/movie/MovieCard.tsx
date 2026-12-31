@@ -88,7 +88,7 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
       >
         {/* Poster Container (clean rounded-xl, neutral hover, no purple frame) */}
         <div
-          className={`poster-card-shell relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] transition-all duration-300 ease-out group group-hover:scale-[1.03] group-hover:border-white/25 ${
+          className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] transition-all duration-300 ease-out group group-hover:scale-[1.03] group-hover:border-white/25 group-hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.65)] ${
             isPressed ? "scale-[0.98]" : ""
           }`}
         >

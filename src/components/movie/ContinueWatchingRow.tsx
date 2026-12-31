@@ -125,7 +125,7 @@ export const ContinueWatchingRow = () => {
           return (
             <div key={e.id} className="snap-start shrink-0 w-[280px] sm:w-[320px] md:w-[360px]">
               <Link to={to} className="group relative block transition-transform duration-300 hover:-translate-y-1">
-                <div className="poster-card-shell relative aspect-video rounded-2xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 transition-all duration-300 ease-luxe">
+                <div className="relative aspect-video rounded-2xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 group-hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.7)] transition-all duration-300 ease-luxe">
                   {backdrop ? (
                     <img 
                       src={backdrop} 
