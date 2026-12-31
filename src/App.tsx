@@ -170,7 +170,6 @@ const SiteVisitTracker = () => {
 };
 
 import { Onboarding } from "@/components/ui/Onboarding";
-import { SplashScreen } from "@/components/SplashScreen";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { initNotifications, recordVisitAndRunSmartNotifications } from "@/services/notifications";
 import { ensureKabyleFilms, ensureKabyleSeries } from "@/services/customContent";
@@ -274,23 +273,7 @@ const AppContent = () => {
 };
 
 const App = () => {
-  const [showSplash, setShowSplash] = useState(() => {
-    // Show splash only once per session
-    if (sessionStorage.getItem("bnkhub_splash_shown")) return false;
-    return true;
-  });
-
-  const handleSplashFinish = () => {
-    setShowSplash(false);
-    sessionStorage.setItem("bnkhub_splash_shown", "1");
-  };
-
-  return (
-    <>
-      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
-      <AppContent />
-    </>
-  );
+  return <AppContent />;
 };
 
 export default App;
