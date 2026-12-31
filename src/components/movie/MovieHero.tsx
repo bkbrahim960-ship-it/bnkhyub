@@ -62,6 +62,16 @@ export const MovieHero = ({ items }: Props) => {
     if (pool.length > 0 && index >= pool.length) setIndex(0);
   }, [pool.length, index]);
 
+  // Rotation naturelle du hero : changement doux toutes les 9 secondes,
+  // tout en conservant le contrôle manuel par les points et le swipe.
+  useEffect(() => {
+    if (pool.length < 2) return;
+    const timer = window.setInterval(() => {
+      setIndex((i) => (i + 1) % pool.length);
+    }, 9000);
+    return () => window.clearInterval(timer);
+  }, [pool.length]);
+
   // Le fond ambiant reprend exactement l'image affichée dans le hero
   useEffect(() => {
     const current = pool[index] ?? pool[0];

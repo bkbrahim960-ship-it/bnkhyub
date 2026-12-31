@@ -15,9 +15,11 @@ import {
   getNowPlaying,
   getTrendingMovies,
   discoverSeries,
+  discoverMovies,
   TMDBMovie,
   TMDBSeries,
 } from "@/services/tmdb";
+import { getKabyleFilms, ensureKabyleFilms } from "@/services/customContent";
 
 const Home = () => {
   const { lang } = useLanguage();
@@ -31,11 +33,29 @@ const Home = () => {
   const [nowPlaying, setNowPlaying] = useState<TMDBMovie[]>([]);
   const [trending, setTrending] = useState<TMDBMovie[]>([]);
   const [newSeries, setNewSeries] = useState<TMDBSeries[]>([]);
+  const [kabyleFilms, setKabyleFilms] = useState<TMDBMovie[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let canceled = false;
     setLoading(true);
+
+    ensureKabyleFilms().then(() => {
+      if (canceled) return;
+      const custom = getKabyleFilms();
+      setKabyleFilms(custom.slice(0, 20).map((f) => ({
+        id: String(f.id) as unknown as number,
+        title: f.title,
+        overview: f.description,
+        poster_path: f.thumbnail,
+        backdrop_path: f.thumbnail,
+        release_date: f.year,
+        vote_average: f.rating,
+        vote_count: 0,
+        genre_ids: [],
+        video_url: f.videoUrl,
+      } as unknown as TMDBMovie)));
+    }).catch(() => {});
 
     const today = new Date();
     const oneYearAgo = new Date(today.getTime() - 365 * 24 * 60 * 60 * 1000);
@@ -44,6 +64,7 @@ const Home = () => {
     Promise.all([
       getNowPlaying(tl, 1).catch(() => ({ results: [] as TMDBMovie[] })),
       getTrendingMovies(tl, 1).catch(() => ({ results: [] as TMDBMovie[] })),
+      discoverMovies(tl, { sort_by: "popularity.desc", page: "1", include_adult: "false" }).catch(() => ({ results: [] as TMDBMovie[] })),
       discoverSeries(tl, {
         sort_by: "first_air_date.desc",
         "first_air_date.gte": fmt(oneYearAgo),
@@ -51,11 +72,12 @@ const Home = () => {
         "vote_count.gte": "10",
         include_adult: "false",
       }).catch(() => ({ results: [] as TMDBSeries[] })),
-    ]).then(([np, tr, ns]) => {
+    ]).then(([np, tr, popular, ns]) => {
       if (canceled) return;
 
       const nowPlayingList = (np.results || []).filter((m) => m && m.poster_path);
       const trendingList = (tr.results || []).filter((m) => m && m.poster_path);
+      const popularList = (popular.results || []).filter((m) => m && m.poster_path);
       const seriesList = (ns.results || []).filter((s) => s && s.poster_path).slice(0, 20);
 
       setNowPlaying(nowPlayingList);
@@ -64,7 +86,7 @@ const Home = () => {
 
       // Hero alimenté uniquement par les nouveautés / tendances (plus de IDs statiques)
       const seen = new Set<number>();
-      const heroPool = [...nowPlayingList, ...trendingList]
+      const heroPool = [...nowPlayingList, ...trendingList, ...popularList]
         .filter((m) => m.backdrop_path)
         .filter((m) => {
           if (seen.has(m.id)) return false;
@@ -116,6 +138,16 @@ const Home = () => {
               loading={loading}
             />
           </SectionErrorBoundary>
+
+          {kabyleFilms.length > 0 && (
+            <SectionErrorBoundary>
+              <MovieRow
+                title={lang === "ar" ? "أفلام قبائلية" : lang === "fr" ? "Films Kabyles" : "Kabyle Movies"}
+                items={kabyleFilms}
+                type="movie"
+              />
+            </SectionErrorBoundary>
+          )}
 
           <SectionErrorBoundary>
             <MovieRow
