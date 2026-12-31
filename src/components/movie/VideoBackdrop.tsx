@@ -213,7 +213,7 @@ export const VideoBackdrop = ({ backdropPath, videoKey, videoSite = "YouTube", v
     typeof window !== "undefined" ? `&origin=${encodeURIComponent(window.location.origin)}` : "";
 
   return (
-    <div ref={containerRef} className="absolute inset-0 z-0 overflow-hidden bg-black">
+    <div ref={containerRef} className="detail-backdrop-stage absolute inset-0 z-0 overflow-hidden bg-transparent">
       {/* Static Image Backdrop with smooth Ken Burns zoom while loading or on slow connections */}
       <img
         src={backdropPath}
@@ -281,7 +281,7 @@ export const VideoBackdrop = ({ backdropPath, videoKey, videoSite = "YouTube", v
 
       {/* Cinematic Top & Bottom Gradients */}
       <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/75 via-black/30 to-transparent z-[2] pointer-events-none" />
-      <div className="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-background via-background/55 to-transparent z-[2] pointer-events-none" />
+      <div className="absolute bottom-0 inset-x-0 h-[58%] bg-gradient-to-t from-[rgb(var(--ambient-deep))] via-[rgb(var(--ambient-deep)/0.82)] to-transparent z-[2] pointer-events-none" />
 
       {/* Mute / Unmute Floating Button */}
       {hasAnyVideo && isVideoReady && (

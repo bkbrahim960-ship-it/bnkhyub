@@ -305,10 +305,16 @@
   }
 
   /* صفحـات التفاصيل والصفوف والبطاقات: زجاج شفاف بلا بلاطات سوداء منفصلة */
+  .detail-backdrop-stage {
+    height: calc(100% + 20vh);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0,0,0,.96) 66%, rgba(0,0,0,.78) 78%, rgba(0,0,0,.38) 91%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0,0,0,.96) 66%, rgba(0,0,0,.78) 78%, rgba(0,0,0,.38) 91%, transparent 100%);
+  }
+
   .detail-glass {
     background:
       linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.025) 44%, rgb(var(--ambient-1) / .035)),
-      rgba(8, 8, 12, 0.58);
+      linear-gradient(to bottom, rgb(var(--ambient-deep) / .54), rgb(var(--ambient-deep) / .82));
     border-color: rgba(255,255,255,.11);
     backdrop-filter: blur(22px) saturate(125%);
     -webkit-backdrop-filter: blur(22px) saturate(125%);

@@ -243,10 +243,9 @@ const Series = () => {
       </section>
 
       {/* ORGANIZED CINEMATIC INFO & CONTROL DECK */}
-      <section className="container -mt-14 sm:-mt-20 md:-mt-24 relative z-20 pb-8 sm:pb-10 px-3 sm:px-6">
+      <section className="container -mt-10 sm:-mt-16 md:-mt-20 relative z-20 pb-8 sm:pb-10 px-3 sm:px-6">
         <div className="detail-glass relative rounded-2xl sm:rounded-[2rem] border border-white/10 p-4 sm:p-8 lg:p-10 overflow-hidden">
-          {/* Top Accent Glow Line */}
-          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-80" />
+          {/* Aucun trait de séparation violet — la surface reste continue */}
 
         {/* Poster + Logo row */}
         <div className="flex items-end gap-3.5 sm:gap-6 md:gap-8 mb-5 sm:mb-6">
