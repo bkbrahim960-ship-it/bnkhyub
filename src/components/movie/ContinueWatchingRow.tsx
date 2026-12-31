@@ -62,7 +62,7 @@ export const ContinueWatchingRow = () => {
 
   if (loading) {
     return (
-      <section className="glass-row relative py-3 sm:py-4 overflow-hidden">
+      <section className="relative py-4">
         <div className={`${ROW_HEADER} mb-5`}>
            <div className="h-8 w-48 bg-white/10 rounded-lg animate-pulse" />
         </div>
@@ -78,7 +78,7 @@ export const ContinueWatchingRow = () => {
   if (items.length === 0) return null;
 
   return (
-    <section className="glass-row relative py-3 sm:py-4 group/row z-30 overflow-hidden">
+    <section className="relative py-4 group/row z-30">
       <div className={ROW_HEADER}>
         <h2 className="font-display text-2xl md:text-3xl">
           <span className="text-gradient-accent">{t("section_continue")}</span>

@@ -309,28 +309,6 @@
     to   { opacity: 1; }
   }
 
-  /* زجاج موحّد يشمل الصفوف والبطاقات والحاويات */
-  .glass-section,
-  .glass-row,
-  .detail-panel {
-    background:
-      linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.018) 42%, rgb(var(--ambient-1) / .035)),
-      rgba(8, 8, 12, 0.68);
-    border: 1px solid rgba(255,255,255,.09);
-    backdrop-filter: blur(18px) saturate(125%);
-    -webkit-backdrop-filter: blur(18px) saturate(125%);
-  }
-
-  .glass-row {
-    border-radius: 22px;
-    border-inline: 1px solid rgba(255,255,255,.065);
-    margin-inline: 8px;
-  }
-
-  @media (max-width: 640px) {
-    .glass-row { border-radius: 14px; margin-inline: 4px; }
-  }
-
   /* ظل ناعم مشتق من ألوان الصفحة — يُستعمل على البطاقات والملصقات فقط */
   .poster-card-shell {
     box-shadow:

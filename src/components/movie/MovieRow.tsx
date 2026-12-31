@@ -31,7 +31,7 @@ export const MovieRow = memo(({ title, items, type = "movie", loading }: Props) 
   };
 
   return (
-    <section className="glass-row relative py-3 sm:py-4 group/row overflow-hidden">
+    <section className="relative py-4 group/row">
       <div className={ROW_HEADER}>
         <h2 className="font-display text-2xl md:text-3xl font-bold text-white">
           {title}

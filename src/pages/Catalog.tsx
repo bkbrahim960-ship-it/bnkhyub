@@ -86,7 +86,7 @@ const Catalog = ({ mode }: Props) => {
         description={`تصفح وشاهد أفضل ${pageTitle} مجاناً وبجودة عالية على BNK HUB.`}
         keywords={`${pageTitle}, مشاهدة مجانية, BNK HUB, افلام و مسلسلات`}
       />
-      <section className="glass-section pt-28 pb-12 container min-h-screen my-4 sm:my-6 rounded-[24px]">
+      <section className="pt-28 pb-12 container min-h-screen">
         <div className="flex items-center gap-4 mb-8">
            <div className="h-10 w-1.5 bg-accent rounded-full shadow-glow" />
            <h1 className="font-display text-4xl md:text-5xl text-gradient-accent">
@@ -105,7 +105,7 @@ const Catalog = ({ mode }: Props) => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:gap-x-5 lg:gap-y-7 pt-4 pb-12">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4 sm:gap-5 lg:gap-6 pt-6 pb-20">
             {items.map((m: any, idx) => (
               <div key={`${m.id}-${idx}`} className="animate-fade-slide-up" style={{ animationDelay: `${idx * 50}ms` }}>
                 <MovieCard

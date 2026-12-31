@@ -115,8 +115,8 @@ const Home = () => {
         <MovieHero items={hero} />
       </div>
 
-      <div className="relative z-20 pb-12 pt-0 sm:pt-1 md:pt-2">
-        <div className="glass-section min-w-0 mx-0 sm:mx-2 px-0 py-1 sm:py-2 space-y-0 sm:space-y-1 md:space-y-2 rounded-t-[22px]">
+      <div className="relative z-20 pb-12 pt-2 sm:pt-4 md:pt-6">
+        <div className="min-w-0 space-y-2 sm:space-y-4 md:space-y-5">
           <SectionErrorBoundary>
             <ContinueWatchingRow />
           </SectionErrorBoundary>

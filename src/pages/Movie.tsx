@@ -255,7 +255,7 @@ const Movie = () => {
         />
       )}
       {/* Cinematic Hero with Video Background */}
-      <section className="relative min-h-[45vh] md:min-h-[62vh] lg:min-h-[66vh] flex items-end pb-10 md:pb-12 overflow-hidden">
+      <section className="relative min-h-[45vh] md:min-h-[70vh] lg:min-h-[74vh] flex items-end pb-16 md:pb-14 lg:pb-16 overflow-hidden">
         <VideoBackdrop 
           backdropPath={backdrop} 
           videoKey={trailer?.key}
@@ -266,7 +266,7 @@ const Movie = () => {
       </section>
 
       {/* ORGANIZED CINEMATIC INFO & CONTROL DECK */}
-      <section className="container -mt-16 sm:-mt-20 md:-mt-24 relative z-20 pb-8 sm:pb-10 px-3 sm:px-6">
+      <section className="container -mt-24 sm:-mt-32 md:-mt-36 relative z-20 pb-10 sm:pb-12 px-3 sm:px-6">
         <div className="detail-panel relative rounded-2xl sm:rounded-[2rem] backdrop-blur-2xl border border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.82)] overflow-hidden">
           {/* Top Accent Glow Line */}
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-80" />
