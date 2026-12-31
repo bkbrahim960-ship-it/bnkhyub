@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { Play, Info } from "lucide-react";
 import { IMG, TMDBMovie, TMDBSeries } from "@/services/tmdb";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAmbient } from "@/context/AmbientContext";
 import { MovieLogo } from "@/components/ui/MovieLogo";
 import { useIsDesktopOrTV } from "@/hooks/useIsDesktopOrTV";
 
@@ -16,6 +17,7 @@ interface Props {
 
 export const MovieHero = ({ items }: Props) => {
   const { t } = useLanguage();
+  const { setAmbientBase } = useAmbient();
   const isDesktopOrTV = useIsDesktopOrTV();
   const [index, setIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -52,7 +54,21 @@ export const MovieHero = ({ items }: Props) => {
     return () => clearInterval(id);
   }, [pool.length]);
 
+  // Le fond ambiant suit le film/série affiché en haut de la page
+  useEffect(() => {
+    const current = pool[index] ?? pool[0];
+    if (!current) {
+      setAmbientBase(null);
+      return;
+    }
+    const backdrop = IMG.backdrop(current.backdrop_path, "w780");
+    setAmbientBase(backdrop || null);
+  }, [pool, index, setAmbientBase]);
 
+  // Sécurise l'index si la liste change de taille
+  useEffect(() => {
+    if (pool.length > 0 && index >= pool.length) setIndex(0);
+  }, [pool.length, index]);
 
   if (pool.length === 0) {
     return <div className="h-[65vh] md:h-[78vh] bg-surface-secondary shimmer-gold" />;

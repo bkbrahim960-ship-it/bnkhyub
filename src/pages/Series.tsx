@@ -94,11 +94,6 @@ const Series = () => {
       .finally(() => setLoading(false));
   }, [id, lang, setAmbientImage]);
 
-  // Clean up ambient on unmount
-  useEffect(() => {
-    return () => setAmbientImage(null);
-  }, [setAmbientImage]);
-
   useEffect(() => {
     if (!id) return;
     getSeriesRecommendations(id, tmdbLang(lang))

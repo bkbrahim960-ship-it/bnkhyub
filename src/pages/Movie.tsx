@@ -149,11 +149,6 @@ const Movie = () => {
       .catch((err) => console.error("Movie recommendations fetch error:", err));
   }, [id, lang]);
 
-  // Clean up ambient on unmount
-  useEffect(() => {
-    return () => setAmbientImage(null);
-  }, [setAmbientImage]);
-
   if (loading || !movie) {
     return (
       <Layout>

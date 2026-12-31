@@ -1,4 +1,4 @@
-import React, { useState, memo, useRef, useEffect } from "react";
+import React, { useState, memo, useRef, useEffect, useCallback, useId } from "react";
 import { Link } from "react-router-dom";
 import { Star, Play, List, Share2 } from "lucide-react";
 import { IMG } from "@/services/tmdb";
@@ -23,13 +23,16 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
   const [isPressed, setIsPressed] = useState(false);
   const longPressTimer = useRef<number | null>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
-  const { setAmbientColor } = useAmbient();
+  const { previewAmbient, setAmbientBase } = useAmbient();
+  const previewOwner = useId();
+  const hoverTimer = useRef<number | null>(null);
   const { lang, t, dir } = useLanguage();
 
   // Responsive poster: smaller on mobile, larger on desktop
   const posterSm = IMG.poster(posterPath, "w185");
   const posterMd = IMG.poster(posterPath, "w342");
   const poster = posterMd;
+  const posterPreview = posterMd || posterSm;
 
   const isCustomEntry = typeof id === "string" && (id.startsWith("m-") || id.startsWith("s-"));
   const playPath = isCustomEntry
@@ -37,19 +40,51 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
     : `/${type === "tv" ? "series" : "movie"}/${id}`;
   const finalPath = customUrl ? `${playPath}?video_url=${encodeURIComponent(customUrl)}` : playPath;
 
-  const handleActive = () => {
-    try {
-      setAmbientColor(`hsl(var(--accent) / 0.3)`);
-    } catch (e) {}
+  const clearHoverTimer = () => {
+    if (hoverTimer.current !== null) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
   };
-  const handleLeave = () => {
-    try {
-      setAmbientColor("transparent");
-    } catch (e) {}
-  };
+
+  // Survol : léger délai pour ne pas déclencher l'extraction au moindre passage
+  const handleActive = useCallback(() => {
+    if (!posterPreview) return;
+    clearHoverTimer();
+    hoverTimer.current = window.setTimeout(() => {
+      hoverTimer.current = null;
+      previewAmbient(posterPreview, previewOwner);
+    }, 90);
+  }, [posterPreview, previewAmbient, previewOwner]);
+
+  const previewPosterNow = useCallback(() => {
+    if (!posterPreview) return;
+    clearHoverTimer();
+    previewAmbient(posterPreview, previewOwner);
+  }, [posterPreview, previewAmbient, previewOwner]);
+
+  const handleLeave = useCallback(() => {
+    clearHoverTimer();
+    previewAmbient(null, previewOwner);
+  }, [previewAmbient, previewOwner]);
+
+  // Clic : le fond garde les couleurs du poster pendant la navigation
+  const commitAmbient = useCallback(() => {
+    clearHoverTimer();
+    if (posterPreview) setAmbientBase(posterPreview);
+    previewAmbient(null, previewOwner);
+  }, [posterPreview, setAmbientBase, previewAmbient, previewOwner]);
+
+  useEffect(() => {
+    return () => {
+      clearHoverTimer();
+      previewAmbient(null, previewOwner);
+    };
+  }, [previewAmbient, previewOwner]);
 
   const handlePressStart = () => {
     setIsPressed(true);
+    if (posterPreview) previewPosterNow();
     longPressTimer.current = window.setTimeout(() => {
       setIsContextMenuOpen(true);
     }, 500);
@@ -90,11 +125,17 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
       className={`relative block shrink-0 w-[100px] sm:w-[130px] md:w-[145px] lg:w-[155px] xl:w-[165px] 2xl:w-[175px] transition-all duration-300 ${className}`}
       onMouseEnter={handleActive}
       onMouseLeave={handleLeave}
+      onFocus={handleActive}
+      onBlur={handleLeave}
+      onTouchStart={handleActive}
+      onTouchEnd={handleLeave}
+      onTouchCancel={handleLeave}
       onContextMenu={handleContextMenu}
     >
       <Link
         to={finalPath}
         className="group relative block focus:outline-none"
+        onClick={commitAmbient}
         onMouseDown={handlePressStart}
         onMouseUp={handlePressEnd}
         onMouseLeave={handlePressEnd}
