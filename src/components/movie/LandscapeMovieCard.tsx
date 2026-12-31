@@ -35,7 +35,7 @@ export const LandscapeMovieCard = ({
         to={finalPath}
         className="group relative block transition-transform duration-300 ease-out hover:scale-[1.03] focus:outline-none"
       >
-        <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 group-hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.65)] transition-all duration-300">
+        <div className="poster-card-shell relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 transition-all duration-300">
           {poster ? (
             <img
               src={poster}

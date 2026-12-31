@@ -213,7 +213,7 @@ export const VideoBackdrop = ({ backdropPath, videoKey, videoSite = "YouTube", v
     typeof window !== "undefined" ? `&origin=${encodeURIComponent(window.location.origin)}` : "";
 
   return (
-    <div ref={containerRef} className="absolute inset-0 z-0 overflow-hidden bg-black">
+    <div ref={containerRef} className="absolute inset-0 z-0 overflow-hidden bg-black detail-backdrop-stage">
       {/* Static Image Backdrop with smooth Ken Burns zoom while loading or on slow connections */}
       <img
         src={backdropPath}

@@ -267,7 +267,7 @@ const Movie = () => {
 
       {/* ORGANIZED CINEMATIC INFO & CONTROL DECK */}
       <section className="container -mt-24 sm:-mt-32 md:-mt-36 relative z-20 pb-10 sm:pb-12 px-3 sm:px-6">
-        <div className="relative rounded-2xl sm:rounded-[2rem] bg-gradient-to-b from-black/75 via-surface/85 to-black/90 backdrop-blur-2xl border border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_30px_90px_-20px_hsl(var(--accent)/0.3)] overflow-hidden">
+        <div className="detail-panel relative rounded-2xl sm:rounded-[2rem] backdrop-blur-2xl border border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.82)] overflow-hidden">
           {/* Top Accent Glow Line */}
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-80" />
 
@@ -275,8 +275,8 @@ const Movie = () => {
         <div className="flex items-end gap-3.5 sm:gap-6 md:gap-8 mb-5 sm:mb-6">
           {/* Poster with ambient accent glow */}
           <div className="shrink-0 group relative">
-            <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-accent/40 via-accent-light/20 to-transparent blur-xl opacity-60 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 shadow-2xl shadow-accent/25 w-24 sm:w-36 md:w-48 lg:w-64">
+            <div className="absolute -inset-1.5 rounded-2xl opacity-50 blur-xl pointer-events-none" style={{ background: "linear-gradient(145deg, rgb(var(--ambient-1) / 0.42), rgb(var(--ambient-2) / 0.18), transparent 72%)" }} />
+            <div className="poster-card-shell relative rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 w-28 sm:w-40 md:w-52 lg:w-60">
               <img src={poster} alt={movie.title} className="w-full transition-transform duration-500 group-hover:scale-105" />
             </div>
           </div>
