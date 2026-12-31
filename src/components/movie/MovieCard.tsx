@@ -88,7 +88,7 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
       >
         {/* Poster Container (clean rounded-xl, neutral hover, no purple frame) */}
         <div
-          className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] transition-all duration-300 ease-out group group-hover:scale-[1.03] group-hover:border-white/25 group-hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.65)] ${
+          className={`poster-card-shell relative aspect-[2/3] rounded-xl overflow-hidden border border-white/[0.10] transition-all duration-300 ease-out group group-hover:scale-[1.03] group-hover:border-white/25 ${
             isPressed ? "scale-[0.98]" : ""
           }`}
         >
@@ -128,7 +128,7 @@ export const MovieCard = memo(({ id, title, posterPath, year, rating, type = "mo
 
           {/* Hover Play Overlay (TV-app frosted glass button) */}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-            <div className="w-11 h-11 rounded-full bg-accent/90 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-[0_0_24px_hsl(var(--accent)/0.6)] scale-90 group-hover:scale-100 transition-transform duration-300">
+            <div className="w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-white/40 flex items-center justify-center text-black shadow-[0_12px_30px_-12px_rgba(0,0,0,.8)] scale-90 group-hover:scale-100 transition-transform duration-300">
               <Play className="w-4 h-4 fill-current ms-0.5" />
             </div>
           </div>

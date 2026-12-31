@@ -35,7 +35,7 @@ export const LandscapeMovieCard = ({
         to={finalPath}
         className="group relative block transition-transform duration-300 ease-out hover:scale-[1.03] focus:outline-none"
       >
-        <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-card border border-white/[0.08] group-hover:border-white/25 group-hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.65)] transition-all duration-300">
+        <div className="poster-card-shell relative aspect-[2/3] rounded-xl overflow-hidden border border-white/[0.10] group-hover:border-white/25 transition-all duration-300">
           {poster ? (
             <img
               src={poster}
@@ -62,7 +62,7 @@ export const LandscapeMovieCard = ({
 
           {/* Play Button Overlay */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 bg-black/25">
-            <div className="w-12 h-12 rounded-full bg-accent/90 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shadow-[0_0_26px_hsl(var(--accent)/0.6)] scale-90 group-hover:scale-100 transition-transform duration-300">
+            <div className="w-12 h-12 rounded-full bg-white/90 backdrop-blur-md border border-white/40 text-black flex items-center justify-center shadow-[0_12px_30px_-12px_rgba(0,0,0,.8)] scale-90 group-hover:scale-100 transition-transform duration-300">
               <Play className="w-5 h-5 fill-current ms-0.5" />
             </div>
           </div>
