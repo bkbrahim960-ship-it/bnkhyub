@@ -70,7 +70,7 @@ export const SceneMovieCard = memo(({
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/5" />
         <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-black/25 to-transparent" />
 
-        <div className="absolute bottom-10 left-3 z-10 max-w-[68%] drop-shadow-[0_5px_14px_rgba(0,0,0,.95)]">
+        <div className="absolute bottom-5 left-3 z-10 max-w-[68%] drop-shadow-[0_3px_8px_rgba(0,0,0,.72)]">
           <MovieLogo
             id={Number(id) || 0}
             type={type}
@@ -87,12 +87,8 @@ export const SceneMovieCard = memo(({
           </div>
         )}
 
-        <div className="absolute bottom-2 left-3 right-3 z-10 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <h3 className="truncate text-xs sm:text-sm font-bold text-white drop-shadow-md">{title}</h3>
-            {year && <p className="text-[10px] text-white/65">{year}</p>}
-          </div>
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/30 bg-white/90 text-black opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100 group-hover:scale-100 scale-75">
+        <div className="absolute bottom-2 right-3 z-10">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/30 bg-white/90 text-black opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100 scale-75">
             <Play className="ml-0.5 h-4 w-4 fill-current" />
           </div>
         </div>

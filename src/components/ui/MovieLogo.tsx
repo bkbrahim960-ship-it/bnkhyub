@@ -87,13 +87,13 @@ export const MovieLogo = ({
         <img 
           src={logoUrl} 
           alt={title} 
-          className={`max-w-full max-h-full object-contain ${centered ? "object-center" : "object-left"} drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] filter brightness-110 contrast-125 transition-all duration-700`}
+          className={`max-w-full max-h-full object-contain ${centered ? "object-center" : "object-left"} drop-shadow-[0_3px_8px_rgba(0,0,0,0.72)] filter brightness-110 contrast-125 transition-all duration-700`}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
         />
       ) : (
         <h1 className={`font-display font-bold leading-[1.1] ${textClassName} ${loading ? "opacity-50" : "opacity-100"} transition-opacity duration-500 w-full`}>
-          <span className="text-white drop-shadow-2xl line-clamp-2">{title}</span>
+          <span className="text-white drop-shadow-[0_3px_8px_rgba(0,0,0,.72)] line-clamp-2">{title}</span>
         </h1>
       )}
     </div>
