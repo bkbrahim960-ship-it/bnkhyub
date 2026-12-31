@@ -36,7 +36,7 @@ export const SceneMovieCard = memo(({
     if (!rect) return;
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
-    setTilt({ rx: (0.5 - py) * 5, ry: (px - 0.5) * 6 });
+    setTilt({ rx: (0.5 - py) * 10, ry: (px - 0.5) * 12 });
   };
 
   const resetTilt = () => setTilt({ rx: 0, ry: 0 });
@@ -50,7 +50,7 @@ export const SceneMovieCard = memo(({
       <div
         className="scene-card relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/[0.10] bg-white/[0.04] shadow-[0_16px_34px_-18px_rgba(0,0,0,.95)] transition-[transform,box-shadow,border-color] duration-300 ease-out group-hover:border-white/25"
         style={{
-          transform: `perspective(800px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale3d(1.025,1.025,1.025)`,
+          transform: `perspective(850px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(16px) scale3d(1.045,1.045,1.045)`,
           transformStyle: "preserve-3d",
         }}
         onMouseMove={handleMove}
@@ -70,12 +70,12 @@ export const SceneMovieCard = memo(({
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/5" />
         <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-black/25 to-transparent" />
 
-        <div className="absolute left-3 top-2 z-10 max-w-[62%] drop-shadow-[0_4px_12px_rgba(0,0,0,.85)]">
+        <div className="absolute bottom-10 left-3 z-10 max-w-[68%] drop-shadow-[0_5px_14px_rgba(0,0,0,.95)]">
           <MovieLogo
             id={Number(id) || 0}
             type={type}
             title={title}
-            className="h-8 sm:h-10 md:h-11 max-w-full"
+            className="h-7 sm:h-9 md:h-10 max-w-full"
             textClassName="text-sm sm:text-base md:text-lg font-bold text-white"
           />
         </div>
