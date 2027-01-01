@@ -54,10 +54,10 @@ export const InstallCard = () => {
 
   return (
     <div className="fixed z-[95] inset-x-3 bottom-24 md:inset-x-auto md:end-6 md:bottom-6 md:w-[22rem] animate-fade-in">
-      <div className="relative bg-surface-elevated/95 backdrop-blur-md border border-accent-subtle rounded-2xl p-4 shadow-glow">
+      <div className="relative rounded-2xl border border-white/15 bg-black/65 p-4 shadow-2xl backdrop-blur-xl">
         <button
           onClick={dismiss}
-          className="absolute top-3 end-3 text-muted-foreground hover:text-foreground transition-colors"
+          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-white/70 transition-colors hover:bg-white/[0.14] hover:text-white"
           aria-label="Fermer"
         >
           <X className="w-4 h-4" />
@@ -97,7 +97,7 @@ export const InstallCard = () => {
           <>
             <button
               onClick={onDownload}
-              className="mt-3 w-full bg-white text-black font-semibold py-2.5 rounded-xl shadow-lg hover:bg-gray-200 hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 ease-luxe"
+              className="mx-auto mt-3 flex w-full max-w-[15rem] items-center justify-center bg-white py-2.5 text-center font-semibold text-black rounded-xl shadow-lg hover:bg-gray-200 hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 ease-luxe"
             >
               {platform === "desktop" ? t("install_desktop") : t("install_android")}
             </button>
