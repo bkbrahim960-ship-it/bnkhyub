@@ -126,19 +126,19 @@ export const AmbientBackground: React.FC = () => {
         <div
           className="ambient-glow ambient-glow-1"
           style={{
-            background: `radial-gradient(circle at 12% 8%, rgb(${c1} / 0.24) 0%, rgb(${c1} / 0) 58%)`,
+            background: `radial-gradient(circle at 12% 8%, rgb(${c1} / 0.12) 0%, rgb(${c1} / 0) 58%)`,
           }}
         />
         <div
           className="ambient-glow ambient-glow-2"
           style={{
-            background: `radial-gradient(circle at 88% 30%, rgb(${c2} / 0.22) 0%, rgb(${c2} / 0) 58%)`,
+            background: `radial-gradient(circle at 88% 30%, rgb(${c2} / 0.10) 0%, rgb(${c2} / 0) 58%)`,
           }}
         />
         <div
           className="ambient-glow ambient-glow-3"
           style={{
-            background: `radial-gradient(circle at 50% 100%, rgb(${c3} / 0.2) 0%, rgb(${c3} / 0) 62%)`,
+            background: `radial-gradient(circle at 50% 100%, rgb(${c3} / 0.09) 0%, rgb(${c3} / 0) 62%)`,
           }}
         />
       </div>

@@ -295,6 +295,7 @@
   .ambient-color-layer {
     position: absolute;
     inset: 0;
+    filter: saturate(0.62) brightness(0.9);
     animation: ambientFadeIn 1s ease both;
   }
 
@@ -501,8 +502,8 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 2rem;
     background:
-      radial-gradient(70% 90% at 50% -10%, rgb(var(--ambient-1) / 0.16), transparent 62%),
-      radial-gradient(55% 70% at 92% 105%, rgb(var(--ambient-2) / 0.12), transparent 65%),
+      radial-gradient(70% 90% at 50% -10%, rgb(var(--ambient-1) / 0.08), transparent 62%),
+      radial-gradient(55% 70% at 92% 105%, rgb(var(--ambient-2) / 0.06), transparent 65%),
       linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015) 45%),
       rgba(8, 8, 12, 0.66);
     backdrop-filter: blur(20px) saturate(125%);
@@ -525,7 +526,7 @@
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 1.5rem;
     background:
-      radial-gradient(80% 60% at 50% -20%, rgb(var(--ambient-1) / 0.10), transparent 65%),
+      radial-gradient(80% 60% at 50% -20%, rgb(var(--ambient-1) / 0.06), transparent 65%),
       linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 50%),
       rgba(8, 8, 12, 0.62);
     backdrop-filter: blur(18px) saturate(122%);
@@ -553,7 +554,7 @@
   .download-icon-tile {
     border: 1px solid rgba(255, 255, 255, 0.12);
     background:
-      linear-gradient(145deg, rgb(var(--ambient-1) / 0.18), rgb(var(--ambient-2) / 0.08)),
+      linear-gradient(145deg, rgb(var(--ambient-1) / 0.10), rgb(var(--ambient-2) / 0.05)),
       rgba(255,255,255,.04);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
     backdrop-filter: blur(10px);

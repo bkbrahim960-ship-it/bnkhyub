@@ -44,8 +44,8 @@ const toDeep = (colors: RGB[]): RGB => {
     h *= 60;
     if (h < 0) h += 360;
   }
-  const deepS = Math.min(0.5, Math.max(0.24, s * 0.55));
-  return hslToRgb(h, deepS, 0.055);
+  const deepS = Math.min(0.3, Math.max(0.14, s * 0.32));
+  return hslToRgb(h, deepS, 0.045);
 };
 
 const buildPalette = (colors: RGB[], key: string): AmbientPalette => {
