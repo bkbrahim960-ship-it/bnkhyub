@@ -59,14 +59,14 @@ export default function AppsTv() {
       />
 
       <div className="container py-10 md:py-16 max-w-4xl space-y-8" dir={isAr ? "rtl" : "ltr"}>
-        <header className="rounded-3xl border border-border bg-card/60 backdrop-blur-2xl p-6 md:p-10 space-y-5">
+        <header className="download-hero p-6 md:p-10 space-y-5">
           <div className="flex items-center gap-4">
             <img
               src="/icon.png"
               alt="BNKhub TV Official Logo"
               width={64}
               height={64}
-              className="h-16 w-16 rounded-2xl shadow-accent"
+              className="h-16 w-16 rounded-2xl border border-white/15"
             />
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">
@@ -86,19 +86,19 @@ export default function AppsTv() {
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl border border-border bg-white/[0.03] p-3">
+            <div className="download-stat p-3">
               <div className="text-muted-foreground">Version</div>
               <div className="font-bold text-foreground mt-0.5">v{TV_APP_INFO.version}</div>
             </div>
-            <div className="rounded-xl border border-border bg-white/[0.03] p-3">
+            <div className="download-stat p-3">
               <div className="text-muted-foreground">File Size</div>
               <div className="font-bold text-foreground mt-0.5">{tvAsset.size}</div>
             </div>
-            <div className="rounded-xl border border-border bg-white/[0.03] p-3">
+            <div className="download-stat p-3">
               <div className="text-muted-foreground">Package ID</div>
               <div className="font-bold text-foreground mt-0.5 truncate">{TV_APP_INFO.packageId}</div>
             </div>
-            <div className="rounded-xl border border-border bg-white/[0.03] p-3">
+            <div className="download-stat p-3">
               <div className="text-muted-foreground">Min Android</div>
               <div className="font-bold text-foreground mt-0.5">{TV_APP_INFO.minAndroidVersion}</div>
             </div>
@@ -116,7 +116,7 @@ export default function AppsTv() {
                   version: tvAsset.version,
                 })
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white shadow-accent hover:opacity-90 transition"
+              className="download-cta-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold"
             >
               <Download className="h-4 w-4" />
               <span>{isAr ? `تحميل BNKhub TV (v${TV_APP_INFO.version})` : `Download BNKhub TV APK (v${TV_APP_INFO.version})`}</span>
@@ -135,7 +135,7 @@ export default function AppsTv() {
         </header>
 
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
+          <div className="download-panel p-6 space-y-3">
             <h2 className="font-display text-xl font-bold text-foreground">
               {isAr ? "الأنظمة المدعومة" : "Supported TV Platforms"}
             </h2>
@@ -154,7 +154,7 @@ export default function AppsTv() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
+          <div className="download-panel p-6 space-y-3">
             <h2 className="font-display text-xl font-bold text-foreground flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-accent" />
               {isAr ? "تثبيت سريع عبر Downloader" : "Quick Install via Downloader"}

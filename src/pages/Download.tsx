@@ -184,7 +184,7 @@ export default function Download() {
       <div className="container py-8 md:py-14" dir={isAr ? "rtl" : "ltr"}>
         <div className="mx-auto max-w-3xl space-y-8">
           {/* Hero */}
-          <section className="relative overflow-hidden rounded-3xl border border-border bg-card/60 backdrop-blur-2xl px-6 py-10 md:px-12 md:py-14 text-center">
+          <section className="download-hero relative overflow-hidden px-6 py-10 md:px-12 md:py-14 text-center">
             <div className="pointer-events-none absolute -top-28 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/20 blur-[110px]" />
 
             <div className="relative space-y-6">
@@ -272,15 +272,15 @@ export default function Download() {
               {cards.map((c) => (
                 <div
                   key={c.key}
-                  className="flex flex-col rounded-3xl border border-accent/40 bg-accent/[0.06] p-6 shadow-accent"
+                  className="download-card flex flex-col p-6"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/15">
+                    <div className="download-icon-tile grid h-14 w-14 shrink-0 place-items-center rounded-2xl">
                       <c.icon className="h-7 w-7 text-accent" />
                     </div>
                     <div className="min-w-0 space-y-2">
                       <h3 className="font-display text-lg font-bold text-foreground">{c.title}</h3>
-                      <span className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+                      <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-black">
                         {c.badge}
                       </span>
                       <p className="text-xs leading-relaxed text-muted-foreground">{c.desc}</p>
@@ -297,7 +297,7 @@ export default function Download() {
                           rel="noopener noreferrer"
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                             a.key === c.primary.key
-                              ? "border-accent/60 bg-accent/15 text-accent"
+                              ? "border-white/50 bg-white/15 text-white"
                               : "border-border bg-background/60 text-muted-foreground hover:border-accent/40 hover:text-accent"
                           }`}
                         >
@@ -342,7 +342,7 @@ export default function Download() {
 
           {/* Steps + Downloader */}
           <section className="grid gap-6 md:grid-cols-5">
-            <div className="rounded-3xl border border-border bg-card/60 p-6 backdrop-blur-xl md:col-span-3">
+            <div className="download-panel p-6 md:col-span-3">
               <div className="mb-5 flex items-center gap-2">
                 <Layers className="h-4 w-4 text-accent" />
                 <h3 className="font-display text-lg font-bold text-foreground">
@@ -367,7 +367,7 @@ export default function Download() {
 
             <div
               id="downloader"
-              className="flex flex-col items-center gap-5 rounded-3xl border border-border bg-card/60 p-6 text-center backdrop-blur-xl md:col-span-2"
+              className="download-panel flex flex-col items-center gap-5 p-6 text-center md:col-span-2"
             >
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/15 px-3 py-1 text-[11px] font-bold text-accent">
@@ -379,7 +379,7 @@ export default function Download() {
                 </h3>
               </div>
 
-              <div className="flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/40 bg-background/80 px-4 py-3">
+              <div className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-black/50 px-4 py-3">
                 <span className="font-mono text-3xl font-black tracking-[0.2em] text-accent select-all">
                   {DOWNLOADER_CODE}
                 </span>

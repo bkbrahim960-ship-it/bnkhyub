@@ -51,7 +51,7 @@ export default function IOSBookmark() {
       <div className="container py-8 md:py-14" dir={isAr ? "rtl" : "ltr"}>
         <div className="mx-auto max-w-3xl space-y-8">
           {/* Header */}
-          <section className="relative overflow-hidden rounded-3xl border border-border bg-card/60 backdrop-blur-2xl px-6 py-10 md:px-12 md:py-14 text-center">
+          <section className="download-hero relative overflow-hidden px-6 py-10 md:px-12 md:py-14 text-center">
             <div className="pointer-events-none absolute -top-28 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/20 blur-[110px]" />
 
             <div className="relative space-y-6">
@@ -150,7 +150,7 @@ export default function IOSBookmark() {
           </section>
 
           {/* Back to Download */}
-          <section className="mt-8 pt-8 border-t border-border bg-card/60 backdrop-blur-xl text-center">
+          <section className="download-panel mt-8 p-6 text-center">
             <a
               href="/download"
               className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition-colors hover:bg-gray-200"

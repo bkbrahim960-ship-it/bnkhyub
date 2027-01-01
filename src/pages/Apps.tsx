@@ -102,14 +102,14 @@ export default function Apps() {
       />
 
       <div className="container py-10 md:py-16 space-y-10" dir={isAr ? "rtl" : "ltr"}>
-        <header className="rounded-3xl border border-border bg-card/60 backdrop-blur-2xl p-6 md:p-12 text-center space-y-5">
+        <header className="download-hero p-6 md:p-12 text-center space-y-5">
           <div className="flex justify-center">
             <img
               src="/icon.png"
               alt="BNKhub official application logo"
               width={72}
               height={72}
-              className="h-18 w-18 rounded-2xl shadow-accent"
+              className="h-18 w-18 rounded-2xl border border-white/15"
             />
           </div>
           <h1 className="font-display text-3xl md:text-5xl font-black text-foreground">
@@ -124,7 +124,7 @@ export default function Apps() {
             <Link
               to="/download"
               onClick={() => trackAppEvent("app_platform_select", { platform: "quick_download" })}
-              className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white shadow-accent hover:opacity-90 transition"
+              className="download-cta-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold"
             >
               <Download className="w-4 h-4" />
               {isAr ? "التحميل السريع (الكشف التلقائي)" : "Quick Download (Auto-detect)"}
@@ -144,7 +144,7 @@ export default function Apps() {
             return (
               <article
                 key={p.key}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-card/60 p-6 space-y-5"
+                className="download-card flex flex-col justify-between p-6 space-y-5"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -184,7 +184,7 @@ export default function Apps() {
           })}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card/40 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <section className="download-panel p-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-6 w-6 text-accent shrink-0" />
             <p className="text-sm text-muted-foreground">

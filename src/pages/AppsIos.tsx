@@ -36,7 +36,7 @@ export default function AppsIos() {
       />
 
       <div className="container py-10 md:py-16 max-w-3xl space-y-8" dir={isAr ? "rtl" : "ltr"}>
-        <header className="rounded-3xl border border-border bg-card/60 backdrop-blur-2xl p-6 md:p-10 text-center space-y-4">
+        <header className="download-hero p-6 md:p-10 text-center space-y-4">
           <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3.5 py-1.5 text-xs font-semibold text-accent">
             <Apple className="h-4 w-4" />
             iPhone & iPad · Safari PWA
@@ -51,7 +51,7 @@ export default function AppsIos() {
           </p>
         </header>
 
-        <section className="rounded-2xl border border-border bg-card/60 p-6 space-y-4">
+        <section className="download-panel p-6 space-y-4">
           <h2 className="font-display text-xl font-bold text-foreground">
             {isAr ? "خطوات التثبيت على iOS" : "How to Install on iPhone / iPad"}
           </h2>

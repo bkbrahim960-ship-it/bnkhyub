@@ -496,6 +496,85 @@
     .promo-card-enter { animation: none !important; }
   }
 
+  /* ── صفحات التحميل: زجاج موحّد بألوان الصفحة ── */
+  .download-hero {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 2rem;
+    background:
+      radial-gradient(70% 90% at 50% -10%, rgb(var(--ambient-1) / 0.16), transparent 62%),
+      radial-gradient(55% 70% at 92% 105%, rgb(var(--ambient-2) / 0.12), transparent 65%),
+      linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015) 45%),
+      rgba(8, 8, 12, 0.66);
+    backdrop-filter: blur(20px) saturate(125%);
+    -webkit-backdrop-filter: blur(20px) saturate(125%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 30px 70px -30px rgba(0,0,0,.85);
+  }
+
+  .download-panel {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 1.25rem;
+    background:
+      linear-gradient(150deg, rgba(255,255,255,.05), rgba(255,255,255,.015) 45%),
+      rgba(8, 8, 12, 0.58);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
+  }
+
+  .download-card {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(80% 60% at 50% -20%, rgb(var(--ambient-1) / 0.10), transparent 65%),
+      linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 50%),
+      rgba(8, 8, 12, 0.62);
+    backdrop-filter: blur(18px) saturate(122%);
+    -webkit-backdrop-filter: blur(18px) saturate(122%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+    transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  }
+
+  .download-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.18),
+      inset 0 0 0 1px rgba(255,255,255,.04),
+      0 22px 44px -22px rgba(0,0,0,.85);
+  }
+
+  .download-stat {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  .download-icon-tile {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+      linear-gradient(145deg, rgb(var(--ambient-1) / 0.18), rgb(var(--ambient-2) / 0.08)),
+      rgba(255,255,255,.04);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .download-cta-primary {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 12px 30px -12px rgba(255,255,255,.35);
+    transition: transform 250ms ease, background-color 250ms ease;
+  }
+
+  .download-cta-primary:hover { background: #e5e7eb; transform: scale(1.03); }
+  .download-cta-primary:active { transform: scale(.98); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .download-card { transition: none; }
+    .download-card:hover { transform: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-install-card-in { animation: none !important; }
   }
