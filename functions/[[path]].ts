@@ -81,12 +81,12 @@ function defaultMeta(pathname: string): PageMeta {
       heading: "BNKhub Official Applications",
     },
     "/apps/android": {
-      title: "BNKhub Android App (v1.0.0.8) – Official APK Download | BNKhub",
+      title: "BNKhub Android App (v1.0.0.9) – Official APK Download | BNKhub",
       description:
-        "Download the official BNKhub Android mobile app APK (v1.0.0.8). Supports arm64-v8a, armeabi-v7a, and universal builds on Android 7.0+.",
+        "Download the official BNKhub Android mobile app APK (v1.0.0.9). Supports arm64-v8a, armeabi-v7a, and universal builds on Android 7.0+.",
       image: `${CANONICAL_ORIGIN}/icon.png`,
       ogType: "website",
-      heading: "BNKhub Android App v1.0.0.8",
+      heading: "BNKhub Android App v1.0.0.9",
     },
     "/apps/tv": {
       title: "BNKhub TV – Official Smart TV Application",
@@ -177,10 +177,10 @@ function defaultMeta(pathname: string): PageMeta {
       name: "BNKhub Android",
       operatingSystem: "Android 7.0+",
       applicationCategory: "EntertainmentApplication",
-      softwareVersion: "1.0.0.8",
-      datePublished: "2026-12-31",
+      softwareVersion: "1.0.0.9",
+      datePublished: "2027-01-01",
       downloadUrl:
-        "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.8/BNKHUB-1.0.0.8-universal.apk",
+        "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.9/BNKHUB-1.0.0.9-universal.apk",
       publisher: { "@type": "Organization", name: "BNKhub", url: `${CANONICAL_ORIGIN}/` },
     });
   } else if (pathname === "/apps/tv") {
@@ -190,10 +190,10 @@ function defaultMeta(pathname: string): PageMeta {
       name: "BNKhub TV",
       operatingSystem: "Android TV, Google TV, Fire TV (Android 7.0+)",
       applicationCategory: "EntertainmentApplication",
-      softwareVersion: "1.1.39",
+      softwareVersion: "1.1.40",
       datePublished: "2027-01-01",
       downloadUrl:
-        "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.39/BNKHUB-TV-Universal.apk",
+        "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.40/BNKHUB-TV-Universal.apk",
       publisher: { "@type": "Organization", name: "BNKhub", url: `${CANONICAL_ORIGIN}/` },
     });
   }
