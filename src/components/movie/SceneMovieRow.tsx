@@ -42,7 +42,7 @@ export const SceneMovieRow = memo(({ title, items, type = "movie", loading }: Pr
                 <div className="aspect-[16/9] animate-pulse rounded-xl bg-white/[0.07]" />
               </div>
             ))
-          : items.map((item: any) => (
+          : items.map((item: any, cardIndex: number) => (
               <div key={`${type}-${item.id}`} className="scene-card-skeleton shrink-0 snap-start">
                 <SceneMovieCard
                   id={item.id}
@@ -53,6 +53,7 @@ export const SceneMovieRow = memo(({ title, items, type = "movie", loading }: Pr
                   rating={item.vote_average}
                   type={type}
                   customUrl={item.video_url}
+                  index={cardIndex}
                 />
               </div>
             ))}
