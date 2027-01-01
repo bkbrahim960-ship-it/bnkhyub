@@ -19,8 +19,8 @@ export const MOBILE_REPO = "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile
 export const TV_APP_INFO = {
   name: "BNKhub TV",
   packageId: "com.bnkhub.tv",
-  version: "1.1.37",
-  releaseDate: "2026-12-31",
+  version: "1.1.39",
+  releaseDate: "2027-01-01",
   minAndroidVersion: "Android 7.0 (API 24)",
   supportedPlatforms: ["Android TV", "Google TV", "Fire TV", "Android TV Box"],
   permissions: [
@@ -37,9 +37,9 @@ export const TV_APP_INFO = {
     {
       key: "tv-universal",
       abi: "Universal · All ABIs",
-      size: "184.9 MB",
-      version: "1.1.37",
-      url: "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.37/BNKHUB-TV-Universal.apk",
+      size: "194.0 MB",
+      version: "1.1.39",
+      url: "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.39/BNKHUB-TV-Universal.apk",
       recommended: true,
     },
   ] as AppAsset[],

@@ -177,8 +177,8 @@ function defaultMeta(pathname: string): PageMeta {
       name: "BNKhub Android",
       operatingSystem: "Android 7.0+",
       applicationCategory: "EntertainmentApplication",
-      softwareVersion: "1.0.0.4",
-      datePublished: "2026-12-29",
+      softwareVersion: "1.0.0.8",
+      datePublished: "2026-12-31",
       downloadUrl:
         "https://github.com/bkbrahim960-ship-it/BNKHUB-Mobile/releases/download/v1.0.0.8/BNKHUB-1.0.0.8-universal.apk",
       publisher: { "@type": "Organization", name: "BNKhub", url: `${CANONICAL_ORIGIN}/` },
@@ -190,10 +190,10 @@ function defaultMeta(pathname: string): PageMeta {
       name: "BNKhub TV",
       operatingSystem: "Android TV, Google TV, Fire TV (Android 7.0+)",
       applicationCategory: "EntertainmentApplication",
-      softwareVersion: "1.1.37",
-      datePublished: "2026-12-29",
+      softwareVersion: "1.1.39",
+      datePublished: "2027-01-01",
       downloadUrl:
-        "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.37/BNKHUB-TV-Universal.apk",
+        "https://github.com/bkbrahim960-ship-it/BNKHUB-TV-App/releases/download/v1.1.39/BNKHUB-TV-Universal.apk",
       publisher: { "@type": "Organization", name: "BNKhub", url: `${CANONICAL_ORIGIN}/` },
     });
   }
