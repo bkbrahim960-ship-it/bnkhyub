@@ -5,7 +5,7 @@
  * Sur iOS, Apple interdit l'installation automatique : un guide compact
  * s'affiche donc directement, avec une flèche vers le bouton Partager.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Share, Download, X, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useInstallPWA } from "@/hooks/useInstallPWA";
@@ -17,6 +17,7 @@ export const InstallCard = () => {
   const { platform, installed, canInstallNative, triggerInstall } = useInstallPWA();
   const [open, setOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const isIOS = platform === "ios";
 
@@ -39,6 +40,18 @@ export const InstallCard = () => {
     setOpen(false);
   };
 
+  const handleCardMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.transform = `perspective(900px) rotateX(${py * -5}deg) rotateY(${px * 7}deg) translateY(-2px) scale(1.015)`;
+  };
+
+  const handleCardLeave = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.currentTarget.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)";
+  };
+
   const onDownload = async () => {
     // Prompt natif (desktop Chrome/Edge & Android) → installation directe.
     if (canInstallNative) {
@@ -53,8 +66,15 @@ export const InstallCard = () => {
   if (!open || installed) return null;
 
   return (
-    <div className="fixed z-[95] inset-x-3 bottom-24 md:inset-x-auto md:end-6 md:bottom-6 md:w-[22rem] animate-fade-in">
-      <div className="relative rounded-2xl border border-white/15 bg-black/65 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed z-[95] inset-x-3 bottom-24 md:inset-x-auto md:end-6 md:bottom-6 md:w-[22rem] animate-install-card-in">
+      <div
+        ref={cardRef}
+        onMouseMove={handleCardMove}
+        onMouseLeave={handleCardLeave}
+        className="group/install relative overflow-hidden rounded-2xl border border-white/15 bg-black/65 p-4 shadow-[0_24px_60px_-22px_rgba(0,0,0,.95)] backdrop-blur-xl transition-[transform,box-shadow,border-color] duration-300 ease-out hover:border-white/30 hover:shadow-[0_28px_70px_-22px_rgba(255,255,255,.18)]"
+        style={{ transformStyle: "preserve-3d", transform: "perspective(900px) rotateX(0deg) rotateY(0deg)" }}
+      >
+        <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.10] to-transparent transition-transform duration-700 ease-out group-hover/install:translate-x-full" />
         <button
           onClick={dismiss}
           className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-white/70 transition-colors hover:bg-white/[0.14] hover:text-white"

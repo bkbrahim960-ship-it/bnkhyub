@@ -401,6 +401,20 @@
     border-color: rgba(255,255,255,.24) !important;
   }
 
+  @keyframes installCardIn {
+    0% { opacity: 0; transform: perspective(900px) translateY(24px) rotateX(4deg) scale(.96); }
+    60% { opacity: 1; transform: perspective(900px) translateY(-3px) rotateX(-1deg) scale(1.012); }
+    100% { opacity: 1; transform: perspective(900px) translateY(0) rotateX(0) scale(1); }
+  }
+
+  .animate-install-card-in {
+    animation: installCardIn 650ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-install-card-in { animation: none !important; }
+  }
+
   @keyframes ambientFadeIn {
     from { opacity: 0; }
     to   { opacity: 1; }
