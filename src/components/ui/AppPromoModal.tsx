@@ -31,7 +31,7 @@ export function AppPromoModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="إعلان تطبيق BNKHUB"
@@ -44,12 +44,12 @@ export function AppPromoModal() {
           type="button"
           onClick={() => setOpen(false)}
           aria-label="إغلاق"
-          className="absolute -top-3 -right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg transition-all duration-300 hover:scale-105 hover:border-accent/50 hover:text-accent active:scale-95"
+          className="absolute -top-3 -right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-black/75 active:scale-95"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+        <div className="relative overflow-hidden rounded-3xl shadow-2xl">
           <img
             src="/app-promo-card.png"
             alt="تطبيق BNKHUB"
@@ -64,10 +64,10 @@ export function AppPromoModal() {
                 setOpen(false);
                 navigate("/download");
               }}
-              className="inline-flex min-w-[190px] items-center justify-center gap-2 rounded-xl bg-accent px-7 py-3.5 text-sm font-black text-accent-foreground shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:scale-105 hover:bg-accent/90 active:scale-95"
+              className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-black text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:scale-105 hover:bg-gray-100 active:scale-95"
             >
               <Download className="h-5 w-5" />
-              تحميل التطبيق
+              Télécharger l’application
             </button>
           </div>
         </div>
