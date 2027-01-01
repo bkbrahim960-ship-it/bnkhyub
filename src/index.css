@@ -411,6 +411,61 @@
     animation: installCardIn 650ms cubic-bezier(.22, 1, .36, 1) both;
   }
 
+  /* بطاقة إعلان التطبيق: دخول 3D + إطار زجاجي متوهج */
+  .promo-modal-overlay {
+    background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: promoOverlayIn 380ms ease both;
+  }
+
+  @keyframes promoOverlayIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes promoCardIn {
+    0% { opacity: 0; transform: perspective(950px) translateY(44px) scale(.9) rotateX(10deg) rotateY(-7deg); }
+    60% { opacity: 1; transform: perspective(950px) translateY(-6px) scale(1.02) rotateX(-2deg) rotateY(2deg); }
+    100% { opacity: 1; transform: perspective(950px) translateY(0) scale(1) rotateX(0) rotateY(0); }
+  }
+
+  .promo-card-enter {
+    animation: promoCardIn 750ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .promo-card-3d {
+    transition: transform 260ms ease-out;
+    will-change: transform;
+  }
+
+  .promo-glass-frame {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -18px 34px rgba(0, 0, 0, 0.22),
+      0 30px 70px -22px rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 350ms ease, box-shadow 350ms ease;
+  }
+
+  .promo-card-3d:hover .promo-glass-frame,
+  .promo-card-3d:focus-within .promo-glass-frame {
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -18px 34px rgba(0, 0, 0, 0.22),
+      0 34px 80px -22px rgba(255, 0, 190, 0.28),
+      0 30px 70px -22px rgba(0, 0, 0, 0.9);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .promo-modal-overlay,
+    .promo-card-enter { animation: none !important; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-install-card-in { animation: none !important; }
   }
