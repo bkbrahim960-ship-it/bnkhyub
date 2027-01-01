@@ -6,6 +6,7 @@
  * s'affiche donc directement, avec une flèche vers le bouton Partager.
  */
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Share, Download, X, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useInstallPWA } from "@/hooks/useInstallPWA";
@@ -14,15 +15,18 @@ const SESSION_KEY = "bnkhub_install_card_dismissed";
 
 export const InstallCard = () => {
   const { t } = useLanguage();
-  const { platform, installed, canInstallNative, triggerInstall } = useInstallPWA();
+  const navigate = useNavigate();
+  const { platform, canInstallNative, triggerInstall } = useInstallPWA();
   const [open, setOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
   const isIOS = platform === "ios";
 
   useEffect(() => {
-    if (installed || sessionStorage.getItem(SESSION_KEY)) return;
-    const timer = setTimeout(() => setOpen(true), 1800);
+    // Session-only: ne pas masquer la carte uniquement parce que l'app est déjà installée.
+    // À chaque nouvelle session, elle peut réapparaître une fois.
+    if (sessionStorage.getItem(SESSION_KEY)) return;
+    const timer = setTimeout(() => setOpen(true), 1200);
 
     const handleRemote = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === "OK") dismiss();
@@ -46,11 +50,11 @@ export const InstallCard = () => {
       if (accepted) dismiss();
       return;
     }
-    // Pas de prompt natif → afficher le repli (menu du navigateur).
-    setShowHint(true);
+    // Pas de prompt natif (iOS/Safari/Chrome desktop limité) : ouvrir la page officielle d'installation.
+    navigate("/download");
   };
 
-  if (!open || installed) return null;
+  if (!open) return null;
 
   return (
     <div className="fixed z-[95] inset-x-3 bottom-24 md:inset-x-auto md:end-6 md:bottom-6 md:w-[22rem] animate-fade-in">
@@ -89,6 +93,12 @@ export const InstallCard = () => {
                 <GuideStep num={3} text={t("install_ios_step3")} />
               </ol>
             </div>
+            <button
+              onClick={() => navigate("/ios")}
+              className="mx-auto mt-3 flex w-full max-w-[15rem] items-center justify-center rounded-xl bg-white py-2.5 text-center font-semibold text-black shadow-lg hover:bg-gray-200"
+            >
+              {t("install_android")}
+            </button>
             <div className="flex justify-center mt-2">
               <ArrowDown className="w-5 h-5 text-accent animate-bounce" />
             </div>
