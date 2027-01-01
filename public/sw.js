@@ -1,5 +1,5 @@
 // BNKhub Service Worker — Offline Mode, Asset/Image/API Caching & Push Notifications
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const STATIC_CACHE = `bnkhub-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `bnkhub-images-${CACHE_VERSION}`;
 const API_CACHE = `bnkhub-api-${CACHE_VERSION}`;
@@ -133,7 +133,7 @@ self.addEventListener('fetch', (event) => {
   // 3. Same-origin SPA navigation requests (Network-First, fallback to cached /index.html)
   if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           const ct = (response && response.headers.get('content-type')) || '';
           if (response && response.ok && ct.includes('text/html')) {
@@ -174,7 +174,7 @@ self.addEventListener('fetch', (event) => {
           await cache.delete(request).catch(() => {});
         }
         try {
-          const response = await fetch(request);
+          const response = await fetch(request, { cache: 'no-store' });
           const ct = (response.headers.get('content-type') || '').toLowerCase();
           const validType = !expected || ct.includes(expected);
           if (response.ok && validType && !ct.includes('text/html')) {
