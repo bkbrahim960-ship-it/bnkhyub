@@ -34,7 +34,7 @@ export const SceneMovieRow = memo(({ title, items, type = "movie", loading }: Pr
 
       <div
         ref={scrollRef}
-        className="scrollbar-hide flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-5 pt-3 sm:px-5 md:gap-4 md:px-7"
+        className="scrollbar-hide flex w-full snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 pt-3 sm:px-5 md:gap-6 md:px-7"
       >
         {loading
           ? Array.from({ length: 8 }).map((_, i) => (

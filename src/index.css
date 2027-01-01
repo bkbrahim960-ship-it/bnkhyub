@@ -392,11 +392,11 @@
   }
 
   @media (min-width: 768px) {
-    .scene-card-skeleton { width: calc((100vw - 56px - 48px) / 4); }
+    .scene-card-skeleton { width: calc((100vw - 56px - 72px) / 4); }
   }
 
   @media (min-width: 1280px) {
-    .scene-card-skeleton { width: calc((100vw - 112px - 48px) / 4); }
+    .scene-card-skeleton { width: calc((100vw - 112px - 72px) / 4); }
   }
 
   @media (pointer: coarse) {
