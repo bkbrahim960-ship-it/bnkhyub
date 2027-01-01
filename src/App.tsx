@@ -18,6 +18,7 @@ import { VirtualCursor } from "@/components/ui/VirtualCursor";
 import { useState, useEffect, lazy, Suspense, Component, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Analytics } from "@vercel/analytics/react";
+import { AppPromoModal } from "@/components/ui/AppPromoModal";
 
 /** Recovers automatically from stale-chunk errors after a fresh deploy */
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -215,6 +216,7 @@ const AppContent = () => {
                       <SiteVisitTracker />
                       <TVNavigationActivator />
                       <VirtualCursor />
+                      <AppPromoModal />
                       <RouteErrorBoundary>
                       <Suspense fallback={<PageLoader />}>
                         <Routes>
